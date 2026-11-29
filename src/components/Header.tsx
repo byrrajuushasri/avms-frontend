@@ -30,7 +30,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { label: "Home", href: "/", icon: FaHome },
   { label: "About Us", href: "/about", icon: FaInfoCircle },
-  { label: "Membership", href: "/membership", icon: FaCrown },
+  { label: "Free Membership", href: "/membership", icon: FaCrown },
   {
     label: "Matrimony Registration",
     href: "/register",
