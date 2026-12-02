@@ -49,12 +49,12 @@ export default function LatestNewsPage() {
               </h3>
               <div className="grid gap-4 md:grid-cols-2">
                 <figure className="flex flex-col">
-                  <div className="relative h-[260px] sm:h-[300px]">
+                  <div className="relative h-[360px] sm:h-[400px]">
                     <Image
-                      src="/images/latest-news-champapet-event.jpeg"
+                      src="/images/news1.jpeg"
                       alt="చంపాపేట్ ఆర్యవైశ్య సంఘం కార్తీక వన భోజన మహోత్సవం ఆహ్వాన పత్రిక"
                       fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
+                      sizes="(max-width: 800px) 100vw, 70vw"
                       className="object-contain"
                     />
                   </div>
@@ -64,12 +64,12 @@ export default function LatestNewsPage() {
                 </figure>
 
                 <figure className="flex flex-col">
-                  <div className="relative h-[260px] sm:h-[300px]">
+                  <div className="relative h-[360px] sm:h-[400px]">
                     <Image
-                      src="/images/latest-news-kartika-vanabhojanalu.jpeg"
+                      src="/images/news2.jpeg"
                       alt="సరూర్ నగర్ మండల ఆర్యవైశ్య సంఘం కార్యక్రమ ఆహ్వాన పత్రిక"
                       fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
+                      sizes="(max-width: 800px) 100vw, 70vw"
                       className="object-contain"
                     />
                   </div>
