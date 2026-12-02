@@ -15,6 +15,7 @@ const routes = [
   { path: "/temples/events", priority: 0.5 },
   { path: "/satrams", priority: 0.5 },
   { path: "/media/news", priority: 0.6 },
+  { path: "/latest-news", priority: 0.7 },
   { path: "/welfare/education", priority: 0.5 },
   { path: "/welfare/employment", priority: 0.5 },
   { path: "/welfare/health", priority: 0.5 },

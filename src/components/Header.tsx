@@ -18,6 +18,7 @@ import {
   FaTimes,
   FaSignInAlt,
   FaClock,
+  FaNewspaper,
 } from "react-icons/fa";
 
 type MenuItem = {
@@ -30,6 +31,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { label: "Home", href: "/", icon: FaHome },
   { label: "About Us", href: "/about", icon: FaInfoCircle },
+  { label: "Latest News", href: "/latest-news", icon: FaNewspaper },
   { label: "Free Membership", href: "/membership", icon: FaCrown },
   {
     label: "Matrimony Registration",
