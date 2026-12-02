@@ -48,7 +48,7 @@ export default function LatestNewsPage() {
                 కార్యక్రమ పోస్టర్లు
               </h3>
               <div className="grid gap-4 md:grid-cols-2">
-                <figure className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                <figure className="flex flex-col">
                   <div className="relative h-[260px] sm:h-[300px]">
                     <Image
                       src="/images/latest-news-champapet-event.jpeg"
