@@ -63,7 +63,7 @@ export default function LatestNewsPage() {
                   </figcaption>
                 </figure>
 
-                <figure className="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-gray-50">
+                <figure className="flex flex-col">
                   <div className="relative h-[260px] sm:h-[300px]">
                     <Image
                       src="/images/latest-news-kartika-vanabhojanalu.jpeg"
