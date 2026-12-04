@@ -304,6 +304,14 @@ type SiblingSummary = {
 type Profile = {
   member_id: string;
 
+  full_name: string;
+  surname: string;
+  gender: string;
+  date_of_birth: string;
+  occupation: string;
+  gotram: string;
+  location: string;
+
   profile_category: string;
   password: string;
   marital_status: string;
@@ -355,6 +363,14 @@ type Profile = {
 
 const emptyProfile: Profile = {
   member_id: "",
+
+  full_name: "",
+  surname: "",
+  gender: "",
+  date_of_birth: "",
+  occupation: "",
+  gotram: "",
+  location: "",
 
   profile_category: "Professional",
   password: "",
@@ -900,6 +916,31 @@ export default function EditMatrimonialMemberPage() {
               ""
           ),
 
+          full_name:
+            member.full_name ??
+            member.name ??
+            "",
+
+          surname:
+            member.surname ?? "",
+
+          gender:
+            member.gender ?? "",
+
+          date_of_birth:
+            member.date_of_birth != null
+              ? String(member.date_of_birth).slice(0, 10)
+              : "",
+
+          occupation:
+            member.occupation ?? "",
+
+          gotram:
+            member.gotram ?? "",
+
+          location:
+            member.location ?? "",
+
           profile_category:
             member.profile_category ??
             member.profileCategory ??
@@ -952,7 +993,6 @@ export default function EditMatrimonialMemberPage() {
           father_gotram:
             member.father_gotram ??
             member.fatherGotram ??
-            member.gotram ??
             "",
 
           mother_gotram:
@@ -1493,6 +1533,14 @@ export default function EditMatrimonialMemberPage() {
          PERSONAL
       ========================================= */
 
+      formData.append("full_name", profile.full_name.trim());
+      formData.append("surname", profile.surname.trim());
+      formData.append("gender", profile.gender);
+      formData.append("date_of_birth", profile.date_of_birth);
+      formData.append("occupation", profile.occupation.trim());
+      formData.append("gotram", profile.gotram.trim());
+      formData.append("location", profile.location.trim());
+
       formData.append(
         "profile_category",
         profile.profile_category
@@ -1994,6 +2042,61 @@ export default function EditMatrimonialMemberPage() {
           />
 
           <div className="grid gap-6 p-6 md:grid-cols-2 lg:grid-cols-3">
+
+            <FormInput
+              label="Full Name"
+              name="full_name"
+              value={profile.full_name}
+              onChange={handleChange}
+            />
+
+            <FormInput
+              label="Surname"
+              name="surname"
+              value={profile.surname}
+              onChange={handleChange}
+            />
+
+            <FormSelect
+              label="Gender"
+              name="gender"
+              value={profile.gender}
+              onChange={handleChange}
+              options={[
+                { value: "Male", label: "Male" },
+                { value: "Female", label: "Female" },
+                { value: "Transgender", label: "Transgender" },
+              ]}
+            />
+
+            <FormInput
+              label="Date of Birth"
+              name="date_of_birth"
+              value={profile.date_of_birth}
+              onChange={handleChange}
+              type="date"
+            />
+
+            <FormInput
+              label="Occupation"
+              name="occupation"
+              value={profile.occupation}
+              onChange={handleChange}
+            />
+
+            <GotramSelect
+              label="Gotram"
+              name="gotram"
+              value={profile.gotram}
+              onChange={handleChange}
+            />
+
+            <FormInput
+              label="Location"
+              name="location"
+              value={profile.location}
+              onChange={handleChange}
+            />
 
             <FormSelect
               label="Profile Category"

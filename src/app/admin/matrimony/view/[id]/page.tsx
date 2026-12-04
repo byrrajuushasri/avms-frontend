@@ -674,11 +674,6 @@ export default function ViewProfilePage() {
 
               </div>
 
-              <p className="text-sm font-semibold text-[#8B1E3F] mt-1">
-                Membership ID:{" "}
-                {member.member_id || member.id}
-              </p>
-
               <p className="text-sm text-gray-500 mt-2">
                 {member.profile_category || "—"}
               </p>
@@ -693,15 +688,6 @@ export default function ViewProfilePage() {
                   mt-6
                 "
               >
-
-                <MiniInfo
-                  icon={<FaIdCard />}
-                  title="Membership ID"
-                  value={
-                    member.member_id ||
-                    String(member.id)
-                  }
-                />
 
                 <MiniInfo
                   icon={<FaPhone />}
@@ -1246,20 +1232,6 @@ export default function ViewProfilePage() {
         >
 
           <InfoGrid>
-
-            <Info
-              label="Database ID"
-              value={
-                member.id
-                  ? String(member.id)
-                  : undefined
-              }
-            />
-
-            <Info
-              label="Membership ID"
-              value={member.member_id}
-            />
 
             <Info
               label="Status"

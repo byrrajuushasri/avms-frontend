@@ -179,19 +179,49 @@ export default function AdminDashboard() {
         { email: string | null; mobile: string | null; gender: string | null }
       >();
 
-      if (response.ok) {
-        const data = await response.json();
-        profiles = Array.isArray(data) ? data : [];
+      let responseData: unknown;
+      try {
+        responseData = await response.json();
+      } catch {
+        throw new Error(
+          `The matrimonial profiles endpoint returned an invalid response (HTTP ${response.status}).`
+        );
       }
+
+      if (!response.ok) {
+        const errorPayload =
+          responseData && typeof responseData === "object"
+            ? (responseData as { message?: unknown })
+            : null;
+        const errorMessage = Array.isArray(errorPayload?.message)
+          ? errorPayload.message.join(", ")
+          : typeof errorPayload?.message === "string"
+            ? errorPayload.message
+            : `The matrimonial profiles request failed (HTTP ${response.status}).`;
+        throw new Error(errorMessage);
+      }
+
+      if (!Array.isArray(responseData)) {
+        throw new Error("The matrimonial profiles response has an invalid format.");
+      }
+      profiles = responseData as MatrimonialUser[];
 
       // The listings API filters profiles by the signed-in user's gender.
       // For admins, resolve all member profiles separately so both genders
       // are available in the admin panel.
       try {
         const memberParams = new URLSearchParams();
-        const storedUser = JSON.parse(localStorage.getItem("user") || "null") as
-          | { role?: string; sangham?: string }
-          | null;
+        let storedUser: { role?: string; sangham?: string } | null = null;
+        try {
+          storedUser = JSON.parse(
+            localStorage.getItem("user") || "null"
+          ) as { role?: string; sangham?: string } | null;
+        } catch (userParseError) {
+          console.warn(
+            "Unable to read the logged-in user details:",
+            userParseError
+          );
+        }
 
         if (storedUser?.role) memberParams.set("role", storedUser.role);
         if (storedUser?.sangham) memberParams.set("sangham", storedUser.sangham);
@@ -375,7 +405,9 @@ export default function AdminDashboard() {
     } catch (err) {
       console.error("Error fetching matrimonial users:", err);
       setError(
-        "Unable to load matrimonial members. Please check the backend server."
+        err instanceof Error
+          ? err.message
+          : "Unable to load matrimonial members. Please check the backend server."
       );
     } finally {
       setLoading(false);
@@ -405,7 +437,6 @@ export default function AdminDashboard() {
     return [
       user.name,
       user.surname,
-      user.member_id,
       user.email,
       user.mobile,
       user.address,
@@ -736,7 +767,7 @@ export default function AdminDashboard() {
                 setCurrentPage(1);
                 setOpenMenuId(null);
               }}
-              placeholder="Search name, member ID, email or phone..."
+              placeholder="Search name, email or phone..."
               className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/80 pl-11 pr-10 text-sm text-gray-700 outline-none transition focus:border-gray-300 focus:bg-white focus:ring-4 focus:ring-gray-100"
             />
 
@@ -776,10 +807,9 @@ export default function AdminDashboard() {
 
         {/* TABLE */}
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[1120px] border-collapse">
+          <table className="w-full min-w-[1010px] border-collapse">
             <colgroup>
               <col className="w-[60px]" />
-              <col className="w-[110px]" />
               <col className="w-[180px]" />
               <col className="w-[90px]" />
               <col className="w-[60px]" />
@@ -794,9 +824,6 @@ export default function AdminDashboard() {
               <tr className="border-b border-gray-200 bg-gray-50">
                 <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                   S.No
-                </th>
-                <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                  Member ID
                 </th>
                 <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                   Name
@@ -828,7 +855,7 @@ export default function AdminDashboard() {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan={10} className="px-3 py-12 text-center text-sm text-gray-500">
+                  <td colSpan={9} className="px-3 py-12 text-center text-sm text-gray-500">
                     Loading matrimonial members...
                   </td>
                 </tr>
@@ -842,11 +869,6 @@ export default function AdminDashboard() {
                   >
                     <td className="px-3 py-3 text-sm text-gray-600">
                       {indexOfFirstRow + rowIndex + 1}
-                    </td>
-
-                    {/* MEMBER ID */}
-                    <td className="break-words px-3 py-3 text-xs text-gray-600">
-                      {user.member_id || "-"}
                     </td>
 
                     {/* NAME */}
@@ -1058,13 +1080,13 @@ export default function AdminDashboard() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={10} className="px-3 py-12 text-center">
+                  <td colSpan={9} className="px-3 py-12 text-center">
                     <FaUsers className="mx-auto mb-3 text-2xl text-gray-300" />
                     <p className="text-sm font-semibold text-gray-700">
                       No members found
                     </p>
                     <p className="mt-1 text-xs text-gray-400">
-                      Try another name, member ID, email or phone.
+                      Try another name, email or phone.
                     </p>
                     {search && (
                       <button
