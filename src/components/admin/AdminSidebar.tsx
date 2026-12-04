@@ -83,8 +83,8 @@ const menu = [
     ],
   },
 
-   {
-    name: "Blog",
+  {
+    name: "Media",
     path: "/admin/media",
     icon: FaNewspaper,
     roles: [

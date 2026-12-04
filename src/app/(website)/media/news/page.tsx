@@ -9,13 +9,11 @@ import {
   FaMapMarkerAlt,
   FaArrowRight,
   FaFire,
-  FaNewspaper,
   FaUsers,
-  FaUniversity,
   FaTimes,
-  FaBullhorn,
   FaSyncAlt,
   FaImage,
+  FaChevronDown,
 } from "react-icons/fa";
 
 /* =========================================================
@@ -34,6 +32,9 @@ type NewsItem = {
   description: string;
   category: NewsCategory | string;
   location?: string | null;
+  district?: string | null;
+  mandal?: string | null;
+  sangham?: string | null;
   date: string;
   mediaType?: string | null;
   mediaUrl?: string | null;
@@ -66,33 +67,7 @@ const BACKEND_URL = (
 */
 
 const NEWS_API = `${BACKEND_URL}/news`;
-
-/* =========================================================
-   CATEGORIES
-========================================================= */
-
-const categories = [
-  {
-    name: "All News",
-    icon: <FaNewspaper />,
-  },
-  {
-    name: "State News",
-    icon: <FaBullhorn />,
-  },
-  {
-    name: "District News",
-    icon: <FaMapMarkerAlt />,
-  },
-  {
-    name: "Mandal News",
-    icon: <FaUniversity />,
-  },
-  {
-    name: "Sangam News",
-    icon: <FaUsers />,
-  },
-];
+const LOCATIONS_API = `${BACKEND_URL}/locations`;
 
 /* =========================================================
    HELPERS
@@ -181,10 +156,13 @@ const isImageNews = (item: NewsItem) => {
 export default function StateNewsPage() {
   const [newsData, setNewsData] = useState<NewsItem[]>([]);
 
-  const [selectedCategory, setSelectedCategory] =
-    useState("All News");
-
-  const [search, setSearch] = useState("");
+  const [district, setDistrict] = useState("");
+  const [mandal, setMandal] = useState("");
+  const [sangham, setSangham] = useState("");
+  const [districtOptions, setDistrictOptions] =
+    useState<Array<{ id?: number | string; name?: string; district_name?: string }>>([]);
+  const [mandalOptions, setMandalOptions] =
+    useState<Array<{ id?: number | string; name?: string; mandal_name?: string }>>([]);
 
   const [visibleCount, setVisibleCount] = useState(8);
 
@@ -326,12 +304,66 @@ export default function StateNewsPage() {
     }
   };
 
+  const fetchDistricts = async () => {
+    try {
+      const response = await fetch(`${LOCATIONS_API}/districts`);
+      if (!response.ok) throw new Error("Failed to fetch districts");
+      const data = await response.json();
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.data)
+          ? data.data
+          : [];
+      setDistrictOptions(list);
+    } catch (err) {
+      console.error("District fetch error:", err);
+      setDistrictOptions([]);
+    }
+  };
+
+  const fetchMandals = async (districtName: string) => {
+    if (!districtName) {
+      setMandalOptions([]);
+      return;
+    }
+
+    const selectedDistrict = districtOptions.find(
+      (item) =>
+        (item.name || item.district_name || "") === districtName
+    );
+
+    if (!selectedDistrict?.id) {
+      setMandalOptions([]);
+      return;
+    }
+
+    try {
+      const response = await fetch(
+        `${LOCATIONS_API}/districts/${selectedDistrict.id}/mandals`
+      );
+      if (!response.ok) throw new Error("Failed to fetch mandals");
+      const data = await response.json();
+      const list = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.data)
+          ? data.data
+          : Array.isArray(data?.mandals)
+            ? data.mandals
+            : [];
+      setMandalOptions(list);
+    } catch (err) {
+      console.error("Mandal fetch error:", err);
+      setMandalOptions([]);
+    }
+  };
+
   /* =======================================================
      INITIAL LOAD
   ======================================================= */
 
   useEffect(() => {
     fetchNews();
+    fetchDistricts();
   }, []);
 
   /* =======================================================
@@ -339,44 +371,40 @@ export default function StateNewsPage() {
   ======================================================= */
 
   const filteredNews = useMemo(() => {
-    const searchText = search
-      .toLowerCase()
-      .trim();
-
     return newsData.filter((news) => {
-      /*
-        Category
-      */
+      const locationParts = (news.location || "")
+        .split(",")
+        .map((part) => part.trim());
+      const newsDistrict =
+        news.district || locationParts[0] || "";
+      const newsMandal =
+        news.mandal || locationParts[1] || "";
+      const newsSangham =
+        news.sangham || locationParts[2] || "";
 
-      const categoryMatch =
-        selectedCategory === "All News" ||
-        news.category === selectedCategory;
+      const districtMatch =
+        !district ||
+        newsDistrict.toLowerCase() === district.toLowerCase();
 
-      /*
-        Search
-      */
+      const mandalMatch =
+        !mandal ||
+        newsMandal.toLowerCase() === mandal.toLowerCase();
 
-      const searchMatch =
-        searchText === "" ||
-        news.title
-          ?.toLowerCase()
-          .includes(searchText) ||
-        news.description
-          ?.toLowerCase()
-          .includes(searchText) ||
-        news.location
-          ?.toLowerCase()
-          .includes(searchText) ||
-        news.category
-          ?.toLowerCase()
-          .includes(searchText);
+      const sanghamMatch =
+        !sangham ||
+        newsSangham.toLowerCase().includes(sangham.toLowerCase());
 
-      return categoryMatch && searchMatch;
+      return (
+        districtMatch &&
+        mandalMatch &&
+        sanghamMatch
+      );
     });
   }, [
     newsData,
-    selectedCategory,
-    search,
+    district,
+    mandal,
+    sangham,
   ]);
 
   /* =======================================================
@@ -392,29 +420,24 @@ export default function StateNewsPage() {
      FEATURED NEWS
   ======================================================= */
 
-  const featuredNews = newsData.find(
-    (news) =>
-      news.featured === true &&
-      (!news.status ||
-        String(news.status).toLowerCase() === "active")
-  );
+  const featuredNews = district
+    ? filteredNews.find(
+        (news) =>
+          news.featured === true &&
+          (!news.status ||
+            String(news.status).toLowerCase() === "active")
+      )
+    : undefined;
 
   /* =======================================================
      CLEAR FILTERS
   ======================================================= */
 
   const clearFilters = () => {
-    setSearch("");
-    setSelectedCategory("All News");
-    setVisibleCount(8);
-  };
-
-  /* =======================================================
-     CHANGE CATEGORY
-  ======================================================= */
-
-  const changeCategory = (category: string) => {
-    setSelectedCategory(category);
+    setDistrict("");
+    setMandal("");
+    setSangham("");
+    setMandalOptions([]);
     setVisibleCount(8);
   };
 
@@ -434,7 +457,7 @@ export default function StateNewsPage() {
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
 
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+            <div>
 
               {/* TITLE */}
 
@@ -460,42 +483,6 @@ export default function StateNewsPage() {
 
               </div>
 
-              {/* SEARCH */}
-
-              <div className="w-full md:w-80">
-
-                <div className="relative">
-
-                  <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => {
-                      setSearch(e.target.value);
-                      setVisibleCount(8);
-                    }}
-                    placeholder="Search news..."
-                    className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-10 pr-10 py-2.5 text-sm text-gray-700 outline-none focus:bg-white focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
-                  />
-
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearch("");
-                        setVisibleCount(8);
-                      }}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-rose-600"
-                    >
-                      <FaTimes />
-                    </button>
-                  )}
-
-                </div>
-
-              </div>
-
             </div>
 
           </div>
@@ -503,35 +490,82 @@ export default function StateNewsPage() {
         </section>
 
         {/* =================================================
-            CATEGORY FILTER
+            LOCATION FILTERS
         ================================================= */}
 
         <section className="bg-white border-b border-gray-200">
 
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-3">
 
-            <div className="flex gap-2 overflow-x-auto py-3">
-
-              {categories.map((category) => (
-
-                <button
-                  key={category.name}
-                  type="button"
-                  onClick={() =>
-                    changeCategory(category.name)
-                  }
-                  className={`flex items-center gap-2 whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
-                    selectedCategory === category.name
-                      ? "bg-rose-600 text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 hover:bg-rose-50 hover:text-rose-600"
-                  }`}
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="relative">
+                <FaMapMarkerAlt className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+                <select
+                  value={district}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setDistrict(value);
+                    setMandal("");
+                    setSangham("");
+                    setVisibleCount(8);
+                    fetchMandals(value);
+                  }}
+                  className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-9 text-sm text-gray-700 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
                 >
-                  {category.icon}
-                  {category.name}
-                </button>
+                  <option value="">All Districts</option>
+                  {districtOptions.map((item) => {
+                    const name = item.name || item.district_name || "";
+                    return (
+                      <option key={String(item.id ?? name)} value={name}>
+                        {name}
+                      </option>
+                    );
+                  })}
+                </select>
+                <FaChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+              </div>
 
-              ))}
+              <div className="relative">
+                <FaMapMarkerAlt className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+                <select
+                  value={mandal}
+                  onChange={(e) => {
+                    setMandal(e.target.value);
+                    setSangham("");
+                    setVisibleCount(8);
+                  }}
+                  disabled={!district}
+                  className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-9 text-sm text-gray-700 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 disabled:cursor-not-allowed disabled:bg-gray-100"
+                >
+                  <option value="">
+                    {district ? "All Mandals" : "Select District First"}
+                  </option>
+                  {mandalOptions.map((item) => {
+                    const name = item.name || item.mandal_name || "";
+                    return (
+                      <option key={String(item.id ?? name)} value={name}>
+                        {name}
+                      </option>
+                    );
+                  })}
+                </select>
+                <FaChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+              </div>
 
+              <div className="relative">
+                <FaUsers className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+                <input
+                  type="text"
+                  value={sangham}
+                  onChange={(e) => {
+                    setSangham(e.target.value);
+                    setVisibleCount(8);
+                  }}
+                  disabled={!mandal}
+                  placeholder={mandal ? "Search Sangham" : "Select Mandal First"}
+                  className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm text-gray-700 outline-none focus:border-rose-400 focus:ring-2 focus:ring-rose-100 disabled:cursor-not-allowed disabled:bg-gray-100"
+                />
+              </div>
             </div>
 
           </div>
@@ -582,45 +616,6 @@ export default function StateNewsPage() {
           )}
 
           {/* =================================================
-              LATEST UPDATES
-          ================================================= */}
-
-          {!loading && newsData.length > 0 && (
-
-            <div className="mb-7">
-
-              <div className="flex items-center gap-2 mb-3">
-
-                <FaFire className="text-red-600" />
-
-                <h2 className="text-base font-bold text-gray-900">
-                  Latest Updates
-                </h2>
-
-              </div>
-
-              <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-
-                <div className="flex">
-
-                  <div className="bg-red-600 text-white px-4 py-3 flex items-center text-xs font-bold">
-                    NEWS
-                  </div>
-
-                  <div className="px-4 py-3 text-sm text-gray-700 font-medium">
-                    Arya Vysya Mahasabha latest
-                    community updates and activities.
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          )}
-
-          {/* =================================================
               LOADING
           ================================================= */}
 
@@ -642,10 +637,7 @@ export default function StateNewsPage() {
               FEATURED NEWS
           ================================================= */}
 
-          {!loading &&
-            selectedCategory === "All News" &&
-            search === "" &&
-            featuredNews && (
+          {!loading && featuredNews && (
 
               <section className="mb-9">
 
@@ -770,7 +762,16 @@ export default function StateNewsPage() {
               NEWS LIST
           ================================================= */}
 
-          {!loading && (
+          {!loading && district === "" && (
+            <div className="rounded-2xl border border-gray-200 bg-white px-5 py-12 text-center">
+              <FaMapMarkerAlt className="mx-auto text-2xl text-rose-600" />
+              <p className="mt-3 text-sm font-semibold text-gray-700">
+                Select a district to view news.
+              </p>
+            </div>
+          )}
+
+          {!loading && district !== "" && (
 
             <section>
 
@@ -779,9 +780,7 @@ export default function StateNewsPage() {
                 <div>
 
                   <h2 className="text-lg sm:text-xl font-bold text-gray-900">
-                    {selectedCategory === "All News"
-                      ? "Latest News"
-                      : selectedCategory}
+                    Latest News
                   </h2>
 
                   <p className="text-xs sm:text-sm text-gray-500 mt-1">
@@ -930,7 +929,7 @@ export default function StateNewsPage() {
                   <p className="text-sm text-gray-500 mt-1">
                     {newsData.length === 0
                       ? "News will appear here when published."
-                      : "Try another search or category."}
+                      : "Try different location filters."}
                   </p>
 
                   {newsData.length > 0 && (
@@ -977,33 +976,6 @@ export default function StateNewsPage() {
             </section>
 
           )}
-
-        </div>
-
-        {/* =================================================
-            FOOTER
-        ================================================= */}
-
-        <div className="border-t border-gray-200 bg-white">
-
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-
-              <p className="text-xs text-gray-500">
-                Arya Vysya Mahasabha
-              </p>
-
-              <a
-                href="/"
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700"
-              >
-                Visit Home
-              </a>
-
-            </div>
-
-          </div>
 
         </div>
 

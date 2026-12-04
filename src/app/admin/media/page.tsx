@@ -27,6 +27,7 @@ import {
   FaEye,
   FaChevronLeft,
   FaChevronRight,
+  FaChevronDown,
 } from "react-icons/fa";
 
 // =========================================================
@@ -38,6 +39,7 @@ const BACKEND_URL =
   "https://avms-backend-production.up.railway.app";
 
 const NEWS_API = `${BACKEND_URL}/news`;
+const LOCATIONS_API = `${BACKEND_URL}/locations`;
 
 // =========================================================
 // TYPES
@@ -57,6 +59,9 @@ interface MediaItem {
   description?: string | null;
   category: NewsCategory;
   location?: string | null;
+  district?: string | null;
+  mandal?: string | null;
+  sangham?: string | null;
   date: string;
   mediaType?: string | null;
   mediaUrl?: string | null;
@@ -70,7 +75,9 @@ interface FormDataType {
   title: string;
   description: string;
   category: NewsCategory;
-  location: string;
+  district: string;
+  mandal: string;
+  sangham: string;
   date: string;
   mediaUrl: string;
   featured: boolean;
@@ -93,11 +100,56 @@ const categories: NewsCategory[] = [
   "Sangam News",
 ];
 
+const TELANGANA_DISTRICTS = [
+  "Adilabad",
+  "Bhadradri Kothagudem",
+  "Hanamkonda",
+  "Hyderabad",
+  "Jagtial",
+  "Jangaon",
+  "Jayashankar Bhupalapally",
+  "Jogulamba Gadwal",
+  "Kamareddy",
+  "Karimnagar",
+  "Khammam",
+  "Komaram Bheem Asifabad",
+  "Mahabubabad",
+  "Mahabubnagar",
+  "Mancherial",
+  "Medak",
+  "Medchal-Malkajgiri",
+  "Mulugu",
+  "Nagarkurnool",
+  "Nalgonda",
+  "Narayanpet",
+  "Nirmal",
+  "Nizamabad",
+  "Peddapalli",
+  "Rajanna Sircilla",
+  "Rangareddy",
+  "Sangareddy",
+  "Siddipet",
+  "Suryapet",
+  "Vikarabad",
+  "Wanaparthy",
+  "Warangal",
+  "Yadadri Bhuvanagiri",
+];
+
+type LocationOption = {
+  id?: number | string;
+  name?: string;
+  district_name?: string;
+  mandal_name?: string;
+};
+
 const emptyForm: FormDataType = {
   title: "",
   description: "",
   category: "State News",
-  location: "",
+  district: "",
+  mandal: "",
+  sangham: "",
   date: new Date().toISOString().split("T")[0],
   mediaUrl: "",
   featured: false,
@@ -138,6 +190,12 @@ export default function MediaPage() {
     useState("");
 
   const [error, setError] = useState("");
+  const [districts, setDistricts] =
+    useState<LocationOption[]>([]);
+  const [mandals, setMandals] =
+    useState<LocationOption[]>([]);
+  const [loadingMandals, setLoadingMandals] =
+    useState(false);
 
   // =======================================================
   // FILTER STATES
@@ -269,12 +327,94 @@ export default function MediaPage() {
     }
   };
 
+  const getLocationName = (item: LocationOption) =>
+    item.name || item.district_name || item.mandal_name || "";
+
+  const getLocationList = (data: unknown): LocationOption[] => {
+    if (Array.isArray(data)) return data;
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      Array.isArray((data as { data?: unknown }).data)
+    ) {
+      return (data as { data: LocationOption[] }).data;
+    }
+    if (
+      typeof data === "object" &&
+      data !== null &&
+      Array.isArray((data as { mandals?: unknown }).mandals)
+    ) {
+      return (data as { mandals: LocationOption[] }).mandals;
+    }
+    return [];
+  };
+
+  const fetchDistricts = async () => {
+    try {
+      const response = await fetch(`${LOCATIONS_API}/districts`);
+      if (!response.ok) throw new Error("Failed to fetch districts");
+
+      const data = await response.json();
+      const list = getLocationList(data);
+      setDistricts(
+        list.length
+          ? list
+          : TELANGANA_DISTRICTS.map((name, index) => ({
+              id: index + 1,
+              name,
+            }))
+      );
+    } catch (err) {
+      console.error("District fetch error:", err);
+      setDistricts(
+        TELANGANA_DISTRICTS.map((name, index) => ({
+          id: index + 1,
+          name,
+        }))
+      );
+    }
+  };
+
+  const fetchMandals = async (districtName: string) => {
+    if (!districtName) {
+      setMandals([]);
+      return;
+    }
+
+    const district = districts.find(
+      (item) => getLocationName(item) === districtName
+    );
+
+    if (!district?.id) {
+      setMandals([]);
+      return;
+    }
+
+    try {
+      setLoadingMandals(true);
+      setMandals([]);
+      const response = await fetch(
+        `${LOCATIONS_API}/districts/${district.id}/mandals`
+      );
+      if (!response.ok) throw new Error("Failed to fetch mandals");
+
+      const data = await response.json();
+      setMandals(getLocationList(data));
+    } catch (err) {
+      console.error("Mandal fetch error:", err);
+      setMandals([]);
+    } finally {
+      setLoadingMandals(false);
+    }
+  };
+
   // =======================================================
   // INITIAL LOAD
   // =======================================================
 
   useEffect(() => {
     fetchMedia();
+    fetchDistricts();
   }, []);
 
   // =======================================================
@@ -525,6 +665,10 @@ export default function MediaPage() {
   const handleEdit = (
     item: MediaItem
   ) => {
+    const locationParts = (item.location || "")
+      .split(",")
+      .map((part) => part.trim());
+
     setEditingId(item.id);
 
     setFormData({
@@ -533,8 +677,9 @@ export default function MediaPage() {
         item.description || "",
       category:
         item.category || "State News",
-      location:
-        item.location || "",
+      district: item.district || locationParts[0] || "",
+      mandal: item.mandal || locationParts[1] || "",
+      sangham: item.sangham || locationParts[2] || "",
       date: item.date
         ? item.date.split("T")[0]
         : new Date()
@@ -557,6 +702,9 @@ export default function MediaPage() {
           )
         : ""
     );
+    if (item.district) {
+      fetchMandals(item.district);
+    }
 
     setError("");
     setShowForm(true);
@@ -577,6 +725,34 @@ export default function MediaPage() {
       name,
       value,
     } = e.target;
+
+    if (name === "district") {
+      setFormData((prev) => ({
+        ...prev,
+        district: value,
+        mandal: "",
+        sangham: "",
+      }));
+      fetchMandals(value);
+      return;
+    }
+
+    if (name === "mandal") {
+      setFormData((prev) => ({
+        ...prev,
+        mandal: value,
+        sangham: "",
+      }));
+      return;
+    }
+
+    if (name === "sangham") {
+      setFormData((prev) => ({
+        ...prev,
+        sangham: value,
+      }));
+      return;
+    }
 
     setFormData((prev) => ({
       ...prev,
@@ -663,11 +839,31 @@ export default function MediaPage() {
       return;
     }
 
+    if (!formData.district) {
+      setError("Please select a district.");
+      return;
+    }
+
+    if (!formData.mandal) {
+      setError("Please select a mandal.");
+      return;
+    }
+
+    if (!formData.sangham.trim()) {
+      setError("Please enter the sangham name.");
+      return;
+    }
+
     try {
       setSaving(true);
       setError("");
 
       const body = new FormData();
+      const location = [
+        formData.district,
+        formData.mandal,
+        formData.sangham.trim(),
+      ].filter(Boolean).join(", ");
 
       body.append(
         "title",
@@ -686,7 +882,22 @@ export default function MediaPage() {
 
       body.append(
         "location",
-        formData.location.trim()
+        location
+      );
+
+      body.append(
+        "district",
+        formData.district
+      );
+
+      body.append(
+        "mandal",
+        formData.mandal
+      );
+
+      body.append(
+        "sangham",
+        formData.sangham.trim()
       );
 
       body.append(
@@ -920,7 +1131,7 @@ export default function MediaPage() {
           <div className="w-12 h-12 border-4 border-[#8B1E3F]/20 border-t-[#8B1E3F] rounded-full animate-spin" />
 
           <p className="text-sm font-semibold text-gray-500">
-            Loading Blog...
+            Loading Media...
           </p>
 
         </div>
@@ -945,11 +1156,11 @@ export default function MediaPage() {
 
           <div>
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-800">
-              Blog
+              Media
             </h1>
 
             <p className="text-sm text-gray-500 mt-1">
-              Manage Blog and announcements
+              Manage media news and announcements
             </p>
           </div>
 
@@ -972,7 +1183,7 @@ export default function MediaPage() {
             className="h-11 px-5 rounded-xl bg-[#8B1E3F] hover:bg-[#721732] text-white flex items-center gap-2 font-semibold text-sm transition shadow-lg shadow-[#8B1E3F]/20"
           >
             <FaPlus />
-            Add Blog Post
+            Add Media Post
           </button>
 
         </div>
@@ -1003,7 +1214,7 @@ export default function MediaPage() {
 
             <div>
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                Total Blog Posts
+                Total Media Posts
               </p>
 
               <p className="text-2xl font-bold text-gray-800 mt-2">
@@ -1115,7 +1326,7 @@ export default function MediaPage() {
                   e.target.value
                 )
               }
-              placeholder="Search blog posts..."
+              placeholder="Search media posts..."
               className="w-full h-11 pl-11 pr-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#8B1E3F]/10 focus:border-[#8B1E3F] text-sm"
             />
 
@@ -1868,73 +2079,119 @@ export default function MediaPage() {
 
                 </div>
 
-                {/* CATEGORY + LOCATION */}
+                {/* CATEGORY */}
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Category <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    required
+                    className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#8B1E3F] text-sm"
+                  >
+                    {categories.map((category) => (
+                      <option key={category} value={category}>
+                        {category}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* DISTRICT + MANDAL + SANGHAM */}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
                   <div>
-
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Category
+                      District <span className="text-red-500">*</span>
                     </label>
-
-                    <select
-                      name="category"
-                      value={
-                        formData.category
-                      }
-                      onChange={
-                        handleChange
-                      }
-                      className="w-full h-12 px-4 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#8B1E3F] text-sm"
-                    >
-
-                      {categories.map(
-                        (category) => (
-                          <option
-                            key={
-                              category
-                            }
-                            value={
-                              category
-                            }
-                          >
-                            {category}
-                          </option>
-                        )
-                      )}
-
-                    </select>
-
-                  </div>
-
-                  <div>
-
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Location
-                    </label>
-
                     <div className="relative">
-
-                      <FaMapMarkerAlt className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm" />
-
-                      <input
-                        type="text"
-                        name="location"
-                        value={
-                          formData.location
-                        }
-                        onChange={
-                          handleChange
-                        }
-                        placeholder="Hyderabad / Telangana"
-                        className="w-full h-12 pl-10 pr-4 rounded-xl border border-gray-200 focus:outline-none focus:border-[#8B1E3F] text-sm"
-                      />
-
+                      <select
+                        name="district"
+                        value={formData.district}
+                        onChange={handleChange}
+                        required
+                        className="w-full h-12 appearance-none px-4 pr-10 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#8B1E3F] text-sm"
+                      >
+                        <option value="">Select District</option>
+                        {(districts.length
+                          ? districts
+                          : TELANGANA_DISTRICTS.map((name, index) => ({
+                              id: index + 1,
+                              name,
+                            }))
+                        ).map((district) => {
+                          const name = getLocationName(district);
+                          return (
+                            <option key={String(district.id ?? name)} value={name}>
+                              {name}
+                            </option>
+                          );
+                        })}
+                      </select>
+                      <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
                     </div>
-
                   </div>
 
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Mandal <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <select
+                        name="mandal"
+                        value={formData.mandal}
+                        onChange={handleChange}
+                        required
+                        disabled={!formData.district || loadingMandals}
+                        className="w-full h-12 appearance-none px-4 pr-10 rounded-xl border border-gray-200 bg-white focus:outline-none focus:border-[#8B1E3F] text-sm disabled:cursor-not-allowed disabled:bg-gray-100"
+                      >
+                        <option value="">
+                          {loadingMandals
+                            ? "Loading Mandals..."
+                            : !formData.district
+                              ? "Select District First"
+                              : mandals.length === 0
+                                ? "No Mandals Found"
+                                : "Select Mandal"}
+                        </option>
+                        {mandals.map((mandal) => {
+                          const name = getLocationName(mandal);
+                          return (
+                            <option
+                              key={String(mandal.id ?? name)}
+                              value={name}
+                            >
+                              {name}
+                            </option>
+                          );
+                        })}
+                      </select>
+                      <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs" />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    Sangham <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    name="sangham"
+                    value={formData.sangham}
+                    onChange={handleChange}
+                    required
+                    disabled={!formData.mandal}
+                    placeholder={
+                      formData.mandal
+                        ? "Enter Sangham Name"
+                        : "Select Mandal First"
+                    }
+                    className="w-full h-12 px-4 rounded-xl border border-gray-200 focus:outline-none focus:border-[#8B1E3F] text-sm disabled:cursor-not-allowed disabled:bg-gray-100"
+                  />
                 </div>
 
                 {/* DATE + STATUS */}

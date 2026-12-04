@@ -19,6 +19,7 @@ import {
   FaSignInAlt,
   FaClock,
   FaNewspaper,
+  FaInstagram,
 } from "react-icons/fa";
 
 type MenuItem = {
@@ -31,7 +32,14 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   { label: "Home", href: "/", icon: FaHome },
   { label: "About Us", href: "/about", icon: FaInfoCircle },
-  { label: "Latest News", href: "/latest-news", icon: FaNewspaper },
+  {
+    label: "Blog",
+    icon: FaNewspaper,
+    children: [
+      { label: "Latest News", href: "/latest-news", icon: FaNewspaper },
+      { label: "Media News", href: "/media/news", icon: FaNewspaper },
+    ],
+  },
   { label: "Free Membership", href: "/membership", icon: FaCrown },
   {
     label: "Matrimony Registration",
@@ -240,6 +248,15 @@ export default function Header() {
           </div>
 
           <div className="flex items-center justify-self-end gap-1 whitespace-nowrap">
+            <a
+              href="https://www.instagram.com/telangana_arya_vysya_matrimony/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Follow us on Instagram"
+              className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#800018] text-[10px] transition hover:bg-[#800018] hover:text-white sm:h-6 sm:w-6 sm:text-xs"
+            >
+              <FaInstagram aria-hidden="true" />
+            </a>
             {currentDateTime && (
               <>
                 <FaClock
