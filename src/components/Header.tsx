@@ -253,7 +253,7 @@ export default function Header() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Follow us on Instagram"
-              className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#800018] text-[10px] transition hover:bg-[#800018] hover:text-white sm:h-6 sm:w-6 sm:text-xs"
+              className="mr-1 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#800018] bg-[#800018] text-sm text-white shadow-sm transition hover:bg-white hover:text-[#800018] sm:h-7 sm:w-7 sm:text-base"
             >
               <FaInstagram aria-hidden="true" />
             </a>
