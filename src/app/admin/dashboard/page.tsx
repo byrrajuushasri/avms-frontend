@@ -127,6 +127,19 @@ const getMemberName = (member: Member) => {
   );
 };
 
+const getMatrimonyProfileName = (profile: Member) => {
+  const name = [profile.name, profile.surname]
+    .map((value) => String(value ?? "").trim())
+    .filter(Boolean)
+    .join(" ");
+
+  return name || getMemberName(profile);
+};
+
+const isPendingProfile = (profile: Member) =>
+  !normalizeText(profile.status) ||
+  normalizeText(profile.status) === "pending";
+
 /* =========================================================
    EMAIL
 ========================================================= */
@@ -145,25 +158,6 @@ const getMobile = (member: Member) => {
     member.phone ??
     ""
   );
-};
-
-/* =========================================================
-   MEMBER ID
-========================================================= */
-
-const getMemberId = (
-  member: Member,
-  index: number,
-) => {
-  if (member.member_id) {
-    return member.member_id;
-  }
-
-  if (member.id !== undefined) {
-    return `TVM${String(member.id).padStart(5, "0")}`;
-  }
-
-  return `TVM${String(index + 1).padStart(5, "0")}`;
 };
 
 /* =========================================================
@@ -227,74 +221,6 @@ const isVerified = (member: Member) => {
     status === "active" ||
     status === "verified" ||
     status === "approved"
-  );
-};
-
-/* =========================================================
-   MEMBERSHIP
-========================================================= */
-
-const getMembership = (member: Member) => {
-  if (
-    member.membership &&
-    String(member.membership).trim()
-  ) {
-    return member.membership;
-  }
-
-  if (
-    member.membership_type &&
-    String(member.membership_type).trim()
-  ) {
-    return member.membership_type;
-  }
-
-  if (
-    member.plan &&
-    String(member.plan).trim()
-  ) {
-    return member.plan;
-  }
-
-  /*
-    Your current DB has:
-    mahashaba_payment_status = Free / Paid
-    sangam_payment_status = Free / Paid
-
-    So display membership based on those fields.
-  */
-
-  const mahashaba = normalizeText(
-    member.mahashaba_payment_status,
-  );
-
-  const sangam = normalizeText(
-    member.sangam_payment_status,
-  );
-
-  if (
-    mahashaba === "paid" ||
-    sangam === "paid"
-  ) {
-    return "Paid";
-  }
-
-  return "Free";
-};
-
-/* =========================================================
-   PREMIUM
-========================================================= */
-
-const isPremium = (member: Member) => {
-  const membership = normalizeText(
-    getMembership(member),
-  );
-
-  return (
-    membership === "premium" ||
-    membership === "gold" ||
-    membership === "platinum"
   );
 };
 
@@ -796,90 +722,53 @@ export default function AdminDashboard() {
           .trim()
           .toLowerCase();
 
-      return members.filter(
-        (member) => {
-          const memberGender =
-            String(member.gender ?? "")
-              .trim()
-              .toLowerCase();
-          const matchesGender =
-            genderFilter === "all" ||
-            (genderFilter === "male" &&
-              (memberGender === "male" || memberGender === "m")) ||
-            (genderFilter === "female" &&
-              (memberGender === "female" || memberGender === "f"));
+      return matrimonyProfiles
+        .filter(
+          (profile) => {
+            const profileGender = normalizeText(profile.gender);
+            const matchesGender =
+              genderFilter === "all" ||
+              (genderFilter === "male" &&
+                (profileGender === "male" || profileGender === "m")) ||
+              (genderFilter === "female" &&
+                (profileGender === "female" || profileGender === "f"));
 
-          if (!matchesGender) {
-            return false;
-          }
-          if (!searchValue) {
-            return true;
-          }
+            if (!matchesGender) return false;
+            if (!searchValue) return true;
 
-          const name =
-            getMemberName(
-              member,
-            ).toLowerCase();
+            const name = getMatrimonyProfileName(profile).toLowerCase();
+            const email = getEmail(profile).toLowerCase();
+            const mobile = getMobile(profile).toLowerCase();
+            const location = getLocation(profile).toLowerCase();
+            const memberId = String(profile.member_id ?? "").toLowerCase();
+            const gender = String(profile.gender ?? "").toLowerCase();
+            const role = String(profile.role ?? "").toLowerCase();
+            const status = normalizeText(profile.status);
 
-          const email =
-            getEmail(
-              member,
-            ).toLowerCase();
-
-          const mobile =
-            getMobile(
-              member,
-            ).toLowerCase();
-
-          const location =
-            getLocation(
-              member,
-            ).toLowerCase();
-
-          const memberId =
-            String(
-              member.member_id ??
-                "",
-            ).toLowerCase();
-
-          const gender =
-            String(
-              member.gender ??
-                "",
-            ).toLowerCase();
-
-          const role =
-            String(
-              member.role ??
-                "",
-            ).toLowerCase();
+            return (
+              name.includes(searchValue) ||
+              email.includes(searchValue) ||
+              mobile.includes(searchValue) ||
+              location.includes(searchValue) ||
+              memberId.includes(searchValue) ||
+              gender.includes(searchValue) ||
+              role.includes(searchValue) ||
+              status.includes(searchValue)
+            );
+          },
+        )
+        .sort((first, second) => {
+          const pendingOrder =
+            Number(isPendingProfile(second)) -
+            Number(isPendingProfile(first));
+          if (pendingOrder !== 0) return pendingOrder;
 
           return (
-            name.includes(
-              searchValue,
-            ) ||
-            email.includes(
-              searchValue,
-            ) ||
-            mobile.includes(
-              searchValue,
-            ) ||
-            location.includes(
-              searchValue,
-            ) ||
-            memberId.includes(
-              searchValue,
-            ) ||
-            gender.includes(
-              searchValue,
-            ) ||
-            role.includes(
-              searchValue,
-            )
+            (Date.parse(second.created_at ?? "") || 0) -
+            (Date.parse(first.created_at ?? "") || 0)
           );
-        },
-      );
-    }, [members, search, genderFilter]);
+        });
+    }, [matrimonyProfiles, search, genderFilter]);
 
   /* =======================================================
      PAGINATION
@@ -1173,11 +1062,11 @@ export default function AdminDashboard() {
               <div>
 
                 <h3 className="text-lg font-bold text-gray-900">
-                  Recent Registrations
+                  Recent Matrimony Registrations
                 </h3>
 
                 <p className="text-sm text-gray-400 mt-1">
-                  Latest members joined the portal
+                  Latest matrimony registrations
                 </p>
 
               </div>
@@ -1208,7 +1097,7 @@ export default function AdminDashboard() {
                 </div>
 
                 <Link
-                  href="/admin/membership"
+                  href="/admin/matrimony"
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-sm font-semibold text-gray-700 transition"
                 >
                   View All
@@ -1230,7 +1119,7 @@ export default function AdminDashboard() {
 
               <input
                 type="text"
-                placeholder="Search members..."
+                placeholder="Search matrimony profiles..."
                 className="bg-transparent outline-none text-sm ml-3 w-full"
                 value={
                   search
@@ -1271,7 +1160,7 @@ export default function AdminDashboard() {
               <div className="mx-auto h-10 w-10 rounded-full border-4 border-gray-200 border-t-[#8B1E3F] animate-spin" />
 
               <p className="mt-4 text-sm text-gray-500">
-                Loading members...
+                Loading matrimony profiles...
               </p>
 
             </div>
@@ -1293,13 +1182,13 @@ export default function AdminDashboard() {
                 </div>
 
                 <h3 className="mt-4 text-lg font-bold text-gray-800">
-                  No Members Found
+                  No Matrimony Profiles Found
                 </h3>
 
                 <p className="mt-1 text-sm text-gray-400">
                   {search
-                    ? "No members match your search."
-                    : "No registered members available."}
+                    ? "No matrimony profiles match your search."
+                    : "No matrimony profiles are available."}
                 </p>
 
               </div>
@@ -1316,33 +1205,26 @@ export default function AdminDashboard() {
 
                 <div className="overflow-x-auto">
 
-                  <table className="w-full min-w-[1200px]">
+                  <table className="w-full min-w-[900px]">
 
                     <thead>
 
                       <tr className="bg-gray-50/80 text-xs uppercase tracking-wider text-gray-400">
 
                         <th className="px-6 py-4 text-left font-semibold">
-                          Member
+                          Profile
                         </th>
 
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Member ID
-                        </th>
-
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Mobile
-                        </th>
                         <th className="px-6 py-4 text-left font-semibold">
                           Gender
                         </th>
 
                         <th className="px-6 py-4 text-left font-semibold">
-                          Membership
+                          Mobile
                         </th>
 
                         <th className="px-6 py-4 text-left font-semibold">
-                          Joined
+                          Registered
                         </th>
 
                         <th className="px-6 py-4 text-left font-semibold">
@@ -1362,9 +1244,7 @@ export default function AdminDashboard() {
                         ) => {
 
                           const name =
-                            getMemberName(
-                              user,
-                            );
+                            getMatrimonyProfileName(user);
 
                           const email =
                             getEmail(
@@ -1373,23 +1253,6 @@ export default function AdminDashboard() {
 
                           const mobile =
                             getMobile(
-                              user,
-                            );
-
-                          const memberId =
-                            getMemberId(
-                              user,
-                              indexOfFirstRow +
-                                index,
-                            );
-
-                          const location =
-                            getLocation(
-                              user,
-                            );
-
-                          const membership =
-                            getMembership(
                               user,
                             );
 
@@ -1410,11 +1273,6 @@ export default function AdminDashboard() {
                                 user.profile_photo,
                             );
 
-                          const verified =
-                            isVerified(
-                              user,
-                            );
-
                           const userKey =
                             user.id ??
                             user.member_id ??
@@ -1428,7 +1286,7 @@ export default function AdminDashboard() {
                               className="hover:bg-gray-50/70 transition"
                             >
 
-                              {/* MEMBER */}
+                              {/* PROFILE */}
 
                               <td className="px-6 py-4">
 
@@ -1476,97 +1334,38 @@ export default function AdminDashboard() {
 
                               </td>
 
-                              {/* MEMBER ID */}
+                              {/* GENDER */}
 
                               <td className="px-6 py-4">
-
-                                <span className="text-sm font-semibold text-[#8B1E3F]">
-                                  {
-                                    memberId
-                                  }
-                                </span>
+                                <p className="text-sm capitalize text-gray-600">
+                                  {user.gender || "—"}
+                                </p>
 
                               </td>
 
                               {/* MOBILE */}
 
                               <td className="px-6 py-4">
-
                                 <p className="text-sm text-gray-600">
-                                  {
-                                    mobile ||
-                                    "—"
-                                  }
+                                  {mobile || "—"}
                                 </p>
 
                               </td>
 
-                              {/* LOCATION */}
+                              {/* REGISTERED */}
 
                               <td className="px-6 py-4">
-
-                               
-
-                                {user.gender && (
-                                  <p className="text-xs text-gray-400 mt-1">
-                                    {
-                                      user.gender
-                                    }
-                                  </p>
-                                )}
-
-                              </td>
-
-                              {/* MEMBERSHIP */}
-
-                              <td className="px-6 py-4">
-
-                                <span
-                                  className={`inline-flex px-3 py-1 rounded-lg text-xs font-semibold ${
-                                    normalizeText(
-                                      membership,
-                                    ) ===
-                                    "paid"
-                                      ? "bg-emerald-100 text-emerald-700"
-                                      : normalizeText(
-                                            membership,
-                                          ) ===
-                                          "premium"
-                                        ? "bg-violet-100 text-violet-700"
-                                        : normalizeText(
-                                              membership,
-                                            ) ===
-                                            "gold"
-                                          ? "bg-amber-100 text-amber-700"
-                                          : "bg-blue-50 text-blue-600"
-                                  }`}
-                                >
-                                  {
-                                    membership
-                                  }
-                                </span>
-
-                              </td>
-
-                              {/* JOINED */}
-
-                              <td className="px-6 py-4">
-
                                 <p className="text-sm text-gray-600">
-                                  {
-                                    joined
-                                  }
+                                  {joined}
                                 </p>
-
                               </td>
 
                               {/* STATUS */}
 
                               <td className="px-6 py-4">
-
                                 <span
                                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${
-                                    verified
+                                    isVerified(user)
                                       ? "bg-emerald-50 text-emerald-700"
                                       : normalizeText(
                                             status,
@@ -1577,7 +1376,7 @@ export default function AdminDashboard() {
                                   }`}
                                 >
 
-                                  {verified ? (
+                                  {isVerified(user) ? (
                                     <FaCheckCircle />
                                   ) : (
                                     <FaClock />
@@ -1636,7 +1435,7 @@ export default function AdminDashboard() {
                       }
                     </span>
 
-                    {" "}members
+                    {" "}matrimony profiles
 
                   </p>
 
