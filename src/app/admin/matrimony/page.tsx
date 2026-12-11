@@ -78,6 +78,9 @@ const getAdminToken = () =>
   localStorage.getItem("adminToken") ||
   localStorage.getItem("token");
 
+const isPendingStatus = (status: string | null | undefined) =>
+  !status || status.trim().toLowerCase() === "pending";
+
 export default function AdminDashboard() {
   const [users, setUsers] = useState<MatrimonialUser[]>([]);
   const [loading, setLoading] = useState(true);
@@ -424,27 +427,32 @@ export default function AdminDashboard() {
 
   const searchValue = search.toLowerCase().trim();
 
-  const filteredUsers = users.filter((user) => {
-    const gender = String(user.gender || "").trim().toLowerCase();
-    const matchesGender =
-      genderFilter === "all" ||
-      (genderFilter === "male" && (gender === "male" || gender === "m")) ||
-      (genderFilter === "female" && (gender === "female" || gender === "f"));
+  const filteredUsers = users
+    .filter((user) => {
+      const gender = String(user.gender || "").trim().toLowerCase();
+      const matchesGender =
+        genderFilter === "all" ||
+        (genderFilter === "male" && (gender === "male" || gender === "m")) ||
+        (genderFilter === "female" && (gender === "female" || gender === "f"));
 
-    if (!matchesGender) return false;
-    if (!searchValue) return true;
+      if (!matchesGender) return false;
+      if (!searchValue) return true;
 
-    return [
-      user.name,
-      user.surname,
-      user.email,
-      user.mobile,
-      user.address,
-      user.profile_category,
-    ].some((value) =>
-      (value || "").toLowerCase().includes(searchValue)
+      return [
+        user.name,
+        user.surname,
+        user.email,
+        user.mobile,
+        user.address,
+        user.profile_category,
+      ].some((value) =>
+        (value || "").toLowerCase().includes(searchValue)
+      );
+    })
+    .sort((first, second) =>
+      Number(isPendingStatus(second.status)) -
+      Number(isPendingStatus(first.status))
     );
-  });
 
   const totalPages = Math.ceil(filteredUsers.length / rowsPerPage);
 
@@ -669,9 +677,6 @@ export default function AdminDashboard() {
       name || "Member"
     )}&background=f5f5f5&color=555555&bold=true`;
   };
-
-  const isPending = (status: string) =>
-    !status || status.toLowerCase() === "pending";
 
   const getAge = (dateOfBirth: string | null | undefined) => {
     if (!dateOfBirth) return null;
@@ -940,7 +945,7 @@ export default function AdminDashboard() {
                     <td className="px-3 py-3">
                       <span
                         className={`inline-block max-w-full break-words rounded-full px-1.5 py-1 text-[9px] font-semibold leading-tight sm:px-2 sm:text-[10px] ${
-                          isPending(user.status)
+                          isPendingStatus(user.status)
                             ? "bg-amber-50 text-amber-700"
                             : user.status.toLowerCase() === "approved"
                               ? "bg-green-50 text-green-700"
@@ -982,7 +987,7 @@ export default function AdminDashboard() {
                             role="menu"
                             className="absolute right-0 top-full z-[100] mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 text-left shadow-xl"
                           >
-                            {isPending(user.status) && (
+                            {isPendingStatus(user.status) && (
                               <button
                                 type="button"
                                 role="menuitem"

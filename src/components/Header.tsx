@@ -20,6 +20,7 @@ import {
   FaClock,
   FaNewspaper,
   FaInstagram,
+  FaShieldAlt,
 } from "react-icons/fa";
 
 type MenuItem = {
@@ -33,25 +34,26 @@ const menuItems: MenuItem[] = [
   { label: "Home", href: "/", icon: FaHome },
   { label: "About Us", href: "/about", icon: FaInfoCircle },
   {
-    label: "Blog",
-    icon: FaNewspaper,
-    children: [
-      { label: "Latest News", href: "/latest-news", icon: FaNewspaper },
-      { label: "Media News", href: "/media/news", icon: FaNewspaper },
-    ],
-  },
-  { label: "Free Membership", href: "/membership", icon: FaCrown },
-  {
-    label: "Matrimony Registration",
+    label: "Free Matrimony Registration",
     href: "/register",
     icon: FaUsers,
   },
-  { label: "Contact", href: "/contact", icon: FaEnvelope },
+  
+   {
+  label: "Privacy Policy",
+  href: "/privacy-policy",
+  icon: FaShieldAlt,
+},
+  
   {
-    label: "Privacy Policy",
-    href: "/privacy-policy",
-    icon: FaEnvelope,
-  },
+  label: "Community News",
+  href: "/media/news",
+  icon: FaNewspaper,
+},
+  { label: "Free Membership", href: "/membership", icon: FaCrown },
+  
+  { label: "Contact", href: "/contact", icon: FaEnvelope },
+ 
 ];
 
 export default function Header() {
