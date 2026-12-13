@@ -90,6 +90,18 @@ body {
   background: #f8fafc;
 }
 
+/*
+  The admin layout pads every page (.admin-content). Older admin pages
+  also padded their own <main>; drop that so spacing is the same everywhere.
+*/
+.admin-content main {
+  padding: 0;
+}
+
+.admin-content main.min-h-screen {
+  min-height: 0;
+}
+
 .admin-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgb(148 163 184 / 0.4) transparent;

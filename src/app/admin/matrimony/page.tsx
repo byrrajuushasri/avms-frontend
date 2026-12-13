@@ -7,6 +7,7 @@ import {
   AlertTriangle,
   Ban,
   BriefcaseBusiness,
+  CalendarDays,
   CalendarClock,
   CheckCircle2,
   ChevronLeft,
@@ -709,58 +710,113 @@ function Photo({ profile, className }: { profile: Profile; className: string }) 
   );
 }
 
-const genderAge = (profile: Profile) =>
-  [GENDER_LABEL[genderOf(profile.gender)], profile.age !== null ? `${profile.age} yrs` : ""].filter(Boolean).join(" · ");
-
 function ProfileCard({ profile, busy, actions }: { profile: Profile; busy: boolean; actions: MenuAction[] }) {
   const primary = actions.find((action) => action.primary);
-  const secondaryButton =
-    "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800";
+  const gender = genderOf(profile.gender);
+  const counts = profile.counts;
+  const stats: { label: string; value: number; icon: LucideIcon }[] = [
+    { label: "Sent", value: counts?.requests_sent ?? 0, icon: Send },
+    { label: "Received", value: counts?.requests_received ?? 0, icon: Mail },
+    profile.views !== undefined
+      ? { label: "Views", value: profile.views, icon: Eye }
+      : {
+          label: "Accepted",
+          value: (counts?.requests_sent_accepted ?? 0) + (counts?.requests_received_accepted ?? 0),
+          icon: CheckCircle2,
+        },
+  ];
+
   return (
-    <article className={`flex flex-col overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 ${busy ? "opacity-60" : ""}`}>
-      <div className="relative">
-        <Photo profile={profile} className="aspect-[4/3] w-full text-3xl" />
-        <div className="absolute left-3 top-3"><StatePill state={profile.state} /></div>
-        <span className="absolute right-3 top-3 rounded-full bg-slate-900/70 px-2 py-0.5 font-mono text-[11px] text-white backdrop-blur">
-          {formatProfileId(profile.id)}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="truncate text-base font-semibold text-slate-900 dark:text-white">{profileName(profile)}</h3>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{genderAge(profile) || "—"}</p>
-        <dl className="mt-3 space-y-1.5 text-sm">
+    <article
+      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 dark:bg-slate-900 dark:hover:shadow-black/40 ${
+        profile.state === "pending" ? "ring-2 ring-amber-300/80 dark:ring-amber-500/50" : "ring-slate-200/80 dark:ring-slate-800"
+      } ${busy ? "pointer-events-none opacity-60" : ""}`}
+    >
+      {/* Photo with name overlay */}
+      <Link href={`/admin/matrimony/view/${profile.id}`} className="relative block aspect-[5/4] overflow-hidden" aria-label={`View ${profileName(profile)}`}>
+        <Photo profile={profile} className="h-full w-full object-[center_22%] text-4xl transition duration-500 group-hover:scale-105" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
+        <div className="absolute inset-x-3 top-3 flex items-start justify-between">
+          <StatePill state={profile.state} />
+          <span className="rounded-full bg-black/45 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
+            {formatProfileId(profile.id)}
+          </span>
+        </div>
+        <div className="absolute inset-x-4 bottom-3.5">
+          <h3 className="truncate text-lg font-semibold leading-tight text-white drop-shadow">{profileName(profile)}</h3>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-medium">
+            {gender !== "unknown" && (
+              <span
+                className={`rounded-full px-2 py-0.5 ring-1 backdrop-blur-md ${
+                  gender === "male" ? "bg-sky-500/25 text-sky-50 ring-sky-300/40" : "bg-orange-500/25 text-orange-50 ring-orange-300/40"
+                }`}
+              >
+                {GENDER_LABEL[gender]}
+              </span>
+            )}
+            {profile.age !== null && (
+              <span className="rounded-full bg-white/15 px-2 py-0.5 text-white ring-1 ring-white/25 backdrop-blur-md">{profile.age} yrs</span>
+            )}
+            {clean(profile.height) && (
+              <span className="rounded-full bg-white/15 px-2 py-0.5 text-white ring-1 ring-white/25 backdrop-blur-md">{clean(profile.height)}</span>
+            )}
+          </div>
+        </div>
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        {/* Key facts */}
+        <dl className="space-y-2.5">
           <Detail icon={GraduationCap} label="Education" value={profile.education} />
           <Detail icon={BriefcaseBusiness} label="Profession" value={profile.occupation} />
           <Detail icon={MapPin} label="Location" value={profile.location} />
         </dl>
-        <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          <span>Registered {formatDate(profile.registered)}</span>
-          {profile.counts && (
-            <span title="Invitations sent / received" className="inline-flex items-center gap-1">
-              <Send className="h-3 w-3" /> {profile.counts.requests_sent}
-              <Mail className="ml-1 h-3 w-3" /> {profile.counts.requests_received}
-            </span>
-          )}
+
+        {/* Activity */}
+        <div className="grid grid-cols-3 divide-x divide-slate-200/70 rounded-2xl bg-slate-50 py-2.5 dark:divide-slate-700/60 dark:bg-slate-800/60">
+          {stats.map((stat) => (
+            <div key={stat.label} className="flex flex-col items-center gap-0.5">
+              <span className="text-base font-semibold tabular-nums text-slate-900 dark:text-white">{stat.value}</span>
+              <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <stat.icon className="h-3 w-3" /> {stat.label}
+              </span>
+            </div>
+          ))}
         </div>
-        <div className="mt-3 flex items-center gap-2">
-          <Link href={`/admin/matrimony/view/${profile.id}`} className={secondaryButton}>
-            <Eye className="h-4 w-4" /> View
-          </Link>
-          {primary ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={primary.onClick}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+
+        <div className="mt-auto space-y-3">
+          <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <CalendarDays className="h-3.5 w-3.5" />
+            Registered {formatDate(profile.registered)}
+          </p>
+          <div className="flex items-center gap-2">
+            {primary ? (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={primary.onClick}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-sm shadow-emerald-600/25 transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                <CheckCircle2 className="h-4 w-4" /> {primary.label}
+              </button>
+            ) : (
+              <Link
+                href={`/admin/matrimony/view/${profile.id}`}
+                className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
+              >
+                <Eye className="h-4 w-4" /> View profile
+              </Link>
+            )}
+            <Link
+              href={`/admin/matrimony/edit/${profile.id}`}
+              aria-label="Edit profile"
+              title="Edit profile"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              <CheckCircle2 className="h-4 w-4" /> {primary.label}
-            </button>
-          ) : (
-            <Link href={`/admin/matrimony/edit/${profile.id}`} className={secondaryButton}>
-              <Pencil className="h-4 w-4" /> Edit
+              <Pencil className="h-4 w-4" />
             </Link>
-          )}
-          <ActionMenu actions={actions} disabled={busy} />
+            <ActionMenu actions={actions} disabled={busy} />
+          </div>
         </div>
       </div>
     </article>
@@ -769,9 +825,14 @@ function ProfileCard({ profile, busy, actions }: { profile: Profile; busy: boole
 
 function Detail({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: unknown }) {
   return (
-    <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-      <Icon className="h-4 w-4 shrink-0 text-slate-400" aria-label={label} />
-      <span className="truncate">{clean(value) || "—"}</span>
+    <div className="flex items-center gap-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#8B1E3F]/[0.07] text-[#8B1E3F] dark:bg-rose-400/10 dark:text-rose-300">
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0">
+        <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+        <dd className="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{clean(value) || "Not provided"}</dd>
+      </div>
     </div>
   );
 }
@@ -925,7 +986,7 @@ function ActionMenu({ actions, disabled }: { actions: MenuAction[]; disabled?: b
         aria-expanded={!!position}
         disabled={disabled}
         onClick={toggle}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800 disabled:opacity-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800 disabled:opacity-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>

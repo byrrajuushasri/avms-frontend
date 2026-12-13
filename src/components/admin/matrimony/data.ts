@@ -142,7 +142,8 @@ export const STATE_LABEL: Record<ProfileState, string> = {
 
 export const toTime = (value: unknown) => {
   if (!value) return 0;
-  const time = new Date(String(value)).getTime();
+  if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+  const time = (value instanceof Date ? value : new Date(String(value))).getTime();
   return Number.isFinite(time) ? time : 0;
 };
 
