@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode (admin theme toggle adds .dark to .admin-root) */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --color-pink-600: #800018;
 }
@@ -77,4 +80,87 @@ body {
   .marquee-track {
     animation: none;
   }
+}
+
+/* =========================================================
+   ADMIN PANEL
+========================================================= */
+
+.admin-root {
+  background: #f8fafc;
+}
+
+.admin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.4) transparent;
+}
+
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgb(148 163 184 / 0.4);
+}
+
+/*
+  Dark mode for the existing admin pages. They were written with fixed
+  light utility classes (bg-white, text-gray-800, ...), so in dark mode those
+  classes are remapped here. Scoped to .admin-root.dark so the public
+  website is never affected. New admin components use dark: variants.
+*/
+.admin-root.dark {
+  background: #020617;
+  color: #cbd5e1;
+}
+
+.admin-root.dark main :is(.bg-white, .bg-white\/95, .bg-white\/90, .bg-white\/80) {
+  background-color: #0f172a;
+}
+
+.admin-root.dark main :is(.bg-gray-50, .bg-gray-50\/80, .bg-gray-50\/50, .bg-slate-50, .bg-\[\#fffaf0\], .bg-\[\#fafafa\]) {
+  background-color: #0b1222;
+}
+
+.admin-root.dark main :is(.bg-gray-100, .bg-slate-100) {
+  background-color: #1e293b;
+}
+
+.admin-root.dark main :is(.bg-pink-50, .bg-rose-50, .bg-\[\#f8eef2\], .bg-\[\#fff7e8\], .bg-\[\#fdf2f5\]) {
+  background-color: rgb(139 30 63 / 0.18);
+}
+
+.admin-root.dark main :is(.text-gray-900, .text-gray-800, .text-black, .text-slate-900, .text-slate-800) {
+  color: #f1f5f9;
+}
+
+.admin-root.dark main :is(.text-gray-700, .text-slate-700) {
+  color: #e2e8f0;
+}
+
+.admin-root.dark main :is(.text-gray-600, .text-gray-500, .text-slate-600, .text-slate-500) {
+  color: #94a3b8;
+}
+
+.admin-root.dark main :is(.border-gray-100, .border-gray-200, .border-slate-100, .border-slate-200, .border-pink-100, .border-red-100) {
+  border-color: #1e293b;
+}
+
+.admin-root.dark main :is(.divide-gray-100, .divide-gray-200) > :not(:last-child) {
+  border-color: #1e293b;
+}
+
+.admin-root.dark main :is(.hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-slate-50):hover {
+  background-color: #1e293b;
+}
+
+.admin-root.dark main :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) {
+  background-color: #0b1222;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.admin-root.dark main :is(input, textarea)::placeholder {
+  color: #64748b;
 }

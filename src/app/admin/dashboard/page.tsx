@@ -2,1541 +2,643 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Ban,
+  CalendarClock,
+  CheckCircle2,
+  Clock,
+  Eye,
+  Heart,
+  HeartHandshake,
+  Inbox,
+  Mail,
+  MailCheck,
+  MailX,
+  RefreshCw,
+  Send,
+  TrendingUp,
+  UserRound,
+  Users,
+  XCircle,
+} from "lucide-react";
 
 import {
-  FaUsers,
-  FaUserCheck,
-  FaCrown,
-  FaMale,
-  FaFemale,
-  FaArrowRight,
-  FaSearch,
-  FaCheckCircle,
-  FaClock,
-  FaSyncAlt,
-  FaUser,
-} from "react-icons/fa";
-import { getStorageImageUrl } from "@/lib/storage-image-url";
+  ageOf,
+  countByBucket,
+  defaultGranularity,
+  formatDate,
+  formatNumber,
+  formatProfileId,
+  genderOf,
+  GRANULARITIES,
+  inRange,
+  invitationStatus,
+  INVITATION_STATUS_LABEL,
+  lastMonths,
+  loadInvitations,
+  loadProfiles,
+  loadProfileViews,
+  makeBuckets,
+  percentChange,
+  previousRange,
+  profileState,
+  registeredTime,
+  resolveRange,
+  toTime,
+  type Granularity,
+  type Invitation,
+  type InvitationParty,
+  type MatrimonyProfile,
+  type ProfileState,
+  type ProfileViews,
+  type RangePreset,
+} from "@/components/admin/matrimony/data";
+import {
+  DateRangeFilter,
+  EmptyState,
+  GroupedBars,
+  LineChart,
+  Panel,
+  SectionHeading,
+  Segmented,
+  SkeletonRows,
+  SplitBar,
+  StatCard,
+  STATUS_COLORS,
+  StatusList,
+  useChartColors,
+} from "@/components/admin/ui";
+import { InvitationStatusPill, PartyAvatar } from "@/components/admin/matrimony/parts";
 
-/* =========================================================
-   TYPES
-========================================================= */
-
-type Member = {
-  id?: number | string;
-  member_id?: string;
-
-  full_name?: string;
-  name?: string;
-  member_name?: string;
-
-  mobile?: string;
-  phone?: string;
-
-  email?: string;
-
-  gender?: string;
-  occupation?: string;
-  date_of_birth?: string;
-  location?: string | null;
-  district?: string | null;
-  mandal?: string | null;
-  sangham?: string | null;
-  state?: string | null;
-
-  executive_body?: string;
-  designation?: string;
-
-  status?: string;
-
-  role?: string;
-
-  photo?: string | null;
-  image?: string | null;
-  profile_photo?: string | null;
-
-  membership?: string;
-  membership_type?: string;
-  plan?: string;
-
-  mahashaba_payment_status?: string;
-  mahashaba_payment_method?: string | null;
-  mahashaba_amount_paid?: number | string | null;
-
-  sangam_payment_status?: string;
-  sangam_payment_method?: string | null;
-  sangam_amount_paid?: number | string | null;
-
-  created_at?: string;
-  updated_at?: string;
-
-  [key: string]: any;
+const PERIOD_LABEL: Record<RangePreset, string> = {
+  today: "today",
+  "7d": "in 7 days",
+  "30d": "in 30 days",
+  "90d": "in 90 days",
+  year: "this year",
+  all: "all time",
+  custom: "in range",
 };
 
-/* =========================================================
-   USER TYPE
-========================================================= */
-
-type LoggedInUser = {
-  id?: number | string;
-  member_id?: string;
-  full_name?: string;
-  name?: string;
-  email?: string;
-
-  role?: string;
-
-  sangham?: string;
-  sangam?: string;
-
-  district?: string;
-  mandal?: string;
-  location?: string | null;
-
-  [key: string]: any;
+const STATE_META: Record<Exclude<ProfileState, "other">, { label: string; color: string; icon: typeof CheckCircle2 }> = {
+  active: { label: "Active", color: STATUS_COLORS.good, icon: CheckCircle2 },
+  pending: { label: "Pending", color: STATUS_COLORS.warning, icon: Clock },
+  expired: { label: "Expired", color: STATUS_COLORS.serious, icon: CalendarClock },
+  inactive: { label: "Inactive", color: STATUS_COLORS.neutral, icon: Ban },
+  rejected: { label: "Rejected", color: STATUS_COLORS.critical, icon: XCircle },
 };
+const STATES = Object.keys(STATE_META) as Exclude<ProfileState, "other">[];
 
 /* =========================================================
-   API
+   DATA
 ========================================================= */
 
-const BACKEND_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "http://localhost:5000";
+function useMatrimonyData() {
+  const [profiles, setProfiles] = useState<MatrimonyProfile[]>([]);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
+  const [views, setViews] = useState<ProfileViews | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errors, setErrors] = useState<string[]>([]);
+  // Time of the last load; status rules such as "expired" are evaluated against it.
+  const [loadedAt, setLoadedAt] = useState(0);
 
-/* =========================================================
-   HELPERS
-========================================================= */
+  const load = useCallback(async () => {
+    setLoading(true);
+    const [profileResult, invitationResult, viewResult] = await Promise.allSettled([
+      loadProfiles(),
+      loadInvitations(),
+      loadProfileViews(),
+    ]);
+    const nextErrors: string[] = [];
+    if (profileResult.status === "fulfilled") setProfiles(profileResult.value);
+    else nextErrors.push(`Profiles: ${profileResult.reason?.message ?? profileResult.reason}`);
+    if (invitationResult.status === "fulfilled") setInvitations(invitationResult.value);
+    else nextErrors.push(`Invitations: ${invitationResult.reason?.message ?? invitationResult.reason}`);
+    setViews(viewResult.status === "fulfilled" ? viewResult.value : null);
+    setErrors(nextErrors);
+    setLoadedAt(Date.now());
+    setLoading(false);
+  }, []);
 
-const normalizeText = (value: any) => {
-  return String(value ?? "")
-    .trim()
-    .toLowerCase();
-};
+  useEffect(() => {
+    // State updates happen after the awaited requests.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
-/* =========================================================
-   MEMBER NAME
-========================================================= */
-
-const getMemberName = (member: Member) => {
-  return (
-    member.full_name ??
-    member.name ??
-    member.member_name ??
-    "Member"
-  );
-};
-
-const getMatrimonyProfileName = (profile: Member) => {
-  const name = [profile.name, profile.surname]
-    .map((value) => String(value ?? "").trim())
-    .filter(Boolean)
-    .join(" ");
-
-  return name || getMemberName(profile);
-};
-
-const isPendingProfile = (profile: Member) =>
-  !normalizeText(profile.status) ||
-  normalizeText(profile.status) === "pending";
-
-/* =========================================================
-   EMAIL
-========================================================= */
-
-const getEmail = (member: Member) => {
-  return member.email ?? "";
-};
-
-/* =========================================================
-   MOBILE
-========================================================= */
-
-const getMobile = (member: Member) => {
-  return (
-    member.mobile ??
-    member.phone ??
-    ""
-  );
-};
-
-/* =========================================================
-   LOCATION
-========================================================= */
-
-const getLocation = (member: Member) => {
-  // =====================================================
-  // FIRST PRIORITY: members.location
-  // =====================================================
-
-  if (
-    member.location &&
-    String(member.location).trim() !== ""
-  ) {
-    return String(member.location).trim();
-  }
-
-  // =====================================================
-  // FALLBACK: LOCATION DETAILS
-  // =====================================================
-
-  const parts = [
-    member.sangham,
-    member.mandal,
-    member.district,
-    member.state,
-  ]
-    .map((value) =>
-      String(value ?? "").trim(),
-    )
-    .filter(Boolean);
-
-  if (parts.length > 0) {
-    return parts.join(", ");
-  }
-
-  return "—";
-};
-
-/* =========================================================
-   STATUS
-========================================================= */
-
-const getStatus = (member: Member) => {
-  return String(
-    member.status ?? "Pending",
-  ).trim();
-};
-
-/* =========================================================
-   VERIFIED
-========================================================= */
-
-const isVerified = (member: Member) => {
-  const status = normalizeText(
-    member.status,
-  );
-
-  return (
-    status === "active" ||
-    status === "verified" ||
-    status === "approved"
-  );
-};
-
-/* =========================================================
-   JOINED DATE
-========================================================= */
-
-const getJoinedDate = (member: Member) => {
-  if (!member.created_at) {
-    return "—";
-  }
-
-  const date = new Date(
-    member.created_at,
-  );
-
-  if (
-    Number.isNaN(
-      date.getTime(),
-    )
-  ) {
-    return "—";
-  }
-
-  return date.toLocaleDateString(
-    "en-IN",
-    {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    },
-  );
-};
-
-/* =========================================================
-   PHOTO URL
-========================================================= */
-
-const getPhotoUrl = (
-  photo?: string | null,
-) => {
-  return getStorageImageUrl(photo, BACKEND_URL) || "";
-};
+  return { profiles, invitations, views, loading, errors, loadedAt, reload: load };
+}
 
 /* =========================================================
    PAGE
 ========================================================= */
 
-export default function AdminDashboard() {
-  const [members, setMembers] =
-    useState<Member[]>([]);
-
-  const [matrimonyProfiles, setMatrimonyProfiles] =
-    useState<Member[]>([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [currentDateTime, setCurrentDateTime] =
-    useState<Date | null>(null);
-
-  const [error, setError] =
-    useState("");
-
-  const [search, setSearch] =
-    useState("");
-  const [genderFilter, setGenderFilter] =
-    useState<"all" | "male" | "female">("all");
-
-  const [currentPage, setCurrentPage] =
-    useState(1);
-
-  const [loggedInUser, setLoggedInUser] =
-    useState<LoggedInUser | null>(null);
-
-  useEffect(() => {
-    const updateDateTime = () => setCurrentDateTime(new Date());
-    updateDateTime();
-
-    const intervalId = window.setInterval(updateDateTime, 1000);
-    return () => window.clearInterval(intervalId);
-  }, []);
-
-  /* =======================================================
-     GET LOGGED IN USER
-  ======================================================= */
-
-  const getLoggedInUser = () => {
-    try {
-      if (
-        typeof window === "undefined"
-      ) {
-        return null;
-      }
-
-      const userData =
-        localStorage.getItem("user");
-
-      console.log(
-        "LOCAL STORAGE USER:",
-        userData,
-      );
-
-      if (!userData) {
-        return null;
-      }
-
-      const parsed =
-        JSON.parse(userData);
-
-      /*
-        Support different localStorage formats:
-        
-        {
-          role: "super_admin"
-        }
-
-        OR
-
-        {
-          user: {
-            role: "super_admin"
-          }
-        }
-      */
-
-      const user =
-        parsed?.user ?? parsed;
-
-      console.log(
-        "PARSED LOGGED-IN USER:",
-        user,
-      );
-
-      return user;
-    } catch (error) {
-      console.error(
-        "USER PARSE ERROR:",
-        error,
-      );
-
-      return null;
-    }
-  };
-
-  /* =======================================================
-     FETCH MEMBERS
-  ======================================================= */
-
-  const fetchMembers =
-    useCallback(async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const user =
-          getLoggedInUser();
-
-        setLoggedInUser(user);
-
-        console.log(
-          "=================================",
-        );
-
-        console.log(
-          "LOGGED-IN USER:",
-          user,
-        );
-
-        const role =
-          user?.role ??
-          "";
-
-        const sangham =
-          user?.sangham ??
-          user?.sangam ??
-          "";
-
-        console.log(
-          "FRONTEND ROLE:",
-          role,
-        );
-
-        console.log(
-          "FRONTEND SANGHAM:",
-          sangham,
-        );
-
-        /*
-          Build API URL
-        */
-
-        const params =
-          new URLSearchParams();
-
-        if (role) {
-          params.set(
-            "role",
-            role,
-          );
-        }
-
-        /*
-          Sangam admin should receive
-          sangham filter.
-        */
-
-        if (
-          role === "sangam_admin" &&
-          sangham
-        ) {
-          params.set(
-            "sangham",
-            sangham,
-          );
-        }
-
-        const queryString =
-          params.toString();
-
-        const apiUrl =
-          `${BACKEND_URL}/membership-register${
-            queryString
-              ? `?${queryString}`
-              : ""
-          }`;
-
-        console.log(
-          "FINAL MEMBERS API URL:",
-          apiUrl,
-        );
-
-        /* =================================================
-           TOKEN
-        ================================================= */
-
-        const token =
-          typeof window !== "undefined"
-            ? localStorage.getItem("adminToken") ||
-              localStorage.getItem("token") ||
-              localStorage.getItem("access_token")
-            : null;
-
-        /* =================================================
-           FETCH
-        ================================================= */
-
-        const response =
-          await fetch(apiUrl, {
-            method: "GET",
-
-            cache: "no-store",
-
-            headers: {
-              Accept:
-                "application/json",
-
-              ...(token
-                ? {
-                    Authorization:
-                      `Bearer ${token}`,
-                  }
-                : {}),
-            },
-          });
-
-        console.log(
-          "MEMBERS API STATUS:",
-          response.status,
-        );
-
-        if (!response.ok) {
-          const errorText =
-            await response.text();
-
-          console.error(
-            "API ERROR RESPONSE:",
-            errorText,
-          );
-
-          throw new Error(
-            `Members API failed: ${response.status}`,
-          );
-        }
-
-        const data =
-          await response.json();
-
-        console.log(
-          "MEMBERS API RAW DATA:",
-          data,
-        );
-
-        /* =================================================
-           NORMALIZE RESPONSE
-        ================================================= */
-
-        let memberArray: Member[] =
-          [];
-
-        if (
-          Array.isArray(data)
-        ) {
-          memberArray = data;
-        } else if (
-          Array.isArray(data?.data)
-        ) {
-          memberArray =
-            data.data;
-        } else if (
-          Array.isArray(
-            data?.members,
-          )
-        ) {
-          memberArray =
-            data.members;
-        } else if (
-          Array.isArray(
-            data?.results,
-          )
-        ) {
-          memberArray =
-            data.results;
-        }
-
-        console.log(
-          "FINAL MEMBER ARRAY:",
-          memberArray,
-        );
-
-        console.log(
-          "TOTAL MEMBERS FROM API:",
-          memberArray.length,
-        );
-
-        setMembers(
-          memberArray,
-        );
-
-        // Resolve profiles missing from the list endpoint (which can be gender-filtered).
-        try {
-          const matrimonyResponse = await fetch(
-            `${BACKEND_URL}/matrimonial-users`,
-            {
-              method: "GET",
-              cache: "no-store",
-              headers: {
-                Accept: "application/json",
-                ...(token
-                  ? { Authorization: `Bearer ${token}` }
-                  : {}),
-              },
-            },
-          );
-
-          if (!matrimonyResponse.ok) {
-            throw new Error(`Matrimony API failed: ${matrimonyResponse.status}`);
-          }
-
-          const matrimonyData = await matrimonyResponse.json();
-          const profileArray: Member[] = Array.isArray(matrimonyData)
-            ? matrimonyData
-            : Array.isArray(matrimonyData?.data)
-              ? matrimonyData.data
-              : Array.isArray(matrimonyData?.profiles)
-                ? matrimonyData.profiles
-                : [];
-
-          const listedMemberIds = new Set(
-            profileArray
-              .map((profile) => String(profile.member_id ?? ""))
-              .filter(Boolean),
-          );
-          const missingMemberIds = Array.from(
-            new Set(
-              memberArray
-                .map((member) => String(member.member_id ?? ""))
-                .filter((memberId) => memberId && !listedMemberIds.has(memberId)),
-            ),
-          );
-          const resolvedProfiles: Member[] = [...profileArray];
-
-          for (let index = 0; index < missingMemberIds.length; index += 8) {
-            const batch = missingMemberIds.slice(index, index + 8);
-            const batchProfiles = await Promise.all(
-              batch.map(async (memberId) => {
-                try {
-                  const profileResponse = await fetch(
-                    `${BACKEND_URL}/matrimonial-users/${encodeURIComponent(memberId)}`,
-                    {
-                      cache: "no-store",
-                      headers: token
-                        ? { Authorization: `Bearer ${token}` }
-                        : {},
-                    },
-                  );
-                  if (!profileResponse.ok) return null;
-
-                  const profileData = await profileResponse.json();
-                  const profile = profileData?.data ?? profileData;
-                  return profile && typeof profile === "object"
-                    ? { ...profile, member_id: profile.member_id ?? memberId }
-                    : null;
-                } catch {
-                  return null;
-                }
-              }),
-            );
-            resolvedProfiles.push(
-              ...batchProfiles.filter((profile): profile is Member => Boolean(profile)),
-            );
-          }
-
-          const membershipById = new Map(
-            memberArray
-              .filter((member) => member.member_id)
-              .map((member) => [String(member.member_id), member]),
-          );
-          const uniqueProfiles = new Map<string, Member>();
-          resolvedProfiles.forEach((profile) => {
-            const memberId = String(profile.member_id ?? "");
-            const member = membershipById.get(memberId);
-            const key = memberId || String(profile.id ?? "");
-            uniqueProfiles.set(key, {
-              ...profile,
-              gender: profile.gender || member?.gender,
-            });
-          });
-
-          setMatrimonyProfiles(Array.from(uniqueProfiles.values()));
-        } catch (matrimonyError) {
-          console.error("DASHBOARD MATRIMONY PROFILES ERROR:", matrimonyError);
-          setMatrimonyProfiles([]);
-        }
-
-        if (
-          memberArray.length === 0
-        ) {
-          setError(
-            "API connected successfully, but no members were returned.",
-          );
-        }
-      } catch (err) {
-        console.error(
-          "DASHBOARD MEMBERS ERROR:",
-          err,
-        );
-
-        setMembers([]);
-
-        setError(
-          "Members data load కాలేదు. Backend API మరియు localStorage user role check చేయండి.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    }, []);
-
-  /* =======================================================
-     INITIAL LOAD
-  ======================================================= */
-
-  useEffect(() => {
-    fetchMembers();
-  }, [fetchMembers]);
-
-  /* =======================================================
-     STATISTICS
-  ======================================================= */
-
-  const totalProfiles =
-    members.length;
-
-  const verifiedProfiles =
-    members.filter(
-      isVerified,
-    ).length;
-
-  const pendingProfiles = members.filter(
-    (member) => normalizeText(member.status) === "pending",
-  ).length;
-
-  const matrimonyRegistrationCount = matrimonyProfiles.length;
-  const maleMatrimonyCount = matrimonyProfiles.filter(
-    (profile) => normalizeText(profile.gender) === "male",
-  ).length;
-  const femaleMatrimonyCount = matrimonyProfiles.filter(
-    (profile) => normalizeText(profile.gender) === "female",
-  ).length;
-
-  /* =======================================================
-     SEARCH
-  ======================================================= */
-
-  const filteredUsers =
-    useMemo(() => {
-      const searchValue =
-        search
-          .trim()
-          .toLowerCase();
-
-      return matrimonyProfiles
-        .filter(
-          (profile) => {
-            const profileGender = normalizeText(profile.gender);
-            const matchesGender =
-              genderFilter === "all" ||
-              (genderFilter === "male" &&
-                (profileGender === "male" || profileGender === "m")) ||
-              (genderFilter === "female" &&
-                (profileGender === "female" || profileGender === "f"));
-
-            if (!matchesGender) return false;
-            if (!searchValue) return true;
-
-            const name = getMatrimonyProfileName(profile).toLowerCase();
-            const email = getEmail(profile).toLowerCase();
-            const mobile = getMobile(profile).toLowerCase();
-            const location = getLocation(profile).toLowerCase();
-            const memberId = String(profile.member_id ?? "").toLowerCase();
-            const gender = String(profile.gender ?? "").toLowerCase();
-            const role = String(profile.role ?? "").toLowerCase();
-            const status = normalizeText(profile.status);
-
-            return (
-              name.includes(searchValue) ||
-              email.includes(searchValue) ||
-              mobile.includes(searchValue) ||
-              location.includes(searchValue) ||
-              memberId.includes(searchValue) ||
-              gender.includes(searchValue) ||
-              role.includes(searchValue) ||
-              status.includes(searchValue)
-            );
-          },
-        )
-        .sort((first, second) => {
-          const pendingOrder =
-            Number(isPendingProfile(second)) -
-            Number(isPendingProfile(first));
-          if (pendingOrder !== 0) return pendingOrder;
-
-          return (
-            (Date.parse(second.created_at ?? "") || 0) -
-            (Date.parse(first.created_at ?? "") || 0)
-          );
-        });
-    }, [matrimonyProfiles, search, genderFilter]);
-
-  /* =======================================================
-     PAGINATION
-  ======================================================= */
-
-  const rowsPerPage = 5;
-
-  const totalPages =
-    Math.ceil(
-      filteredUsers.length /
-        rowsPerPage,
-    );
-
-  const safeTotalPages =
-    Math.max(
-      totalPages,
-      1,
-    );
-
-  const indexOfLastRow =
-    currentPage *
-    rowsPerPage;
-
-  const indexOfFirstRow =
-    indexOfLastRow -
-    rowsPerPage;
-
-  const currentUsers =
-    filteredUsers.slice(
-      indexOfFirstRow,
-      indexOfLastRow,
-    );
-
-  /* =======================================================
-     RESET PAGE ON SEARCH
-  ======================================================= */
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search]);
-
-  /* =======================================================
-     KEEP PAGE VALID
-  ======================================================= */
-
-  useEffect(() => {
-    if (
-      totalPages > 0 &&
-      currentPage >
-        totalPages
-    ) {
-      setCurrentPage(
-        totalPages,
-      );
-    }
-
-    if (
-      totalPages === 0 &&
-      currentPage !== 1
-    ) {
-      setCurrentPage(1);
-    }
-  }, [
-    totalPages,
-    currentPage,
-  ]);
-
-  /* =======================================================
-     STATS
-  ======================================================= */
-
-  const stats = [
-    {
-      title:
-        "Total Profiles",
-      value:
-        totalProfiles.toLocaleString(),
-      icon: FaUsers,
-      iconBg:
-        "bg-violet-100",
-      iconColor:
-        "text-violet-600",
-    },
-
-    {
-      title:
-        "Verified Profiles",
-      value:
-        verifiedProfiles.toLocaleString(),
-      icon:
-        FaUserCheck,
-      iconBg:
-        "bg-emerald-100",
-      iconColor:
-        "text-emerald-600",
-    },
-
-    {
-      title: "Pending Profiles",
-      value: pendingProfiles.toLocaleString(),
-      icon: FaClock,
-      iconBg: "bg-amber-100",
-      iconColor: "text-amber-600",
-    },
-
-    {
-      title:
-        "Matrimony",
-      value:
-        matrimonyRegistrationCount.toLocaleString(),
-      icon:
-        FaCrown,
-      iconBg:
-        "bg-amber-100",
-      iconColor:
-        "text-amber-600",
-    },
-    {
-      title: "Male Profiles",
-      value: maleMatrimonyCount.toLocaleString(),
-      icon: FaMale,
-      iconBg: "bg-sky-100",
-      iconColor: "text-sky-700",
-    },
-    {
-      title: "Female Profiles",
-      value: femaleMatrimonyCount.toLocaleString(),
-      icon: FaFemale,
-      iconBg: "bg-pink-100",
-      iconColor: "text-pink-700",
-    },
-  ];
-
-  /* =======================================================
-     RENDER
-  ======================================================= */
+export default function MatrimonyDashboardPage() {
+  const colors = useChartColors();
+  const { profiles, invitations, views, loading, errors, loadedAt, reload } = useMatrimonyData();
+
+  const [preset, setPreset] = useState<RangePreset>("30d");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [granularity, setGranularity] = useState<Granularity | null>(null);
+
+  const earliest = useMemo(() => {
+    const times = profiles.map(registeredTime).filter(Boolean);
+    return times.length ? Math.min(...times) : 0;
+  }, [profiles]);
+
+  const range = useMemo(() => resolveRange(preset, from, to, earliest), [preset, from, to, earliest]);
+  const previous = useMemo(() => previousRange(range), [range]);
+  const activeGranularity = granularity ?? defaultGranularity(range);
+  const periodLabel = PERIOD_LABEL[preset];
+
+  /* ---------------- profile stats ---------------- */
+
+  const stats = useMemo(() => {
+    const states = profiles.map((profile) => profileState(profile, loadedAt));
+    const genders = profiles.map((profile) => genderOf(profile.gender));
+    const times = profiles.map(registeredTime);
+
+    const count = (predicate: (index: number) => boolean) =>
+      profiles.reduce((sum, _profile, index) => sum + (predicate(index) ? 1 : 0), 0);
+    const change = (predicate: (index: number) => boolean) => {
+      const current = count((i) => predicate(i) && inRange(times[i], range));
+      const before = count((i) => predicate(i) && inRange(times[i], previous));
+      return { current, percent: preset === "all" ? null : percentChange(current, before), periodLabel };
+    };
+
+    const byState = (gender: "male" | "female") =>
+      STATES.map((state) => count((i) => genders[i] === gender && states[i] === state));
+
+    return {
+      total: profiles.length,
+      male: count((i) => genders[i] === "male"),
+      female: count((i) => genders[i] === "female"),
+      unknownGender: count((i) => genders[i] === "unknown"),
+      active: count((i) => states[i] === "active"),
+      pending: count((i) => states[i] === "pending"),
+      approved: count((i) => states[i] === "active" || states[i] === "expired"),
+      rejected: count((i) => states[i] === "rejected"),
+      expired: count((i) => states[i] === "expired"),
+      inactive: count((i) => states[i] === "inactive"),
+      totalChange: change(() => true),
+      maleChange: change((i) => genders[i] === "male"),
+      femaleChange: change((i) => genders[i] === "female"),
+      maleByState: byState("male"),
+      femaleByState: byState("female"),
+      registeredInRange: count((i) => inRange(times[i], range)),
+      times,
+      genders,
+    };
+  }, [profiles, range, previous, preset, periodLabel, loadedAt]);
+
+  /* ---------------- invitation stats ---------------- */
+
+  const inviteStats = useMemo(() => {
+    const statuses = invitations.map((invitation) => invitationStatus(invitation.status));
+    const times = invitations.map((invitation) => toTime(invitation.created_at));
+    const count = (predicate: (index: number) => boolean) =>
+      invitations.reduce((sum, _invitation, index) => sum + (predicate(index) ? 1 : 0), 0);
+    const change = (predicate: (index: number) => boolean) => {
+      const current = count((i) => predicate(i) && inRange(times[i], range));
+      const before = count((i) => predicate(i) && inRange(times[i], previous));
+      return { current, percent: preset === "all" ? null : percentChange(current, before), periodLabel };
+    };
+
+    const accepted = count((i) => statuses[i] === "accepted");
+    const rejected = count((i) => statuses[i] === "rejected");
+
+    const direction = (senderGender: "male" | "female") => {
+      const indexes = invitations
+        .map((invitation, index) => ({ invitation, index }))
+        .filter(({ invitation }) => {
+          const sender = genderOf(invitation.sender.gender);
+          const receiver = genderOf(invitation.receiver.gender);
+          return sender === senderGender && receiver !== senderGender && receiver !== "unknown";
+        })
+        .map(({ index }) => index);
+      const acceptedCount = indexes.filter((i) => statuses[i] === "accepted").length;
+      return { total: indexes.length, accepted: acceptedCount };
+    };
+
+    const topBy = (side: "sender" | "receiver") => {
+      const map = new Map<number, { party: InvitationParty; total: number; accepted: number }>();
+      invitations.forEach((invitation, index) => {
+        const party = invitation[side];
+        const entry = map.get(party.id) ?? { party, total: 0, accepted: 0 };
+        entry.total += 1;
+        if (statuses[index] === "accepted") entry.accepted += 1;
+        map.set(party.id, entry);
+      });
+      return { list: [...map.values()].sort((a, b) => b.total - a.total).slice(0, 5), distinct: map.size };
+    };
+
+    return {
+      total: invitations.length,
+      pending: count((i) => statuses[i] === "pending"),
+      accepted,
+      rejected,
+      cancelled: count((i) => statuses[i] === "cancelled"),
+      acceptanceRate: accepted + rejected ? Math.round((accepted / (accepted + rejected)) * 100) : null,
+      responseRate: invitations.length ? Math.round(((accepted + rejected) / invitations.length) * 100) : null,
+      totalChange: change(() => true),
+      acceptedChange: change((i) => statuses[i] === "accepted"),
+      rejectedChange: change((i) => statuses[i] === "rejected"),
+      pendingChange: change((i) => statuses[i] === "pending"),
+      maleToFemale: direction("male"),
+      femaleToMale: direction("female"),
+      senders: topBy("sender"),
+      receivers: topBy("receiver"),
+      times,
+      statuses,
+    };
+  }, [invitations, range, previous, preset, periodLabel]);
+
+  /* ---------------- views ---------------- */
+
+  const viewChange = useMemo(() => {
+    if (!views?.tracked) return undefined;
+    const sum = (r: { start: number; end: number }) =>
+      views.by_day.reduce((total, day) => total + (inRange(toTime(`${day.date}T00:00:00`), r) ? day.views : 0), 0);
+    const current = sum(range);
+    return { current, percent: preset === "all" ? null : percentChange(current, sum(previous)), periodLabel };
+  }, [views, range, previous, preset, periodLabel]);
+
+  /* ---------------- time series ---------------- */
+
+  const buckets = useMemo(() => makeBuckets(range, activeGranularity), [range, activeGranularity]);
+
+  const registrationSeries = useMemo(() => {
+    const maleTimes = stats.times.filter((_t, i) => stats.genders[i] === "male");
+    const femaleTimes = stats.times.filter((_t, i) => stats.genders[i] === "female");
+    return {
+      male: countByBucket(buckets, maleTimes),
+      female: countByBucket(buckets, femaleTimes),
+      all: countByBucket(buckets, stats.times),
+    };
+  }, [buckets, stats.times, stats.genders]);
+
+  const invitationSeries = useMemo(() => ({
+    sent: countByBucket(buckets, inviteStats.times),
+    accepted: countByBucket(
+      buckets,
+      inviteStats.times.filter((_t, i) => inviteStats.statuses[i] === "accepted"),
+    ),
+  }), [buckets, inviteStats.times, inviteStats.statuses]);
+
+  const months = useMemo(() => lastMonths(12), []);
+  const monthlyGender = useMemo(() => ({
+    male: countByBucket(months, stats.times.filter((_t, i) => stats.genders[i] === "male")),
+    female: countByBucket(months, stats.times.filter((_t, i) => stats.genders[i] === "female")),
+  }), [months, stats.times, stats.genders]);
+
+  const invitationsHref = "/admin/matrimony/invitations";
 
   return (
-    <div className="min-h-screen bg-gray-50/80">
+    <div className="mx-auto max-w-[1500px] space-y-6">
+      {/* ================= TOOLBAR ================= */}
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/70 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:flex-row lg:items-center lg:justify-between">
+        <DateRangeFilter preset={preset} onPreset={(value) => { setPreset(value); setGranularity(null); }} from={from} to={to} onFrom={setFrom} onTo={setTo} />
+        <button
+          type="button"
+          onClick={() => void reload()}
+          disabled={loading}
+          className="inline-flex items-center gap-2 self-start rounded-xl border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:self-auto"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
+      </div>
 
-      <main className="px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1600px] mx-auto">
-
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7">
-
+      {errors.length > 0 && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
-              Dashboard
-            </h2>
-
-            <p className="text-gray-500 mt-1">
-              Overview of your Membership platform.
-            </p>
-
-            {loggedInUser?.role && (
-              <p className="text-xs text-gray-400 mt-2">
-                Logged in as:{" "}
-                <span className="font-semibold text-[#8B1E3F]">
-                  {loggedInUser.role}
-                </span>
-              </p>
-            )}
+            <p className="font-semibold">Some data could not be loaded</p>
+            <p className="mt-0.5 opacity-80">{errors.join(" · ")}</p>
           </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {currentDateTime && (
-              <div
-                className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-medium text-gray-600"
-                aria-live="off"
-              >
-                <FaClock className="text-[#8B1E3F]" aria-hidden="true" />
-                <time dateTime={currentDateTime.toISOString()}>
-                  {new Intl.DateTimeFormat("en-IN", {
-                    dateStyle: "medium",
-                    timeStyle: "medium",
-                    timeZone: "Asia/Kolkata",
-                  }).format(currentDateTime)}
-                </time>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={fetchMembers}
-              disabled={loading}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
-            >
-              <FaSyncAlt className={loading ? "animate-spin" : ""} />
-              Refresh
-            </button>
-          </div>
-
         </div>
+      )}
 
-        {/* =================================================
-            ERROR
-        ================================================= */}
+      {/* ================= A. STATISTICS ================= */}
+      <SectionHeading title="Profiles" subtitle="All Matrimony registrations. Change compares the selected period with the one before it." />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <StatCard loading={loading} icon={Users} tone="rose" label="Total profiles" value={stats.total} change={stats.totalChange} href="/admin/matrimony" />
+        <StatCard loading={loading} icon={UserRound} tone="blue" label="Male profiles" value={stats.male} change={stats.maleChange} href="/admin/matrimony?gender=male" />
+        <StatCard loading={loading} icon={UserRound} tone="orange" label="Female profiles" value={stats.female} change={stats.femaleChange} href="/admin/matrimony?gender=female" />
+        <StatCard loading={loading} icon={CheckCircle2} tone="green" label="Active profiles" value={stats.active} note={share(stats.active, stats.total, "of all profiles")} href="/admin/matrimony?status=active" />
+        <StatCard loading={loading} icon={Clock} tone="amber" label="Pending profiles" value={stats.pending} note={stats.pending ? "Awaiting your review" : "All caught up"} href="/admin/matrimony?status=pending" />
+        <StatCard loading={loading} icon={HeartHandshake} tone="green" label="Approved profiles" value={stats.approved} note={share(stats.approved, stats.total, "approval rate")} href="/admin/matrimony?status=approved" />
+        <StatCard loading={loading} icon={XCircle} tone="red" label="Rejected profiles" value={stats.rejected} note={share(stats.rejected, stats.total, "of all profiles")} href="/admin/matrimony?status=rejected" />
+        <StatCard loading={loading} icon={CalendarClock} tone="slate" label="Expired profiles" value={stats.expired} note="Approval period has ended" href="/admin/matrimony?status=expired" />
+      </div>
 
-        {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+      <SectionHeading title="Invitations & engagement" subtitle="Each invitation is counted once: it is sent by one profile and received by another." />
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+        <StatCard loading={loading} icon={Send} tone="teal" label="Invitations sent" value={inviteStats.total} change={inviteStats.totalChange} href={invitationsHref} />
+        <StatCard loading={loading} icon={Inbox} tone="violet" label="Invitations received" value={inviteStats.total} note={`by ${formatNumber(inviteStats.receivers.distinct)} profiles from ${formatNumber(inviteStats.senders.distinct)} senders`} href={invitationsHref} />
+        <StatCard loading={loading} icon={MailCheck} tone="green" label="Accepted" value={inviteStats.accepted} change={inviteStats.acceptedChange} href={`${invitationsHref}?status=accepted`} />
+        <StatCard loading={loading} icon={MailX} tone="red" label="Rejected" value={inviteStats.rejected} change={inviteStats.rejectedChange} href={`${invitationsHref}?status=rejected`} />
+        <StatCard loading={loading} icon={Mail} tone="amber" label="Pending" value={inviteStats.pending} change={inviteStats.pendingChange} href={`${invitationsHref}?status=pending`} />
+        <StatCard
+          loading={loading}
+          icon={Eye}
+          tone="blue"
+          label="Profile views"
+          value={views?.tracked ? views.total : "—"}
+          change={viewChange}
+          note={views?.tracked ? undefined : "Tracking starts after the database update"}
+          href={views?.tracked ? "/admin/matrimony?sort=views" : undefined}
+        />
+      </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-              <p className="text-sm text-red-700">
-                {error}
-              </p>
-
-              <button
-                type="button"
-                onClick={
-                  fetchMembers
-                }
-                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
-              >
-                <FaSyncAlt />
-                Retry
-              </button>
-
-            </div>
-
-          </div>
-        )}
-
-        {/* =================================================
-            STATS
-        ================================================= */}
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-
-          {stats.map(
-            (item) => {
-              const Icon =
-                item.icon;
-
-              return (
-                <div
-                  key={
-                    item.title
-                  }
-                  className="group bg-white rounded-xl p-4 border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-200"
-                >
-
-                  <div className="flex items-center justify-between gap-3">
-
-                    <div>
-
-                      <p className="text-xs sm:text-sm font-medium text-gray-500">
-                        {
-                          item.title
-                        }
-                      </p>
-
-                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
-                        {loading
-                          ? "..."
-                          : item.value}
-                      </h3>
-
-                    </div>
-
-                    <div
-                      className={`w-9 h-9 shrink-0 rounded-lg ${item.iconBg} ${item.iconColor} flex items-center justify-center text-sm`}
-                    >
-                      <Icon />
-                    </div>
-
-                  </div>
-
-                </div>
-              );
-            },
-          )}
-
-        </div>
-
-        {/* =================================================
-            RECENT REGISTRATIONS
-        ================================================= */}
-
-        <div className="mt-6 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-
-          {/* HEADER */}
-
-          <div className="p-5 sm:p-6 border-b border-gray-100">
-
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-
-              <div>
-
-                <h3 className="text-lg font-bold text-gray-900">
-                  Recent Matrimony Registrations
-                </h3>
-
-                <p className="text-sm text-gray-400 mt-1">
-                  Latest matrimony registrations
-                </p>
-
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="flex w-fit rounded-xl border border-gray-200 bg-gray-50 p-1">
-                  {([
-                    ["all", "All"],
-                    ["male", "Males"],
-                    ["female", "Females"],
-                  ] as const).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => {
-                        setGenderFilter(value);
-                        setCurrentPage(1);
-                      }}
-                      className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-                        genderFilter === value
-                          ? "bg-[#8B1E3F] text-white shadow-sm"
-                          : "text-gray-600 hover:bg-white"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <Link
-                  href="/admin/matrimony"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-50 hover:bg-gray-100 text-sm font-semibold text-gray-700 transition"
-                >
-                  View All
-                  <FaArrowRight className="text-xs" />
-                </Link>
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* SEARCH */}
-
-          <div className="flex flex-col gap-3 p-4 sm:p-5 border-b border-gray-100">
-
-            <div className="flex items-center bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 w-full sm:max-w-md">
-
-              <FaSearch className="text-gray-400 text-sm" />
-
-              <input
-                type="text"
-                placeholder="Search matrimony profiles..."
-                className="bg-transparent outline-none text-sm ml-3 w-full"
-                value={
-                  search
-                }
-                onChange={(
-                  e,
-                ) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                }}
+      {/* ================= B. MALE VS FEMALE ================= */}
+      <SectionHeading title="Male vs female" subtitle="Gender split across all Matrimony profiles" />
+      <div className="grid gap-6 xl:grid-cols-5">
+        <Panel className="xl:col-span-2" title="Gender split" subtitle="Share of all profiles, and each status by gender" icon={Users}>
+          {loading ? (
+            <SkeletonRows rows={5} />
+          ) : (
+            <div className="space-y-6">
+              <SplitBar
+                parts={[
+                  { label: "Male", value: stats.male, color: colors.male },
+                  { label: "Female", value: stats.female, color: colors.female },
+                  ...(stats.unknownGender ? [{ label: "Not set", value: stats.unknownGender, color: colors.neutral }] : []),
+                ]}
               />
-
-              {search && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSearch(
-                      "",
-                    )
-                  }
-                  className="text-xs text-gray-400 hover:text-gray-700"
-                >
-                  Clear
-                </button>
-              )}
-
-            </div>
-
-          </div>
-
-          {/* =================================================
-              LOADING
-          ================================================= */}
-
-          {loading && (
-            <div className="py-16 text-center">
-
-              <div className="mx-auto h-10 w-10 rounded-full border-4 border-gray-200 border-t-[#8B1E3F] animate-spin" />
-
-              <p className="mt-4 text-sm text-gray-500">
-                Loading matrimony profiles...
-              </p>
-
+              <GroupedBars
+                height={200}
+                firstColumn="Status"
+                labels={STATES.map((state) => STATE_META[state].label)}
+                series={[
+                  { key: "male", label: "Male", color: colors.male, values: stats.maleByState },
+                  { key: "female", label: "Female", color: colors.female, values: stats.femaleByState },
+                ]}
+              />
             </div>
           )}
+        </Panel>
+        <Panel className="xl:col-span-3" title="Monthly registrations by gender" subtitle="New profiles in each of the last 12 months" icon={TrendingUp}>
+          {loading ? (
+            <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          ) : (
+            <GroupedBars
+              height={280}
+              firstColumn="Month"
+              labels={months.map((month) => month.label)}
+              fullLabels={months.map((month) => month.fullLabel)}
+              series={[
+                { key: "male", label: "Male", color: colors.male, values: monthlyGender.male },
+                { key: "female", label: "Female", color: colors.female, values: monthlyGender.female },
+              ]}
+            />
+          )}
+        </Panel>
+      </div>
 
-          {/* =================================================
-              EMPTY
-          ================================================= */}
-
-          {!loading &&
-            filteredUsers.length ===
-              0 && (
-              <div className="py-16 text-center">
-
-                <div className="mx-auto w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center">
-
-                  <FaUsers className="text-gray-400 text-xl" />
-
-                </div>
-
-                <h3 className="mt-4 text-lg font-bold text-gray-800">
-                  No Matrimony Profiles Found
-                </h3>
-
-                <p className="mt-1 text-sm text-gray-400">
-                  {search
-                    ? "No matrimony profiles match your search."
-                    : "No matrimony profiles are available."}
+      {/* ================= C. REGISTRATIONS ================= */}
+      <SectionHeading title="Registration analytics" subtitle={`${formatNumber(stats.registeredInRange)} new profiles ${periodLabel}`} />
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Panel
+          className="xl:col-span-2"
+          title="Registration trend"
+          subtitle="Male and female registrations in the selected period"
+          icon={TrendingUp}
+          action={<Segmented size="xs" value={activeGranularity} options={GRANULARITIES} onChange={setGranularity} />}
+        >
+          {loading ? (
+            <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          ) : (
+            <LineChart
+              height={260}
+              labels={buckets.map((bucket) => bucket.label)}
+              fullLabels={buckets.map((bucket) => bucket.fullLabel)}
+              series={[
+                { key: "male", label: "Male", color: colors.male, values: registrationSeries.male },
+                { key: "female", label: "Female", color: colors.female, values: registrationSeries.female },
+              ]}
+              footer={(index) => (
+                <p className="mt-1.5 flex justify-between border-t border-slate-100 pt-1.5 text-slate-500 dark:border-slate-700 dark:text-slate-400">
+                  Total <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{registrationSeries.all[index]}</span>
                 </p>
+              )}
+            />
+          )}
+        </Panel>
+        <Panel title="Active vs inactive" subtitle="Current state of every profile" icon={CheckCircle2}>
+          {loading ? (
+            <SkeletonRows rows={5} />
+          ) : (
+            <StatusList
+              items={STATES.map((state) => ({
+                label: STATE_META[state].label,
+                value: stats[state],
+                color: STATE_META[state].color,
+                icon: STATE_META[state].icon,
+                href: `/admin/matrimony?status=${state}`,
+              }))}
+            />
+          )}
+        </Panel>
+      </div>
 
+      {/* ================= D. INVITATIONS ================= */}
+      <SectionHeading title="Invitation analytics" subtitle="Interest requests between Matrimony profiles" />
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Panel
+          className="xl:col-span-2"
+          title="Invitation trend"
+          subtitle="Invitations sent in each period, and how many of those were accepted"
+          icon={TrendingUp}
+          action={<Segmented size="xs" value={activeGranularity} options={GRANULARITIES} onChange={setGranularity} />}
+        >
+          {loading ? (
+            <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800" />
+          ) : (
+            <LineChart
+              height={260}
+              labels={buckets.map((bucket) => bucket.label)}
+              fullLabels={buckets.map((bucket) => bucket.fullLabel)}
+              series={[
+                { key: "sent", label: "Sent", color: colors.sent, values: invitationSeries.sent },
+                { key: "accepted", label: "Accepted", color: colors.accepted, values: invitationSeries.accepted },
+              ]}
+            />
+          )}
+        </Panel>
+        <Panel title="Invitation status" subtitle="Accepted vs rejected vs pending" icon={Mail}>
+          {loading ? (
+            <SkeletonRows rows={5} />
+          ) : (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-3">
+                <Metric label="Acceptance rate" value={inviteStats.acceptanceRate === null ? "—" : `${inviteStats.acceptanceRate}%`} hint="of answered invitations" />
+                <Metric label="Response rate" value={inviteStats.responseRate === null ? "—" : `${inviteStats.responseRate}%`} hint="answered so far" />
               </div>
-            )}
-
-          {/* =================================================
-              TABLE
-          ================================================= */}
-
-          {!loading &&
-            filteredUsers.length >
-              0 && (
-              <>
-
-                <div className="overflow-x-auto">
-
-                  <table className="w-full min-w-[900px]">
-
-                    <thead>
-
-                      <tr className="bg-gray-50/80 text-xs uppercase tracking-wider text-gray-400">
-
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Profile
-                        </th>
-
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Gender
-                        </th>
-
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Mobile
-                        </th>
-
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Registered
-                        </th>
-
-                        <th className="px-6 py-4 text-left font-semibold">
-                          Status
-                        </th>
-
-                      </tr>
-
-                    </thead>
-
-                    <tbody className="divide-y divide-gray-100">
-
-                      {currentUsers.map(
-                        (
-                          user,
-                          index,
-                        ) => {
-
-                          const name =
-                            getMatrimonyProfileName(user);
-
-                          const email =
-                            getEmail(
-                              user,
-                            );
-
-                          const mobile =
-                            getMobile(
-                              user,
-                            );
-
-                          const status =
-                            getStatus(
-                              user,
-                            );
-
-                          const joined =
-                            getJoinedDate(
-                              user,
-                            );
-
-                          const photo =
-                            getPhotoUrl(
-                              user.photo ??
-                                user.image ??
-                                user.profile_photo,
-                            );
-
-                          const userKey =
-                            user.id ??
-                            user.member_id ??
-                            index;
-
-                          return (
-                            <tr
-                              key={
-                                userKey
-                              }
-                              className="hover:bg-gray-50/70 transition"
-                            >
-
-                              {/* PROFILE */}
-
-                              <td className="px-6 py-4">
-
-                                <div className="flex items-center gap-3">
-
-                                  {photo ? (
-                                    <img
-                                      src={
-                                        photo
-                                      }
-                                      alt={
-                                        name
-                                      }
-                                      className="w-11 h-11 rounded-full object-cover border border-gray-200"
-                                      onError={(
-                                        e,
-                                      ) => {
-                                        e.currentTarget.style.display =
-                                          "none";
-                                      }}
-                                    />
-                                  ) : (
-                                    <div className="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center border border-gray-200">
-                                      <FaUser className="text-gray-400" />
-                                    </div>
-                                  )}
-
-                                  <div>
-
-                                    <p className="font-semibold text-gray-800">
-                                      {
-                                        name
-                                      }
-                                    </p>
-
-                                    <p className="text-xs text-gray-400 mt-0.5">
-                                      {
-                                        email
-                                      }
-                                    </p>
-
-                                  </div>
-
-                                </div>
-
-                              </td>
-
-                              {/* GENDER */}
-
-                              <td className="px-6 py-4">
-                                <p className="text-sm capitalize text-gray-600">
-                                  {user.gender || "—"}
-                                </p>
-
-                              </td>
-
-                              {/* MOBILE */}
-
-                              <td className="px-6 py-4">
-                                <p className="text-sm text-gray-600">
-                                  {mobile || "—"}
-                                </p>
-
-                              </td>
-
-                              {/* REGISTERED */}
-
-                              <td className="px-6 py-4">
-                                <p className="text-sm text-gray-600">
-                                  {joined}
-                                </p>
-                              </td>
-
-                              {/* STATUS */}
-
-                              <td className="px-6 py-4">
-                                <span
-                                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${
-                                    isVerified(user)
-                                      ? "bg-emerald-50 text-emerald-700"
-                                      : normalizeText(
-                                            status,
-                                          ) ===
-                                          "rejected"
-                                        ? "bg-red-50 text-red-700"
-                                        : "bg-amber-50 text-amber-700"
-                                  }`}
-                                >
-
-                                  {isVerified(user) ? (
-                                    <FaCheckCircle />
-                                  ) : (
-                                    <FaClock />
-                                  )}
-
-                                  {
-                                    status
-                                  }
-
-                                </span>
-
-                              </td>
-
-                            </tr>
-                          );
-                        },
-                      )}
-
-                    </tbody>
-
-                  </table>
-
-                </div>
-
-                {/* =================================================
-                    PAGINATION
-                ================================================= */}
-
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-6 py-4 border-t border-gray-100">
-
-                  <p className="text-sm text-gray-500">
-
-                    Showing{" "}
-
-                    <span className="font-semibold text-gray-700">
-                      {
-                        indexOfFirstRow +
-                        1
-                      }
-                    </span>
-
-                    {" "}to{" "}
-
-                    <span className="font-semibold text-gray-700">
-                      {Math.min(
-                        indexOfLastRow,
-                        filteredUsers.length,
-                      )}
-                    </span>
-
-                    {" "}of{" "}
-
-                    <span className="font-semibold text-gray-700">
-                      {
-                        filteredUsers.length
-                      }
-                    </span>
-
-                    {" "}matrimony profiles
-
-                  </p>
-
-                  <div className="flex items-center gap-2">
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCurrentPage(
-                          (
-                            page,
-                          ) =>
-                            Math.max(
-                              page -
-                                1,
-                              1,
-                            ),
-                        )
-                      }
-                      disabled={
-                        currentPage ===
-                        1
-                      }
-                      className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                    >
-                      Previous
-                    </button>
-
-                    {Array.from(
-                      {
-                        length:
-                          safeTotalPages,
-                      },
-                    ).map(
-                      (
-                        _,
-                        index,
-                      ) => (
-                        <button
-                          key={
-                            index
-                          }
-                          type="button"
-                          onClick={() =>
-                            setCurrentPage(
-                              index +
-                                1,
-                            )
-                          }
-                          className={`w-9 h-9 rounded-lg text-sm font-semibold transition ${
-                            currentPage ===
-                            index +
-                              1
-                              ? "bg-[#8B1E3F] text-white shadow-md"
-                              : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                          }`}
-                        >
-                          {
-                            index +
-                            1
-                          }
-                        </button>
-                      ),
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setCurrentPage(
-                          (
-                            page,
-                          ) =>
-                            Math.min(
-                              page +
-                                1,
-                              safeTotalPages,
-                            ),
-                        )
-                      }
-                      disabled={
-                        currentPage ===
-                          safeTotalPages ||
-                        totalPages ===
-                          0
-                      }
-                      className="px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                    >
-                      Next
-                    </button>
-
-                  </div>
-
-                </div>
-
-              </>
-            )}
-
-        </div>
-
-      </main>
-
+              <StatusList
+                items={[
+                  { label: INVITATION_STATUS_LABEL.accepted, value: inviteStats.accepted, color: STATUS_COLORS.good, icon: CheckCircle2, href: `${invitationsHref}?status=accepted` },
+                  { label: INVITATION_STATUS_LABEL.pending, value: inviteStats.pending, color: STATUS_COLORS.warning, icon: Clock, href: `${invitationsHref}?status=pending` },
+                  { label: INVITATION_STATUS_LABEL.rejected, value: inviteStats.rejected, color: STATUS_COLORS.critical, icon: XCircle, href: `${invitationsHref}?status=rejected` },
+                  { label: INVITATION_STATUS_LABEL.cancelled, value: inviteStats.cancelled, color: STATUS_COLORS.neutral, icon: Ban, href: `${invitationsHref}?status=cancelled` },
+                ]}
+              />
+            </div>
+          )}
+        </Panel>
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-3">
+        <Panel title="Who invites whom" subtitle="Direction of invitations by sender gender" icon={Heart}>
+          {loading ? (
+            <SkeletonRows rows={3} />
+          ) : (
+            <DirectionBars
+              items={[
+                { label: "Male → Female", ...inviteStats.maleToFemale, color: colors.male, href: `${invitationsHref}?sender=male` },
+                { label: "Female → Male", ...inviteStats.femaleToMale, color: colors.female, href: `${invitationsHref}?sender=female` },
+              ]}
+            />
+          )}
+        </Panel>
+        <Panel title="Most active senders" subtitle="Profiles that sent the most invitations" icon={Send}>
+          <TopProfiles loading={loading} entries={inviteStats.senders.list} verb="sent" />
+        </Panel>
+        <Panel title="Most invited profiles" subtitle="Profiles that received the most invitations" icon={Inbox}>
+          <TopProfiles loading={loading} entries={inviteStats.receivers.list} verb="received" />
+        </Panel>
+      </div>
+
+      <Panel
+        title="Latest invitations"
+        subtitle="Who sent an invitation to whom"
+        icon={Mail}
+        action={
+          <Link href={invitationsHref} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B1E3F] hover:underline dark:text-rose-300">
+            Open invitation tracker <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        }
+      >
+        <LatestInvitations loading={loading} invitations={invitations.slice(0, 6)} />
+      </Panel>
     </div>
+  );
+}
+
+const share = (value: number, total: number, suffix: string) =>
+  total ? `${Math.round((value / total) * 100)}% ${suffix}` : "No profiles yet";
+
+/* =========================================================
+   SMALL PIECES
+========================================================= */
+
+function Metric({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div className="rounded-2xl bg-slate-50 p-3 dark:bg-slate-800/60">
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900 dark:text-white">{value}</p>
+      <p className="text-[11px] text-slate-400">{hint}</p>
+    </div>
+  );
+}
+
+function DirectionBars({
+  items,
+}: {
+  items: { label: string; total: number; accepted: number; color: string; href: string }[];
+}) {
+  const max = Math.max(1, ...items.map((item) => item.total));
+  if (!items.some((item) => item.total)) return <EmptyState message="No invitations yet." />;
+  return (
+    <ul className="space-y-5">
+      {items.map((item) => (
+        <li key={item.label}>
+          <Link href={item.href} className="block rounded-xl p-1 transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+            <div className="mb-1.5 flex items-center justify-between text-sm">
+              <span className="font-medium text-slate-700 dark:text-slate-200">{item.label}</span>
+              <span className="font-semibold tabular-nums text-slate-900 dark:text-white">{formatNumber(item.total)}</span>
+            </div>
+            <div className="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="h-2.5 rounded-full" style={{ width: `${(item.total / max) * 100}%`, background: item.color }} />
+            </div>
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+              {formatNumber(item.accepted)} accepted
+              {item.total ? ` · ${Math.round((item.accepted / item.total) * 100)}% acceptance` : ""}
+            </p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function TopProfiles({
+  loading,
+  entries,
+  verb,
+}: {
+  loading: boolean;
+  entries: { party: InvitationParty; total: number; accepted: number }[];
+  verb: string;
+}) {
+  if (loading) return <SkeletonRows rows={5} />;
+  if (!entries.length) return <EmptyState message="No invitations yet." />;
+  return (
+    <ol className="space-y-1">
+      {entries.map(({ party, total, accepted }, index) => {
+        const age = ageOf(party.date_of_birth);
+        const genderLabel = genderOf(party.gender) === "unknown" ? "" : genderOf(party.gender) === "male" ? "Male" : "Female";
+        return (
+          <li key={party.id}>
+            <Link href={party.deleted ? "#" : `/admin/matrimony/view/${party.id}`} className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+              <span className="w-4 text-xs font-semibold tabular-nums text-slate-400">{index + 1}</span>
+              <PartyAvatar party={party} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold text-slate-900 dark:text-white">{party.name || "Deleted profile"}</span>
+                <span className="block truncate text-xs text-slate-500 dark:text-slate-400">
+                  {[formatProfileId(party.id), genderLabel, age !== null ? `${age} yrs` : ""].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+              <span className="text-right">
+                <span className="block text-sm font-semibold tabular-nums text-slate-900 dark:text-white">{total}</span>
+                <span className="block text-[11px] text-slate-400">{verb} · {accepted} ✓</span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function LatestInvitations({ loading, invitations }: { loading: boolean; invitations: Invitation[] }) {
+  if (loading) return <SkeletonRows rows={4} />;
+  if (!invitations.length) return <EmptyState message="No invitations yet." />;
+  const party = (value: InvitationParty) => (
+    <Link href={value.deleted ? "#" : `/admin/matrimony/view/${value.id}`} className="flex min-w-0 items-center gap-2.5 hover:underline">
+      <PartyAvatar party={value} size="h-8 w-8" />
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">{value.name || "Deleted profile"}</span>
+        <span className="block text-xs text-slate-500 dark:text-slate-400">
+          {formatProfileId(value.id)} · {genderOf(value.gender) === "unknown" ? "—" : genderOf(value.gender) === "male" ? "Male" : "Female"}
+        </span>
+      </span>
+    </Link>
+  );
+  return (
+    <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+      {invitations.map((invitation) => (
+        <li key={invitation.id} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-3 md:grid-cols-[1fr_auto_1fr_auto_auto]">
+          {party(invitation.sender)}
+          <ArrowRight className="h-4 w-4 text-slate-300" />
+          {party(invitation.receiver)}
+          <span className="hidden md:block"><InvitationStatusPill status={invitation.status} /></span>
+          <span className="hidden w-24 text-right text-xs text-slate-400 md:block">{formatDate(invitation.created_at)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

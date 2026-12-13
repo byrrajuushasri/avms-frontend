@@ -1,9 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
+
+/* =========================================================
+   THEME + SHELL STATE
+
+   The theme is applied as a `dark` class on the admin root
+   only, so the public website is never affected.
+========================================================= */
+
+type AdminTheme = "light" | "dark";
+
+interface AdminShellContextValue {
+  theme: AdminTheme;
+  toggleTheme: () => void;
+}
+
+const AdminShellContext = createContext<AdminShellContextValue>({
+  theme: "light",
+  toggleTheme: () => {},
+});
+
+export const useAdminShell = () => useContext(AdminShellContext);
+
+const THEME_KEY = "admin_theme";
+const COLLAPSED_KEY = "admin_sidebar_collapsed";
 
 export default function AdminLayout({
   children,
@@ -11,60 +41,60 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [theme, setTheme] = useState<AdminTheme>("light");
 
-  const [sidebarCollapsed, setSidebarCollapsed] =
-    useState(false);
+  // Restore saved preferences after mount (localStorage is client-only).
+  useEffect(() => {
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTheme(savedTheme === "dark" || (!savedTheme && prefersDark) ? "dark" : "light");
+    setSidebarCollapsed(localStorage.getItem(COLLAPSED_KEY) === "1");
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      return next;
+    });
+  }, []);
+
+  const setCollapsed = useCallback((collapsed: boolean) => {
+    setSidebarCollapsed(collapsed);
+    localStorage.setItem(COLLAPSED_KEY, collapsed ? "1" : "0");
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* =====================================================
-          SIDEBAR
-      ===================================================== */}
-
-      <AdminSidebar
-        open={sidebarOpen}
-        setOpen={setSidebarOpen}
-        collapsed={sidebarCollapsed}
-        setCollapsed={setSidebarCollapsed}
-      />
-
-      {/* =====================================================
-          MAIN CONTENT AREA
-
-          Open     = 288px
-          Collapse = 80px
-      ===================================================== */}
-
+    <AdminShellContext.Provider value={{ theme, toggleTheme }}>
       <div
-        className={`
-          min-h-screen
-          transition-all
-          duration-300
-          ease-in-out
-
-          ${
-            sidebarCollapsed
-              ? "lg:ml-20"
-              : "lg:ml-72"
-          }
-        `}
+        className={`admin-root min-h-screen bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200 ${
+          theme === "dark" ? "dark" : ""
+        }`}
+        style={{ colorScheme: theme }}
       >
-        {/* ===================================================
-            HEADER
-        =================================================== */}
-
-        <AdminHeader
+        <AdminSidebar
+          open={sidebarOpen}
           setOpen={setSidebarOpen}
+          collapsed={sidebarCollapsed}
+          setCollapsed={setCollapsed}
         />
 
-        {/* ===================================================
-            BODY
-        =================================================== */}
+        <div
+          className={`flex min-h-screen flex-col transition-[margin] duration-300 ease-out ${
+            sidebarCollapsed ? "lg:ml-[84px]" : "lg:ml-[272px]"
+          }`}
+        >
+          <AdminHeader
+            setOpen={setSidebarOpen}
+            collapsed={sidebarCollapsed}
+            setCollapsed={setCollapsed}
+          />
 
-        <main className="min-h-[calc(100vh-80px)]">
-          {children}
-        </main>
+          <main className="flex-1">{children}</main>
+        </div>
       </div>
-    </div>
+    </AdminShellContext.Provider>
   );
 }
