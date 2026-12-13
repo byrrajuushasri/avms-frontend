@@ -56,6 +56,25 @@ interface Member {
   profile_category?: string | null;
   marital_status?: string | null;
 
+  full_name?: string | null;
+  name?: string | null;
+  surname?: string | null;
+  gender?: string | null;
+  date_of_birth?: string | null;
+  occupation?: string | null;
+  gotram?: string | null;
+  location?: string | null;
+  father_name?: string | null;
+  number_of_children?: string | number | null;
+  previous_marriage_conditions?: string | null;
+  physical_status?: string | null;
+  family_status?: string | null;
+  additional_details?: string | null;
+  family_details?: string | null;
+  approved_at?: string | null;
+  expiry_date?: string | null;
+  registered_at?: string | null;
+
   
   mother_name?: string | null;
 
@@ -228,100 +247,16 @@ export default function ViewProfilePage() {
          */
 
         const memberData = result?.data ?? result;
-        let contactData: { email?: string | null; mobile?: string | null } = {};
+        // Contact details come from the Matrimony record only.
         const profileEmail =
           typeof memberData?.email === "string" ? memberData.email.trim() : "";
         const profileMobile =
           typeof memberData?.mobile === "string" ? memberData.mobile.trim() : "";
 
-        if (
-          memberData?.member_id &&
-          (!profileEmail || !profileMobile)
-        ) {
-          const token =
-            localStorage.getItem("adminToken") ||
-            localStorage.getItem("token") ||
-            localStorage.getItem("access_token");
-          try {
-            let storedUser: { role?: string; sangham?: string } | null = null;
-            try {
-              storedUser = JSON.parse(
-                localStorage.getItem("user") || "null"
-              ) as { role?: string; sangham?: string } | null;
-            } catch (userParseError) {
-              console.warn("Unable to read the logged-in user details:", userParseError);
-            }
-
-            const memberParams = new URLSearchParams();
-            if (storedUser?.role) {
-              memberParams.set("role", storedUser.role);
-            }
-            if (storedUser?.sangham) {
-              memberParams.set("sangham", storedUser.sangham);
-            }
-
-            const memberResponse = await fetch(
-              `${BACKEND_URL}/membership-register${
-                memberParams.size ? `?${memberParams.toString()}` : ""
-              }`,
-              {
-                method: "GET",
-                headers: token
-                  ? { Authorization: `Bearer ${token}` }
-                  : {},
-                cache: "no-store",
-              }
-            );
-
-            if (!memberResponse.ok) {
-              throw new Error(
-                `Membership lookup failed (${memberResponse.status}).`
-              );
-            }
-
-            const memberResult = await memberResponse.json();
-            const members = Array.isArray(memberResult)
-              ? memberResult
-              : Array.isArray(memberResult?.data)
-                ? memberResult.data
-                : Array.isArray(memberResult?.members)
-                  ? memberResult.members
-                  : [];
-            const linkedMember = members.find(
-              (candidate: { member_id?: string | number | null }) =>
-                String(candidate.member_id ?? "") ===
-                String(memberData.member_id)
-            );
-
-            if (linkedMember) {
-              contactData = {
-                email:
-                  typeof linkedMember.email === "string"
-                    ? linkedMember.email.trim() || null
-                    : null,
-                mobile:
-                  typeof linkedMember.mobile === "string"
-                    ? linkedMember.mobile.trim() || null
-                    : null,
-              };
-            } else {
-              console.warn(
-                "No membership record matched the matrimonial member ID:",
-                memberData.member_id
-              );
-            }
-          } catch (contactError) {
-            console.warn(
-              "Failed to load contact details from membership records:",
-              contactError
-            );
-          }
-        }
-
         setMember({
           ...memberData,
-          email: profileEmail || contactData.email || null,
-          mobile: profileMobile || contactData.mobile || null,
+          email: profileEmail || null,
+          mobile: profileMobile || null,
         });
       } catch (err) {
         console.error(
@@ -669,8 +604,14 @@ export default function ViewProfilePage() {
               <div className="flex flex-col md:flex-row md:items-center gap-2">
 
                 <h2 className="text-2xl font-bold text-gray-800">
-                  Matrimonial Profile
+                  {[member.full_name || member.name, member.surname]
+                    .filter(Boolean)
+                    .join(" ") || "Matrimonial Profile"}
                 </h2>
+
+                <span className="text-xs font-semibold text-gray-400">
+                  Profile ID #{member.id}
+                </span>
 
               </div>
 
@@ -739,9 +680,60 @@ export default function ViewProfilePage() {
             />
 
             <Info
+              label="Full Name"
+              value={member.full_name || member.name}
+            />
+
+            <Info label="Surname" value={member.surname} />
+
+            <Info label="Gender" value={member.gender} />
+
+            <Info
+              label="Date of Birth"
+              value={member.date_of_birth?.slice(0, 10)}
+            />
+
+            <Info label="Occupation" value={member.occupation} />
+
+            <Info label="Gotram" value={member.gotram} />
+
+            <Info label="Location" value={member.location} />
+
+            <Info label="Father's Name" value={member.father_name} />
+
+            <Info
               label="Marital Status"
               value={member.marital_status}
             />
+
+            <Info
+              label="Number of Children"
+              value={
+                member.number_of_children === null ||
+                member.number_of_children === undefined
+                  ? undefined
+                  : String(member.number_of_children)
+              }
+            />
+
+            <Info
+              label="Previous Marriage Conditions"
+              value={member.previous_marriage_conditions}
+            />
+
+            <Info
+              label="Physical Status"
+              value={member.physical_status}
+            />
+
+            <Info label="Family Status" value={member.family_status} />
+
+            <Info
+              label="Additional Details"
+              value={member.additional_details}
+            />
+
+            <Info label="Family Details" value={member.family_details} />
 
              
 
@@ -1240,8 +1232,35 @@ export default function ViewProfilePage() {
 
            
 
+            <Info label="Profile ID" value={String(member.id)} />
+
             <Info
-              label="Created At"
+              label="Approved At"
+              value={
+                member.approved_at
+                  ? new Date(member.approved_at).toLocaleString("en-IN")
+                  : undefined
+              }
+            />
+
+            <Info
+              label="Expiry Date"
+              value={
+                member.expiry_date
+                  ? new Date(member.expiry_date).toLocaleString("en-IN")
+                  : undefined
+              }
+            />
+
+            {member.member_id && (
+              <Info
+                label="Legacy Membership ID (not used for login)"
+                value={member.member_id}
+              />
+            )}
+
+            <Info
+              label="Registered At"
               value={
                 member.created_at
                   ? new Date(

@@ -756,95 +756,15 @@ export default function EditMatrimonialMemberPage() {
           );
         }
 
-        let registeredMobile =
+        // Contact details come from the Matrimony record only.
+        const registeredMobile =
           typeof member.mobile === "string"
             ? member.mobile.trim()
             : "";
-        let registeredEmail =
+        const registeredEmail =
           typeof member.email === "string"
             ? member.email.trim()
             : "";
-
-        if (
-          member.member_id &&
-          (!registeredMobile || !registeredEmail)
-        ) {
-          try {
-            const token =
-              localStorage.getItem("adminToken") ||
-              localStorage.getItem("token") ||
-              localStorage.getItem("access_token");
-
-            let storedUser: { role?: string; sangham?: string } | null = null;
-            try {
-              storedUser = JSON.parse(
-                localStorage.getItem("user") || "null"
-              ) as { role?: string; sangham?: string } | null;
-            } catch (userParseError) {
-              console.warn(
-                "Unable to read the logged-in user details:",
-                userParseError
-              );
-            }
-
-            const memberParams = new URLSearchParams();
-            if (storedUser?.role) {
-              memberParams.set("role", storedUser.role);
-            }
-            if (storedUser?.sangham) {
-              memberParams.set("sangham", storedUser.sangham);
-            }
-
-            const memberResponse = await fetch(
-              `${BACKEND_URL}/membership-register${
-                memberParams.size ? `?${memberParams.toString()}` : ""
-              }`,
-              {
-                method: "GET",
-                headers: token
-                  ? { Authorization: `Bearer ${token}` }
-                  : {},
-                cache: "no-store",
-              }
-            );
-
-            if (!memberResponse.ok) {
-              throw new Error(
-                `Membership lookup failed (${memberResponse.status}).`
-              );
-            }
-
-            const memberResult = await memberResponse.json();
-            const members = Array.isArray(memberResult)
-              ? memberResult
-              : Array.isArray(memberResult?.data)
-                ? memberResult.data
-                : Array.isArray(memberResult?.members)
-                  ? memberResult.members
-                  : [];
-            const linkedMember = members.find(
-              (candidate: { member_id?: string | number | null }) =>
-                String(candidate.member_id ?? "") ===
-                String(member.member_id)
-            );
-
-            registeredMobile =
-              registeredMobile ||
-              (typeof linkedMember?.mobile === "string"
-                ? linkedMember.mobile.trim()
-                : "");
-            registeredEmail =
-              registeredEmail ||
-              (typeof linkedMember?.email === "string"
-                ? linkedMember.email.trim()
-                : "");
-          } catch (contactError) {
-            console.warn(
-              "Failed to load registered contact details:",
-              contactError
-            );
-          }
-        }
 
         /* =========================================
            DEBUG
@@ -1802,10 +1722,18 @@ export default function EditMatrimonialMemberPage() {
          PUT REQUEST
       ========================================= */
 
+      const adminToken =
+        localStorage.getItem("adminToken") ||
+        localStorage.getItem("token") ||
+        localStorage.getItem("access_token");
+
       const response = await fetch(
         `${BACKEND_URL}/matrimonial-users/${id}`,
         {
           method: "PUT",
+          headers: adminToken
+            ? { Authorization: `Bearer ${adminToken}` }
+            : {},
           body: formData,
         }
       );
@@ -2833,7 +2761,7 @@ export default function EditMatrimonialMemberPage() {
 
           <SectionTitle
             title="Contact Information"
-            description="Registered membership contact details."
+            description="Registered contact details."
           />
 
           <div className="grid gap-6 p-6 md:grid-cols-2">

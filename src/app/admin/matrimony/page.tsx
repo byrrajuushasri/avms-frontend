@@ -14,6 +14,7 @@ import {
   FaTimes,
   FaCheck,
   FaEnvelope,
+  FaBan,
 } from "react-icons/fa";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 import AdminDialog, {
@@ -53,11 +54,15 @@ interface MatrimonialUser {
   preferred_requirements?: string | null;
   photo: string | null;
   status: string;
-  membership: string;
   approved_at?: string | null;
   expiry_date?: string | null;
   created_at: string;
+  registered_at?: string;
   updated_at: string;
+  location?: string | null;
+  father_occupation?: string | null;
+  mother_occupation?: string | null;
+  marital_status?: string | null;
 }
 
 interface AdminRequestCount {
@@ -88,6 +93,10 @@ export default function AdminDashboard() {
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState("");
   const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "pending" | "approved" | "rejected" | "inactive"
+  >("all");
+  const [statusChangingId, setStatusChangingId] = useState<number | null>(null);
   const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [approvingId, setApprovingId] = useState<number | null>(null);
@@ -96,7 +105,7 @@ export default function AdminDashboard() {
   );
   const [dialog, setDialog] = useState<AdminDialogOptions | null>(null);
 
-  const rowsPerPage = 5;
+  const rowsPerPage = 10;
 
   const fetchUsers = async () => {
     try {
@@ -108,65 +117,6 @@ export default function AdminDashboard() {
         ? { Authorization: `Bearer ${token}` }
         : undefined;
 
-      const getAllProfilesByMemberId = async (
-        memberIds: string[]
-      ): Promise<MatrimonialUser[]> => {
-        const profiles: MatrimonialUser[] = [];
-
-        for (let index = 0; index < memberIds.length; index += 8) {
-          const batch = memberIds.slice(index, index + 8);
-          const results = await Promise.all(
-            batch.map(async (memberId): Promise<MatrimonialUser | null> => {
-              try {
-                const [profileResponse, memberResponse] = await Promise.all([
-                  fetch(
-                    `${BACKEND_URL}/matrimonial-users/${encodeURIComponent(memberId)}`,
-                    { cache: "no-store", headers: authHeaders }
-                  ),
-                  fetch(
-                    `${BACKEND_URL}/membership/member/${encodeURIComponent(memberId)}`,
-                    { cache: "no-store" }
-                  ),
-                ]);
-
-                if (!profileResponse.ok) return null;
-
-                const profile = await profileResponse.json();
-                const member = memberResponse.ok
-                  ? await memberResponse.json()
-                  : null;
-
-                if (!profile || typeof profile !== "object") return null;
-
-                const matrimonialProfile = profile as MatrimonialUser;
-                return {
-                  ...matrimonialProfile,
-                  gender:
-                    matrimonialProfile.gender ||
-                    (typeof member?.gender === "string" ? member.gender : null),
-                  email:
-                    matrimonialProfile.email ||
-                    (typeof member?.email === "string" ? member.email : null),
-                  mobile:
-                    matrimonialProfile.mobile ||
-                    (typeof member?.mobile === "string" ? member.mobile : null),
-                };
-              } catch {
-                return null;
-              }
-            })
-          );
-
-          profiles.push(
-            ...results.filter(
-              (profile): profile is MatrimonialUser => Boolean(profile)
-            )
-          );
-        }
-
-        return profiles;
-      };
-
       const response = await fetch(`${BACKEND_URL}/matrimonial-users`, {
         method: "GET",
         headers: {
@@ -177,10 +127,6 @@ export default function AdminDashboard() {
       });
 
       let profiles: MatrimonialUser[] = [];
-      const memberDetailsById = new Map<
-        string,
-        { email: string | null; mobile: string | null; gender: string | null }
-      >();
 
       let responseData: unknown;
       try {
@@ -209,115 +155,9 @@ export default function AdminDashboard() {
       }
       profiles = responseData as MatrimonialUser[];
 
-      // The listings API filters profiles by the signed-in user's gender.
-      // For admins, resolve all member profiles separately so both genders
-      // are available in the admin panel.
-      try {
-        const memberParams = new URLSearchParams();
-        let storedUser: { role?: string; sangham?: string } | null = null;
-        try {
-          storedUser = JSON.parse(
-            localStorage.getItem("user") || "null"
-          ) as { role?: string; sangham?: string } | null;
-        } catch (userParseError) {
-          console.warn(
-            "Unable to read the logged-in user details:",
-            userParseError
-          );
-        }
-
-        if (storedUser?.role) memberParams.set("role", storedUser.role);
-        if (storedUser?.sangham) memberParams.set("sangham", storedUser.sangham);
-
-        const membersResponse = await fetch(
-          `${BACKEND_URL}/membership-register${
-            memberParams.size ? `?${memberParams}` : ""
-          }`,
-          {
-            method: "GET",
-            headers: authHeaders,
-            cache: "no-store",
-          }
-        );
-
-        if (membersResponse.ok) {
-          const members = await membersResponse.json();
-          if (Array.isArray(members)) {
-            members.forEach(
-              (member: {
-                member_id?: string;
-                email?: string | null;
-                mobile?: string | null;
-                gender?: string | null;
-              }) => {
-                if (!member.member_id) return;
-
-                memberDetailsById.set(member.member_id, {
-                  email: member.email || null,
-                  mobile: member.mobile || null,
-                  gender: member.gender || null,
-                });
-              }
-            );
-
-            profiles = profiles.map((profile) => {
-              const memberDetails = profile.member_id
-                ? memberDetailsById.get(profile.member_id)
-                : undefined;
-
-              return {
-                ...profile,
-                email: profile.email || memberDetails?.email || null,
-                mobile: profile.mobile || memberDetails?.mobile || null,
-                gender: profile.gender || memberDetails?.gender || null,
-              };
-            });
-
-            const listedIds = new Set(
-              profiles
-                .map((profile) => profile.member_id)
-                .filter((memberId): memberId is string => Boolean(memberId))
-            );
-            const missingMemberIds = members
-              .map((member: { member_id?: string }) => member.member_id)
-              .filter(
-                (memberId): memberId is string =>
-                  typeof memberId === "string" &&
-                  memberId.length > 0 &&
-                  !listedIds.has(memberId)
-              );
-
-            profiles = [
-              ...profiles,
-              ...(await getAllProfilesByMemberId(missingMemberIds)),
-            ];
-          }
-        }
-      } catch (profileLookupError) {
-        console.warn(
-          "Unable to load every profile for admin:",
-          profileLookupError
-        );
-      }
-
-      profiles = profiles.map((profile) => {
-        const memberDetails = profile.member_id
-          ? memberDetailsById.get(profile.member_id)
-          : undefined;
-
-        return {
-          ...profile,
-          email: profile.email || memberDetails?.email || null,
-          mobile: profile.mobile || memberDetails?.mobile || null,
-          gender: profile.gender || memberDetails?.gender || null,
-        };
-      });
-
-      const profilesById = new Map(
-        profiles.map((profile) => [profile.member_id || profile.id, profile])
-      );
-
-      let profilesWithCounts = Array.from(profilesById.values());
+      // The admin listing returns every Matrimony registration (all fields,
+      // including email and mobile) directly from the Matrimony table.
+      let profilesWithCounts = profiles;
 
       try {
         const countsResponse = await fetch(
@@ -436,14 +276,25 @@ export default function AdminDashboard() {
         (genderFilter === "female" && (gender === "female" || gender === "f"));
 
       if (!matchesGender) return false;
+
+      const status = isPendingStatus(user.status)
+        ? "pending"
+        : user.status.trim().toLowerCase();
+      if (statusFilter !== "all" && status !== statusFilter) return false;
+
       if (!searchValue) return true;
 
       return [
+        String(user.id),
         user.name,
         user.surname,
         user.email,
         user.mobile,
         user.address,
+        user.location,
+        user.gotram,
+        user.occupation,
+        user.father_name,
         user.profile_category,
       ].some((value) =>
         (value || "").toLowerCase().includes(searchValue)
@@ -509,9 +360,10 @@ export default function AdminDashboard() {
           user.id === id
             ? {
                 ...user,
-                status: data?.status || "Approved",
-                approved_at: data?.approved_at || new Date().toISOString(),
-                expiry_date: data?.expiry_date ?? user.expiry_date,
+                status: data?.data?.status || "Approved",
+                approved_at:
+                  data?.data?.approved_at || new Date().toISOString(),
+                expiry_date: data?.data?.expiry_date ?? user.expiry_date,
               }
             : user
         )
@@ -535,6 +387,72 @@ export default function AdminDashboard() {
       });
     } finally {
       setApprovingId(null);
+    }
+  };
+
+  const handleSetStatus = async (
+    user: MatrimonialUser,
+    status: "Approved" | "Rejected" | "Inactive" | "Pending"
+  ) => {
+    try {
+      setStatusChangingId(user.id);
+      setOpenMenuId(null);
+      setError("");
+
+      const token = getAdminToken();
+      const response = await fetch(
+        `${BACKEND_URL}/matrimonial-users/${user.id}/status`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ status }),
+        }
+      );
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(data?.message)
+            ? data.message.join(", ")
+            : data?.message || `Failed to update status (${response.status})`
+        );
+      }
+
+      setUsers((previousUsers) =>
+        previousUsers.map((item) =>
+          item.id === user.id
+            ? {
+                ...item,
+                status: data?.data?.status || status,
+                approved_at: data?.data?.approved_at ?? item.approved_at,
+                expiry_date: data?.data?.expiry_date ?? item.expiry_date,
+              }
+            : item
+        )
+      );
+
+      setDialog({
+        title: "Status updated",
+        message:
+          data?.message ||
+          `${user.name}'s matrimonial profile is now ${status}.`,
+        tone: "success",
+      });
+    } catch (err) {
+      console.error("Update matrimony status error:", err);
+      setDialog({
+        title: "Unable to update status",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to update the matrimonial profile status.",
+        tone: "error",
+      });
+    } finally {
+      setStatusChangingId(null);
     }
   };
 
@@ -772,7 +690,7 @@ export default function AdminDashboard() {
                 setCurrentPage(1);
                 setOpenMenuId(null);
               }}
-              placeholder="Search name, email or phone..."
+              placeholder="Search name, ID, email, phone, gotram or location..."
               className="h-11 w-full rounded-xl border border-gray-200 bg-gray-50/80 pl-11 pr-10 text-sm text-gray-700 outline-none transition focus:border-gray-300 focus:bg-white focus:ring-4 focus:ring-gray-100"
             />
 
@@ -789,8 +707,25 @@ export default function AdminDashboard() {
             )}
           </div>
 
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as typeof statusFilter);
+              setCurrentPage(1);
+              setOpenMenuId(null);
+            }}
+            aria-label="Filter by status"
+            className="h-11 rounded-xl border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-gray-300 focus:ring-4 focus:ring-gray-100"
+          >
+            <option value="all">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="inactive">Inactive</option>
+          </select>
+
           <span className="text-xs text-gray-500 sm:text-right">
-            {filteredUsers.length} members
+            {filteredUsers.length} of {users.length} members
           </span>
         </div>
 
@@ -812,17 +747,19 @@ export default function AdminDashboard() {
 
         {/* TABLE */}
         <div className="w-full overflow-x-auto">
-          <table className="w-full min-w-[1010px] border-collapse">
+          <table className="w-full min-w-[1320px] border-collapse">
             <colgroup>
-              <col className="w-[60px]" />
-              <col className="w-[180px]" />
-              <col className="w-[90px]" />
-              <col className="w-[60px]" />
-              <col className="w-[130px]" />
+              <col className="w-[50px]" />
+              <col className="w-[190px]" />
+              <col className="w-[190px]" />
               <col className="w-[120px]" />
-              <col className="w-[145px]" />
-              <col className="w-[125px]" />
-              <col className="w-[100px]" />
+              <col className="w-[80px]" />
+              <col className="w-[50px]" />
+              <col className="w-[110px]" />
+              <col className="w-[110px]" />
+              <col className="w-[120px]" />
+              <col className="w-[120px]" />
+              <col className="w-[80px]" />
             </colgroup>
 
             <thead>
@@ -834,13 +771,19 @@ export default function AdminDashboard() {
                   Name
                 </th>
                 <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                  Email
+                </th>
+                <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
+                  Mobile
+                </th>
+                <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                   Gender
                 </th>
                 <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                   Age
                 </th>
                 <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
-                  Mobile
+                  Registered
                 </th>
                 <th className="px-3 py-3 text-left text-[10px] font-semibold uppercase tracking-wide text-gray-500">
                   Sent / Accepted
@@ -860,7 +803,7 @@ export default function AdminDashboard() {
             <tbody className="divide-y divide-gray-100">
               {loading ? (
                 <tr>
-                  <td colSpan={9} className="px-3 py-12 text-center text-sm text-gray-500">
+                  <td colSpan={11} className="px-3 py-12 text-center text-sm text-gray-500">
                     Loading matrimonial members...
                   </td>
                 </tr>
@@ -905,14 +848,18 @@ export default function AdminDashboard() {
                       </div>
                     </td>
 
-                    {/* GENDER */}
-                    <td className="px-3 py-3 text-sm text-gray-600">
-                      {user.gender || "-"}
-                    </td>
-
-                    {/* AGE */}
-                    <td className="px-3 py-3 text-sm text-gray-600">
-                      {getAge(user.date_of_birth) ?? "-"}
+                    {/* EMAIL */}
+                    <td className="break-all px-3 py-3">
+                      {user.email ? (
+                        <a
+                          href={`mailto:${user.email}`}
+                          className="text-xs text-gray-600 hover:text-[#8B1E3F]"
+                        >
+                          {user.email}
+                        </a>
+                      ) : (
+                        <span className="text-xs text-gray-400">-</span>
+                      )}
                     </td>
 
                     {/* PHONE */}
@@ -927,6 +874,21 @@ export default function AdminDashboard() {
                       ) : (
                         <span className="text-xs text-gray-400">-</span>
                       )}
+                    </td>
+
+                    {/* GENDER */}
+                    <td className="px-3 py-3 text-sm text-gray-600">
+                      {user.gender || "-"}
+                    </td>
+
+                    {/* AGE */}
+                    <td className="px-3 py-3 text-sm text-gray-600">
+                      {getAge(user.date_of_birth) ?? "-"}
+                    </td>
+
+                    {/* REGISTERED */}
+                    <td className="px-3 py-3 text-xs text-gray-600">
+                      {formatDate(user.registered_at || user.created_at)}
                     </td>
 
                     {/* REQUEST COUNTS */}
@@ -949,7 +911,9 @@ export default function AdminDashboard() {
                             ? "bg-amber-50 text-amber-700"
                             : user.status.toLowerCase() === "approved"
                               ? "bg-green-50 text-green-700"
-                              : "bg-gray-100 text-gray-600"
+                              : user.status.toLowerCase() === "rejected"
+                                ? "bg-red-50 text-red-700"
+                                : "bg-gray-100 text-gray-600"
                         }`}
                       >
                         {user.status || "Pending"}
@@ -975,6 +939,7 @@ export default function AdminDashboard() {
                           disabled={
                             deletingId === user.id ||
                             approvingId === user.id ||
+                            statusChangingId === user.id ||
                             sendingReminderId !== null
                           }
                           className="flex h-7 w-7 items-center justify-center rounded-md text-gray-500 hover:bg-gray-100 hover:text-[#8B1E3F] disabled:opacity-50 sm:h-8 sm:w-8"
@@ -987,7 +952,7 @@ export default function AdminDashboard() {
                             role="menu"
                             className="absolute right-0 top-full z-[100] mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 text-left shadow-xl"
                           >
-                            {isPendingStatus(user.status) && (
+                            {user.status?.trim().toLowerCase() !== "approved" && (
                               <button
                                 type="button"
                                 role="menuitem"
@@ -1012,6 +977,46 @@ export default function AdminDashboard() {
                                 {approvingId === user.id
                                   ? "Approving..."
                                   : "Approve"}
+                              </button>
+                            )}
+
+                            {(isPendingStatus(user.status) ||
+                              user.status.trim().toLowerCase() === "approved") && (
+                              <button
+                                type="button"
+                                role="menuitem"
+                                disabled={statusChangingId === user.id}
+                                onClick={() => {
+                                  const name =
+                                    `${user.name} ${user.surname || ""}`.trim();
+                                  const pending = isPendingStatus(user.status);
+                                  const nextStatus = pending
+                                    ? "Rejected"
+                                    : "Inactive";
+                                  setOpenMenuId(null);
+                                  setDialog({
+                                    title: pending
+                                      ? "Reject matrimonial profile"
+                                      : "Deactivate matrimonial profile",
+                                    message: pending
+                                      ? `Reject ${name}'s profile? It will stay hidden and the user cannot log in.`
+                                      : `Deactivate ${name}'s profile? It will be hidden from search and the user cannot log in.`,
+                                    tone: "danger",
+                                    confirmLabel: pending ? "Reject" : "Deactivate",
+                                    onConfirm: () => {
+                                      setDialog(null);
+                                      void handleSetStatus(user, nextStatus);
+                                    },
+                                  });
+                                }}
+                                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-gray-700 hover:bg-amber-50 disabled:opacity-50"
+                              >
+                                <FaBan className="text-amber-600" />
+                                {statusChangingId === user.id
+                                  ? "Updating..."
+                                  : isPendingStatus(user.status)
+                                    ? "Reject"
+                                    : "Deactivate"}
                               </button>
                             )}
 
@@ -1085,7 +1090,7 @@ export default function AdminDashboard() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={9} className="px-3 py-12 text-center">
+                  <td colSpan={11} className="px-3 py-12 text-center">
                     <FaUsers className="mx-auto mb-3 text-2xl text-gray-300" />
                     <p className="text-sm font-semibold text-gray-700">
                       No members found

@@ -52,6 +52,7 @@ interface Profile {
 
   address?: string | null;
   city?: string | null;
+  location?: string | null;
   district?: string | null;
   mandal?: string | null;
   sangham?: string | null;
@@ -396,72 +397,10 @@ export default function MatchesPage() {
           }
         }
 
-        // Join the membership table so names include the member's surname.
-        const surnameByMemberId = new Map<string, string>();
-        try {
-          const membersResponse = await fetch(
-            `${API_BASE_URL}/membership-register`,
-            {
-              cache: "no-store",
-              headers: {
-                Accept: "application/json",
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          );
-
-          if (membersResponse.ok) {
-            const membersResult = await membersResponse.json();
-            const members = Array.isArray(membersResult)
-              ? membersResult
-              : Array.isArray(membersResult?.data)
-                ? membersResult.data
-                : [];
-
-            members.forEach((member: Profile) => {
-              if (member.member_id) {
-                const surname = getSurname(member);
-                if (surname) surnameByMemberId.set(String(member.member_id), surname);
-              }
-            });
-          }
-        } catch {
-          // Fall back to looking up each linked membership record below.
-        }
-
-        // The matrimonial list can omit membership fields such as surname.
-        // Resolve missing values from the member table, then use the member lookup as fallback.
-        const profilesWithSurname: Profile[] = [];
-        for (let index = 0; index < profileList.length; index += 8) {
-          const batch = profileList.slice(index, index + 8);
-          const enrichedBatch = await Promise.all(
-            batch.map(async (profile) => {
-              if (getSurname(profile) || !profile.member_id) return profile;
-
-              const memberSurname = surnameByMemberId.get(String(profile.member_id));
-              if (memberSurname) return { ...profile, surname: memberSurname };
-
-              try {
-                const memberResponse = await fetch(
-                  `${API_BASE_URL}/membership/member/${encodeURIComponent(profile.member_id)}`,
-                  { cache: "no-store", headers: { Accept: "application/json" } }
-                );
-                if (!memberResponse.ok) return profile;
-
-                const memberResult = await memberResponse.json();
-                const surname = getSurname(memberResult);
-
-                return surname ? { ...profile, surname } : profile;
-              } catch {
-                return profile;
-              }
-            })
-          );
-          profilesWithSurname.push(...enrichedBatch);
-        }
-
+        // Matrimony profiles carry their own surname and location; no
+        // Membership lookups are needed.
         if (!cancelled) {
-          setProfiles(profilesWithSurname);
+          setProfiles(profileList);
         }
 
         // FETCH INTEREST REQUESTS
@@ -746,6 +685,7 @@ export default function MatchesPage() {
 
         const profileCity =
           profile.city ||
+          profile.location ||
           profile.district ||
           profile.mandal ||
           "Location not available";

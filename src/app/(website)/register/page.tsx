@@ -1517,15 +1517,14 @@ export default function RegisterPage() {
 
       /* Already registered */
       if (data.alreadyRegistered) {
-        const matrimonialId = data.data?.matrimonial_member_id || "";
-
-        showGreenToast(
-          Array.isArray(data.message)
+        setDialog({
+          title: "Already registered",
+          message: Array.isArray(data.message)
             ? data.message.join(", ")
             : data.message ||
-                "This Member is already registered in Matrimonial.",
-          matrimonialId
-        );
+              "An account with this email address already exists. Please log in or reset your password.",
+          tone: "error",
+        });
 
         return;
       }

@@ -24,20 +24,21 @@ export default function LoginPage() {
     setError("");
 
     if (!login.trim() || !password) {
-      setError("Enter your email or mobile number and password.");
+      setError("Enter your email address and password.");
       return;
     }
 
     try {
       setLoading(true);
 
-      const response = await fetch(`${backendUrl}/auth/login`, {
+      // Matrimony accounts sign in against the Matrimony table only.
+      const response = await fetch(`${backendUrl}/auth/matrimony/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          login: login.trim(),
+          email: login.trim(),
           password,
         }),
       });
@@ -121,7 +122,7 @@ export default function LoginPage() {
             <div>
 
               <label className="text-sm font-medium text-gray-600">
-                Email / Mobile Number
+                Email Address
               </label>
 
               <div className="mt-2 flex items-center h-12 px-4 rounded-xl border border-[#f2d9df] bg-white focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
@@ -129,10 +130,10 @@ export default function LoginPage() {
                 <FaEnvelope className="text-[#800018] mr-3" />
 
                 <input
-                  type="text"
+                  type="email"
                   value={login}
                   onChange={(event) => setLogin(event.target.value)}
-                  placeholder="Enter your email or mobile number"
+                  placeholder="Enter your registered email"
                   autoComplete="username"
                   required
                   className="w-full outline-none text-sm"
@@ -219,10 +220,10 @@ export default function LoginPage() {
               Don't have an account?
 
               <Link
-                href="/membership"
+                href="/register"
                 className="ml-1 font-semibold text-[#800018] hover:underline"
               >
-                Register Now
+                Register for Matrimony
               </Link>
 
             </p>
