@@ -7,7 +7,9 @@ import {
   ChevronDown,
   ChevronsLeft,
   ChevronsRight,
+  Check,
   LogOut,
+  Palette,
   X,
 } from "lucide-react";
 
@@ -35,6 +37,19 @@ interface AdminSidebarProps {
 
 const BRAND = "#8B1E3F";
 
+/** Sidebar colour combinations; palettes live in globals.css ([data-sidebar-theme]). */
+const SIDEBAR_THEMES = [
+  { id: "navy", label: "Navy", swatch: "#1c2a4a" },
+  { id: "teal", label: "Teal", swatch: "#1d4444" },
+  { id: "forest", label: "Forest", swatch: "#263b36" },
+  { id: "sage", label: "Sage", swatch: "#e3e2cf" },
+  { id: "cream", label: "Cream", swatch: "#f6f3ec" },
+  { id: "light", label: "Light", swatch: "#f8f9fa" },
+] as const;
+type SidebarTheme = (typeof SIDEBAR_THEMES)[number]["id"];
+const SIDEBAR_THEME_KEY = "admin_sidebar_theme";
+const DEFAULT_SIDEBAR_THEME: SidebarTheme = "navy";
+
 export default function AdminSidebar({
   open,
   setOpen,
@@ -48,6 +63,12 @@ export default function AdminSidebar({
   const [userName, setUserName] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  const [sidebarTheme, setSidebarTheme] = useState<SidebarTheme>(DEFAULT_SIDEBAR_THEME);
+
+  const chooseTheme = (theme: SidebarTheme) => {
+    setSidebarTheme(theme);
+    localStorage.setItem(SIDEBAR_THEME_KEY, theme);
+  };
 
   /* ---------------- session guard (unchanged behaviour) ---------------- */
 
@@ -64,6 +85,10 @@ export default function AdminSidebar({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRole(user.role || "user");
     setUserName(user.full_name || user.name || "");
+    const savedTheme = localStorage.getItem(SIDEBAR_THEME_KEY);
+    if (SIDEBAR_THEMES.some((theme) => theme.id === savedTheme)) {
+      setSidebarTheme(savedTheme as SidebarTheme);
+    }
     setLoaded(true);
   }, [router]);
 
@@ -116,18 +141,19 @@ export default function AdminSidebar({
 
       <aside
         aria-label="Admin navigation"
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-200/80 bg-white transition-[width,transform] duration-300 ease-out dark:border-slate-800 dark:bg-slate-900 ${
+        data-sidebar-theme={sidebarTheme}
+        className={`admin-sidebar fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[color:var(--sb-border)] bg-[var(--sb-bg)] transition-[width,transform,background-color] duration-300 ease-out ${
           open ? "translate-x-0 shadow-2xl" : "-translate-x-full lg:translate-x-0"
         } ${collapsed ? "w-[272px] lg:w-[84px]" : "w-[272px]"}`}
       >
         {/* ---------------- Brand ---------------- */}
         <div
-          className={`flex h-[72px] shrink-0 items-center border-b border-slate-100 dark:border-slate-800 ${
+          className={`relative flex h-[72px] shrink-0 items-center border-b border-[color:var(--sb-border)] ${
             collapsed ? "justify-between px-5 lg:justify-center lg:px-0" : "justify-between px-5"
           }`}
         >
           <Link href="/admin/dashboard" className="flex min-w-0 items-center gap-3">
-            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-2 ring-amber-300/70 ring-offset-2 ring-offset-white dark:ring-offset-slate-900">
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-2 ring-amber-300/80 ring-offset-2 ring-offset-[color:var(--sb-bg)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo1.jpg"
@@ -136,10 +162,10 @@ export default function AdminSidebar({
               />
             </span>
             <span className={`min-w-0 ${collapsed ? "lg:hidden" : ""}`}>
-              <span className="block truncate text-[15px] font-bold tracking-tight text-slate-900 dark:text-white">
+              <span className="block truncate text-[15px] font-bold tracking-tight text-[color:var(--sb-strong)]">
                 AVMS Admin
               </span>
-              <span className="block truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="block truncate text-[11px] font-medium text-[color:var(--sb-muted)]">
                 Arya Vysya Mahasabha
               </span>
             </span>
@@ -149,7 +175,7 @@ export default function AdminSidebar({
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden dark:hover:bg-slate-800"
+            className="rounded-lg p-2 text-[color:var(--sb-muted)] hover:bg-[var(--sb-hover)] lg:hidden"
           >
             <X className="h-5 w-5" />
           </button>
@@ -158,21 +184,21 @@ export default function AdminSidebar({
         {/* ---------------- Navigation ---------------- */}
         {/* When collapsed, the flyouts must not be clipped by the scroll area. */}
         <nav
-          className={`admin-scroll flex-1 overflow-y-auto px-3 py-4 ${
+          className={`admin-scroll relative flex-1 overflow-y-auto px-3 py-4 ${
             collapsed ? "lg:overflow-visible" : ""
           }`}
         >
           {groups.map((group) => (
             <div key={group.label} className="mb-5 last:mb-0">
               <p
-                className={`mb-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 ${
+                className={`mb-2 px-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[color:var(--sb-label)] ${
                   collapsed ? "lg:hidden" : ""
                 }`}
               >
                 {group.label}
               </p>
               {collapsed && (
-                <div className="mx-auto mb-2 hidden h-px w-8 bg-slate-200 lg:block dark:bg-slate-800" />
+                <div className="mx-auto mb-2 hidden h-px w-8 bg-[var(--sb-border)] lg:block" />
               )}
 
               <ul className="space-y-1">
@@ -186,8 +212,8 @@ export default function AdminSidebar({
                     collapsed ? "lg:justify-center lg:px-0" : ""
                   } ${
                     active
-                      ? "bg-[#8B1E3F]/[0.08] text-[#8B1E3F] dark:bg-[#8B1E3F]/25 dark:text-rose-200"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                      ? "bg-[var(--sb-active-bg)] text-[color:var(--sb-active-text)] shadow-sm"
+                      : "text-[color:var(--sb-text)] hover:bg-[var(--sb-hover)] hover:text-[color:var(--sb-strong)]"
                   }`;
 
                   const content = (
@@ -196,12 +222,12 @@ export default function AdminSidebar({
                         <span
                           aria-hidden="true"
                           className="absolute left-0 top-1/2 h-6 w-[3px] -translate-y-1/2 rounded-r-full"
-                          style={{ backgroundColor: BRAND }}
+                          style={{ backgroundColor: "var(--sb-accent)" }}
                         />
                       )}
                       <Icon
                         className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover/nav:scale-110 ${
-                          active ? "" : "text-slate-400 group-hover/nav:text-slate-700 dark:text-slate-500 dark:group-hover/nav:text-slate-200"
+                          active ? "" : "text-[color:var(--sb-icon)] group-hover/nav:text-[color:var(--sb-strong)]"
                         }`}
                         strokeWidth={active ? 2.25 : 1.9}
                       />
@@ -210,7 +236,7 @@ export default function AdminSidebar({
                       </span>
                       {hasChildren && (
                         <ChevronDown
-                          className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                          className={`h-4 w-4 shrink-0 text-[color:var(--sb-icon)] transition-transform duration-200 ${
                             isOpen ? "rotate-180" : ""
                           } ${collapsed ? "lg:hidden" : ""}`}
                         />
@@ -253,7 +279,7 @@ export default function AdminSidebar({
                               isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                             } ${collapsed ? "lg:hidden" : ""}`}
                           >
-                            <ul className="ml-[22px] overflow-hidden border-l border-slate-200 pl-3 dark:border-slate-700">
+                            <ul className="ml-[22px] overflow-hidden border-l border-[color:var(--sb-border)] pl-3">
                               {item.children!.map((child) => {
                                 const childActive =
                                   hrefPath(child.href) === pathname &&
@@ -265,11 +291,14 @@ export default function AdminSidebar({
                                       href={child.href}
                                       className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] transition-colors ${
                                         childActive
-                                          ? "font-semibold text-[#8B1E3F] dark:text-rose-200"
-                                          : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
+                                          ? "bg-[var(--sb-active-bg)] font-semibold text-[color:var(--sb-active-text)] shadow-sm"
+                                          : "text-[color:var(--sb-text)] hover:bg-[var(--sb-hover)] hover:text-[color:var(--sb-strong)]"
                                       }`}
                                     >
-                                      <ChildIcon className="h-[15px] w-[15px] shrink-0" strokeWidth={1.9} />
+                                      <ChildIcon
+                                        className="h-[15px] w-[15px] shrink-0"
+                                        strokeWidth={1.9}
+                                      />
                                       {child.name}
                                     </Link>
                                   </li>
@@ -319,12 +348,12 @@ export default function AdminSidebar({
         </nav>
 
         {/* ---------------- Collapse toggle (desktop) ---------------- */}
-        <div className="hidden px-3 pb-2 lg:block">
+        <div className="relative hidden px-3 pb-2 lg:block">
           <button
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white ${
+            className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium text-[color:var(--sb-text)] transition-colors hover:bg-[var(--sb-hover)] hover:text-[color:var(--sb-strong)] ${
               collapsed ? "justify-center px-0" : ""
             }`}
           >
@@ -339,11 +368,60 @@ export default function AdminSidebar({
           </button>
         </div>
 
+        {/* ---------------- Sidebar colour ---------------- */}
+        <div className="relative px-3 pb-2">
+          {collapsed && (
+            <button
+              type="button"
+              onClick={() => {
+                const index = SIDEBAR_THEMES.findIndex((theme) => theme.id === sidebarTheme);
+                chooseTheme(SIDEBAR_THEMES[(index + 1) % SIDEBAR_THEMES.length].id);
+              }}
+              aria-label="Change sidebar colour"
+              title="Change sidebar colour"
+              className="mx-auto hidden h-9 w-9 items-center justify-center rounded-xl text-[color:var(--sb-icon)] transition-colors hover:bg-[var(--sb-hover)] hover:text-[color:var(--sb-strong)] lg:flex"
+            >
+              <Palette className="h-[18px] w-[18px]" />
+            </button>
+          )}
+          <div className={`flex items-center gap-2 px-3 ${collapsed ? "lg:hidden" : ""}`}>
+            <Palette className="h-4 w-4 shrink-0 text-[color:var(--sb-icon)]" aria-hidden="true" />
+            <div role="radiogroup" aria-label="Sidebar colour" className="flex flex-1 items-center justify-between">
+              {SIDEBAR_THEMES.map((theme) => {
+                const selected = theme.id === sidebarTheme;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    aria-label={`${theme.label} sidebar`}
+                    title={theme.label}
+                    onClick={() => chooseTheme(theme.id)}
+                    className={`flex h-6 w-6 items-center justify-center rounded-full ring-1 ring-black/15 transition hover:scale-110 ${
+                      selected ? "ring-2 ring-[color:var(--sb-accent)] ring-offset-2 ring-offset-[color:var(--sb-bg)]" : ""
+                    }`}
+                    style={{ backgroundColor: theme.swatch }}
+                  >
+                    {selected && (
+                      <Check
+                        className="h-3.5 w-3.5"
+                        strokeWidth={3}
+                        style={{ color: ["sage", "cream", "light"].includes(theme.id) ? "#1f2937" : "#ffffff" }}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         {/* ---------------- User + logout ---------------- */}
-        <div className="shrink-0 border-t border-slate-100 p-3 dark:border-slate-800">
+        <div className="relative shrink-0 border-t border-[color:var(--sb-border)] p-3">
           <div
-            className={`flex items-center gap-3 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800/60 ${
-              collapsed ? "lg:flex-col lg:bg-transparent lg:p-0 lg:dark:bg-transparent" : ""
+            className={`flex items-center gap-3 rounded-xl bg-[var(--sb-card)] p-2.5 ring-1 ring-[color:var(--sb-border)] ${
+              collapsed ? "lg:flex-col lg:bg-transparent lg:p-0 lg:ring-0" : ""
             }`}
           >
             <span
@@ -354,10 +432,10 @@ export default function AdminSidebar({
               {getInitials(userName)}
             </span>
             <div className={`min-w-0 flex-1 ${collapsed ? "lg:hidden" : ""}`}>
-              <p className="truncate text-[13px] font-semibold text-slate-900 dark:text-white">
+              <p className="truncate text-[13px] font-semibold text-[color:var(--sb-strong)]">
                 {userName || "Administrator"}
               </p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] text-[color:var(--sb-muted)]">
                 {getRoleLabel(role)}
               </p>
             </div>
@@ -366,7 +444,7 @@ export default function AdminSidebar({
               onClick={handleLogout}
               aria-label="Log out"
               title="Log out"
-              className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+              className="rounded-lg p-2 text-[color:var(--sb-icon)] transition-colors hover:bg-[var(--sb-hover)] hover:text-rose-500"
             >
               <LogOut className="h-[18px] w-[18px]" />
             </button>

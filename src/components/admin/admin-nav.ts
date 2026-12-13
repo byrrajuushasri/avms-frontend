@@ -82,13 +82,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Management",
     items: [
       {
-        name: "Members",
-        href: "/admin/membership",
-        icon: Users,
-        roles: ["super_admin"],
-        keywords: ["membership", "member list"],
-      },
-      {
         name: "Matrimony",
         href: "/admin/matrimony",
         icon: Heart,
@@ -119,6 +112,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             keywords: ["new", "register"],
           },
         ],
+      },
+      {
+        name: "Members",
+        href: "/admin/membership",
+        icon: Users,
+        roles: ["super_admin"],
+        keywords: ["membership", "member list"],
       },
       {
         name: "Contact Messages",

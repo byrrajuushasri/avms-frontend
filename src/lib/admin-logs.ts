@@ -48,9 +48,32 @@ const getErrorMessage = (data: unknown, fallback: string) => {
   return fallback;
 };
 
+export type AdminLogFilters = {
+  scope?: "all" | "admin" | "matrimony-user";
+  module?: string;
+  action?: string;
+  search?: string;
+  /** YYYY-MM-DD, inclusive */
+  from?: string;
+  to?: string;
+};
+
+export type AdminLogFacets = {
+  modules: string[];
+  actions: string[];
+  summary: {
+    total: number;
+    today: number;
+    last7Days: number;
+    matrimonyUsers7d: number;
+    failedLogins7d: number;
+  };
+};
+
 export async function fetchAdminLogs(
   page: number,
   limit: number,
+  filters: AdminLogFilters = {},
 ): Promise<AdminLogsResponse> {
   const token = getAdminToken();
 
@@ -62,6 +85,9 @@ export async function fetchAdminLogs(
     page: String(page),
     limit: String(limit),
   });
+  for (const [key, value] of Object.entries(filters)) {
+    if (value && value !== "all") params.set(key, value);
+  }
   const response = await fetch(
     `${BACKEND_URL}/activity-logs?${params.toString()}`,
     {
@@ -96,6 +122,22 @@ export async function fetchAdminLogs(
   }
 
   return data as AdminLogsResponse;
+}
+
+export async function fetchAdminLogFacets(): Promise<AdminLogFacets> {
+  const token = getAdminToken();
+  if (!token) {
+    throw new Error("Your admin session has expired. Please sign in again.");
+  }
+  const response = await fetch(`${BACKEND_URL}/activity-logs/facets`, {
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+    cache: "no-store",
+  });
+  const data: unknown = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(getErrorMessage(data, "Unable to load log filters."));
+  }
+  return data as AdminLogFacets;
 }
 
 export async function recordAdminLogout(): Promise<void> {

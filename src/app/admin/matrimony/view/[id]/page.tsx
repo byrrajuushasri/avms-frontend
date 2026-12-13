@@ -1,1587 +1,735 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-
+import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  FaArrowLeft,
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaGraduationCap,
-  FaMapMarkerAlt,
-  FaUsers,
-  FaHeart,
-  FaPrayingHands,
-  FaBriefcase,
-  FaIdCard,
-  FaCheckCircle,
-  FaTimesCircle,
-  FaCamera,
-  FaFemale,
-  FaMale,
-} from "react-icons/fa";
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Ban,
+  BriefcaseBusiness,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Copy,
+  Eye,
+  GraduationCap,
+  Heart,
+  Home,
+  IndianRupee,
+  Mail,
+  MailCheck,
+  MapPin,
+  Pencil,
+  Phone,
+  Power,
+  Ruler,
+  Send,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  User,
+  UserRound,
+  Users,
+  X,
+  XCircle,
+  type LucideIcon,
+} from "lucide-react";
+
+import AdminDialog, { type AdminDialogOptions } from "@/components/admin/AdminDialog";
+import { ADMIN_BACKEND_URL, authHeaders, getInitials } from "@/components/admin/admin-session";
+import {
+  ageOf,
+  clean,
+  formatDate,
+  formatProfileId,
+  genderOf,
+  GENDER_LABEL,
+  invitationStatus,
+  loadInvitations,
+  loadProfileViews,
+  loadRequestCounts,
+  profileName,
+  profileState,
+  STATE_LABEL,
+  toTime,
+  type Invitation,
+  type MatrimonyProfile,
+  type ProfileState,
+  type RequestCounts,
+} from "@/components/admin/matrimony/data";
+import { InvitationStatusPill, PartyAvatar } from "@/components/admin/matrimony/parts";
+import { STATUS_COLORS } from "@/components/admin/ui";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 
 /* =========================================================
-   BACKEND URL
+   HELPERS
 ========================================================= */
 
-const BACKEND_URL = (
-  process.env.NEXT_PUBLIC_BACKEND_URL ||
-  "https://avms-backend-production.up.railway.app"
-).replace(/\/+$/, "");
+type Profile = MatrimonyProfile;
 
-/* =========================================================
-   MEMBER INTERFACE
-   ALL MATRIMONIAL REGISTER FIELDS
-========================================================= */
+/** Read in event handlers and after loads, never during render. */
+const currentTime = () => Date.now();
 
-interface Member {
-  id: number;
+/** First non-empty value among the given keys (older records used other names). */
+const pick = (profile: Profile, ...keys: string[]) => {
+  for (const key of keys) {
+    const value = clean(profile[key]);
+    if (value) return value;
+  }
+  return "";
+};
 
-  /* =======================================================
-     MEMBERSHIP
-  ======================================================= */
+const formatDateTime = (value: unknown) => {
+  const time = toTime(value);
+  if (!time) return "";
+  return new Date(time).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
-  member_id?: string | null;
-  mobile?: string | null;
-  email?: string | null;
+const STATE_META: Record<ProfileState, { color: string; icon: LucideIcon; tone: string }> = {
+  active: { color: STATUS_COLORS.good, icon: CheckCircle2, tone: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30" },
+  pending: { color: STATUS_COLORS.warning, icon: Clock, tone: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30" },
+  expired: { color: STATUS_COLORS.serious, icon: CalendarClock, tone: "bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-500/10 dark:text-orange-300 dark:ring-orange-500/30" },
+  inactive: { color: STATUS_COLORS.neutral, icon: Ban, tone: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700" },
+  rejected: { color: STATUS_COLORS.critical, icon: XCircle, tone: "bg-red-50 text-red-700 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/30" },
+  other: { color: STATUS_COLORS.neutral, icon: Clock, tone: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700" },
+};
 
-  /* =======================================================
-     BASIC
-  ======================================================= */
-
-  profile_category?: string | null;
-  marital_status?: string | null;
-
-  full_name?: string | null;
-  name?: string | null;
-  surname?: string | null;
-  gender?: string | null;
-  date_of_birth?: string | null;
-  occupation?: string | null;
-  gotram?: string | null;
-  location?: string | null;
-  father_name?: string | null;
-  number_of_children?: string | number | null;
-  previous_marriage_conditions?: string | null;
-  physical_status?: string | null;
-  family_status?: string | null;
-  additional_details?: string | null;
-  family_details?: string | null;
-  approved_at?: string | null;
-  expiry_date?: string | null;
-  registered_at?: string | null;
-
-  
-  mother_name?: string | null;
-
-  /* =======================================================
-     GOTRAM
-  ======================================================= */
-
-  father_gotram?: string | null;
-  mother_gotram?: string | null;
-  grandmother_gotram?: string | null;
-
-  /* =======================================================
-     HOROSCOPE
-  ======================================================= */
-
-  nakshatram?: string | null;
-  padham?: string | number | null;
-  rasi?: string | null;
-
-  /* =======================================================
-     PERSONAL
-  ======================================================= */
-
-  color?: string | null;
-  height?: string | null;
-
-  /* =======================================================
-     EDUCATION
-  ======================================================= */
-
-  education?: string | null;
-  annual_income?: string | null;
-
-  /* =======================================================
-     ADDRESS
-  ======================================================= */
-
-  address?: string | null;
-
-  /* =======================================================
-     FAMILY
-  ======================================================= */
-
-  father_occupation?: string | null;
-  mother_occupation?: string | null;
-
-  fatherOccupation?: string | null;
-  motherOccupation?: string | null;
-
-  brother_details?: string | null;
-  sister_details?: string | null;
-
-  brotherDetails?: string | null;
-  sisterDetails?: string | null;
-
-  property_details?: string | null;
-  propertyDetails?: string | null;
-
-  /* =======================================================
-     PREFERENCES
-  ======================================================= */
-
-  preferred_requirements?: string | null;
-  preferredRequirements?: string | null;
-
-  /* =======================================================
-     AREA VOLUNTEER / PREFERENCE ALIASES
-  ======================================================= */
-
-  area_volunteer_name?: string | null;
-  area_volunteer_contact?: string | null;
-  area_volunteer_position?: string | null;
-
-  preference_name?: string | null;
-  preference_phone?: string | null;
-  preference_area?: string | null;
-
-  areaVolunteerName?: string | null;
-  areaVolunteerContact?: string | null;
-  areaVolunteerPosition?: string | null;
-
-  /* =======================================================
-     PHOTO
-  ======================================================= */
-
-  photo?: string | null;
-
-  /* =======================================================
-     CONSENT
-  ======================================================= */
-
-  consent?: boolean | string | number | null;
-
-  /* =======================================================
-     STATUS
-  ======================================================= */
-
-  status?: string | null;
-  membership?: string | null;
-
-  created_at?: string | null;
-  updated_at?: string | null;
-}
+const SECTIONS = [
+  { id: "personal", label: "Personal" },
+  { id: "horoscope", label: "Horoscope" },
+  { id: "career", label: "Education & career" },
+  { id: "family", label: "Family" },
+  { id: "property", label: "Address & property" },
+  { id: "preferences", label: "Preferences" },
+];
 
 /* =========================================================
    PAGE
 ========================================================= */
 
-export default function ViewProfilePage() {
+export default function MatrimonyProfileDetailsPage() {
   const params = useParams();
+  const router = useRouter();
+  const id = String(params?.id ?? "");
 
-  const id = params?.id;
-
-  const [member, setMember] = useState<Member | null>(null);
-
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [counts, setCounts] = useState<RequestCounts | null>(null);
+  const [views, setViews] = useState<number | null>(null);
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
+  const [loadedAt, setLoadedAt] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [dialog, setDialog] = useState<AdminDialogOptions | null>(null);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [copied, setCopied] = useState("");
 
-  /* =======================================================
-     FETCH MEMBER
-  ======================================================= */
-
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!id) return;
-
-    const fetchMember = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const profileToken =
-          localStorage.getItem("adminToken") ||
-          localStorage.getItem("token") ||
-          localStorage.getItem("access_token");
-
-        const response = await fetch(
-          `${BACKEND_URL}/matrimonial-users/${id}`,
-          {
-            method: "GET",
-            cache: "no-store",
-            headers: profileToken
-              ? { Authorization: `Bearer ${profileToken}` }
-              : {},
-          }
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`${ADMIN_BACKEND_URL}/matrimonial-users/${id}`, {
+        headers: { Accept: "application/json", ...authHeaders() },
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          Array.isArray(result?.message) ? result.message.join(", ") : result?.message || "Unable to load this profile.",
         );
-
-        const result = await response.json();
-
-        console.log(
-          "VIEW MATRIMONIAL MEMBER API RESPONSE:",
-          result
-        );
-
-        if (!response.ok) {
-          throw new Error(
-            result?.message ||
-              "Failed to fetch member"
-          );
-        }
-
-        /*
-         * API may return:
-         *
-         * { data: {...} }
-         *
-         * OR
-         *
-         * {...}
-         */
-
-        const memberData = result?.data ?? result;
-        // Contact details come from the Matrimony record only.
-        const profileEmail =
-          typeof memberData?.email === "string" ? memberData.email.trim() : "";
-        const profileMobile =
-          typeof memberData?.mobile === "string" ? memberData.mobile.trim() : "";
-
-        setMember({
-          ...memberData,
-          email: profileEmail || null,
-          mobile: profileMobile || null,
-        });
-      } catch (err) {
-        console.error(
-          "Fetch matrimonial member error:",
-          err
-        );
-
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Failed to load member"
-        );
-      } finally {
-        setLoading(false);
       }
-    };
+      setProfile((result?.data ?? result) as Profile);
 
-    fetchMember();
+      const numericId = Number(id);
+      const [countResult, viewResult, invitationResult] = await Promise.allSettled([
+        loadRequestCounts(),
+        loadProfileViews(),
+        loadInvitations(),
+      ]);
+      setCounts(countResult.status === "fulfilled" ? countResult.value.find((row) => row.profile_id === numericId) ?? null : null);
+      setViews(
+        viewResult.status === "fulfilled" && viewResult.value.tracked
+          ? viewResult.value.by_profile.find((row) => row.profile_id === numericId)?.views ?? 0
+          : null,
+      );
+      setInvitations(
+        invitationResult.status === "fulfilled"
+          ? invitationResult.value.filter((row) => row.sender.id === numericId || row.receiver.id === numericId)
+          : [],
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load this profile.");
+    } finally {
+      setLoadedAt(currentTime());
+      setLoading(false);
+    }
   }, [id]);
 
-  /* =======================================================
-     LOADING
-  ======================================================= */
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div
-            className="
-              w-12
-              h-12
-              border-4
-              border-gray-200
-              border-t-[#8B1E3F]
-              rounded-full
-              animate-spin
-              mx-auto
-            "
-          />
+  const state = useMemo(() => (profile ? profileState(profile, loadedAt) : "pending"), [profile, loadedAt]);
 
-          <p className="text-sm text-gray-500 mt-4">
-            Loading member profile...
-          </p>
-        </div>
-      </div>
-    );
-  }
+  /* ---------------- actions (same endpoints as the list page) ---------------- */
 
-  /* =======================================================
-     ERROR
-  ======================================================= */
-
-  if (error || !member) {
-    return (
-      <div className="min-h-screen bg-gray-50 p-6">
-        <div className="max-w-3xl mx-auto">
-
-          <Link
-            href="/admin/matrimony"
-            className="
-              inline-flex
-              items-center
-              gap-2
-              text-sm
-              text-gray-500
-              hover:text-[#8B1E3F]
-            "
-          >
-            <FaArrowLeft />
-            Back to Members
-          </Link>
-
-          <div
-            className="
-              bg-white
-              rounded-2xl
-              border
-              border-red-100
-              p-8
-              mt-6
-              text-center
-              shadow-sm
-            "
-          >
-            <h1 className="text-xl font-semibold text-gray-800">
-              Member Not Found
-            </h1>
-
-            <p className="text-sm text-red-500 mt-2">
-              {error ||
-                "Unable to load member information."}
-            </p>
-          </div>
-
-        </div>
-      </div>
-    );
-  }
-
-  /* =======================================================
-     HELPER VALUES
-  ======================================================= */
-
-  const fatherOccupation =
-    member.father_occupation ??
-    member.fatherOccupation ??
-    "";
-
-  const motherOccupation =
-    member.mother_occupation ??
-    member.motherOccupation ??
-    "";
-
-  const brotherDetails =
-    member.brother_details ??
-    member.brotherDetails ??
-    "";
-
-  const sisterDetails =
-    member.sister_details ??
-    member.sisterDetails ??
-    "";
-
-  const propertyDetails =
-    member.property_details ??
-    member.propertyDetails ??
-    "";
-
-  const preferredRequirements =
-    member.preferred_requirements ??
-    member.preferredRequirements ??
-    "";
-
-  const volunteerName =
-    member.area_volunteer_name ??
-    member.preference_name ??
-    member.areaVolunteerName ??
-    "";
-
-  const volunteerContact =
-    member.area_volunteer_contact ??
-    member.preference_phone ??
-    member.areaVolunteerContact ??
-    "";
-
-  const volunteerPosition =
-    member.area_volunteer_position ??
-    member.preference_area ??
-    member.areaVolunteerPosition ??
-    "";
-
-  /* =======================================================
-     PHOTO URL
-  ======================================================= */
-
-  const getPhotoUrl = (
-    photo: string | null | undefined
-  ) => {
-    return getStorageImageUrl(photo, BACKEND_URL);
+  const request = async (path: string, method: string, body?: unknown) => {
+    const response = await fetch(`${ADMIN_BACKEND_URL}/matrimonial-users/${path}`, {
+      method,
+      headers: { "Content-Type": "application/json", ...authHeaders() },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new Error(Array.isArray(data?.message) ? data.message.join(", ") : data?.message || `Request failed (${response.status})`);
+    }
+    return data;
   };
 
-  const photoUrl = getPhotoUrl(member.photo);
+  const changeStatus = async (next: "Approved" | "Rejected" | "Inactive") => {
+    if (!profile) return;
+    setBusy(true);
+    try {
+      const data =
+        next === "Approved" && state === "pending"
+          ? await request(`${profile.id}/approve`, "PUT")
+          : await request(`${profile.id}/status`, "PUT", { status: next });
+      setProfile({
+        ...profile,
+        status: data?.data?.status || next,
+        approved_at: data?.data?.approved_at ?? profile.approved_at,
+        expiry_date: data?.data?.expiry_date ?? (next === "Approved" ? profile.expiry_date : null),
+      });
+      setLoadedAt(currentTime());
+      setDialog({ title: "Status updated", message: data?.message || `Profile is now ${next.toLowerCase()}.`, tone: "success" });
+    } catch (err) {
+      setDialog({ title: "Unable to update status", message: err instanceof Error ? err.message : "Please try again.", tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  /* =======================================================
-     PADHAM
-  ======================================================= */
+  const sendReminder = async () => {
+    if (!profile) return;
+    setBusy(true);
+    try {
+      const data = await request(`${profile.id}/send-reminder`, "POST");
+      if (!data?.email_sent) throw new Error(data?.message || "The reminder email could not be sent.");
+      setDialog({ title: "Reminder sent", message: `A reminder was emailed to ${profile.email}.`, tone: "success" });
+    } catch (err) {
+      setDialog({ title: "Unable to send reminder", message: err instanceof Error ? err.message : "Please try again.", tone: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
 
-  const formattedPadham =
-    member.padham !== null &&
-    member.padham !== undefined &&
-    member.padham !== ""
-      ? String(member.padham)
-      : "—";
+  const confirmDelete = () => {
+    if (!profile) return;
+    setDialog({
+      title: "Delete matrimonial profile?",
+      message: `Delete ${profileName(profile)}'s profile? This action cannot be undone.`,
+      tone: "danger",
+      confirmLabel: "Delete",
+      onConfirm: async () => {
+        setDialog(null);
+        setBusy(true);
+        try {
+          await request(String(profile.id), "DELETE");
+          router.push("/admin/matrimony");
+        } catch (err) {
+          setBusy(false);
+          setDialog({ title: "Unable to delete profile", message: err instanceof Error ? err.message : "Please try again.", tone: "error" });
+        }
+      },
+    });
+  };
 
-  /* =======================================================
-     CONSENT
-  ======================================================= */
+  const copy = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      window.setTimeout(() => setCopied(""), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
 
-  const consentValue =
-    member.consent === true ||
-    member.consent === 1 ||
-    member.consent === "1" ||
-    member.consent === "true";
+  /* ---------------- states ---------------- */
 
-  /* =======================================================
-     PAGE
-  ======================================================= */
+  if (loading && !profile) return <LoadingSkeleton />;
+
+  if (error || !profile) {
+    return (
+      <div className="mx-auto max-w-xl rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
+        <h1 className="mt-3 text-lg font-semibold text-slate-900 dark:text-white">Profile not available</h1>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{error || "This profile could not be found."}</p>
+        <Link href="/admin/matrimony" className="mt-5 inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+          <ArrowLeft className="h-4 w-4" /> Back to profiles
+        </Link>
+      </div>
+    );
+  }
+
+  /* ---------------- derived values ---------------- */
+
+  const name = profileName(profile);
+  const gender = genderOf(profile.gender);
+  const age = ageOf(profile.date_of_birth);
+  const photoUrl = getStorageImageUrl(profile.photo, ADMIN_BACKEND_URL);
+  const stateMeta = STATE_META[state];
+
+  const approvedAt = toTime(profile.approved_at);
+  const expiryAt = toTime(profile.expiry_date);
+  const daysLeft = expiryAt ? Math.ceil((expiryAt - loadedAt) / 86_400_000) : null;
+  const periodProgress =
+    approvedAt && expiryAt && expiryAt > approvedAt
+      ? Math.min(100, Math.max(0, ((loadedAt - approvedAt) / (expiryAt - approvedAt)) * 100))
+      : null;
+
+  const consent = ["1", "true"].includes(String(profile.consent).toLowerCase());
+  const volunteerName = pick(profile, "area_volunteer_name", "preference_name", "areaVolunteerName");
+  const volunteerContact = pick(profile, "area_volunteer_contact", "preference_phone", "areaVolunteerContact");
+  const volunteerArea = pick(profile, "area_volunteer_position", "preference_area", "areaVolunteerPosition");
+  const accepted = (counts?.requests_sent_accepted ?? 0) + (counts?.requests_received_accepted ?? 0);
+
+  const primaryAction =
+    state === "pending"
+      ? { label: "Approve", icon: CheckCircle2, run: () => void changeStatus("Approved"), className: "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25" }
+      : state === "active"
+        ? null
+        : { label: state === "rejected" ? "Approve" : "Activate", icon: CheckCircle2, run: () => void changeStatus("Approved"), className: "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/25" };
+
+  const outlineButton =
+    "inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800";
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
-
-      <div className="max-w-7xl mx-auto">
-
-        {/* =================================================
-            HEADER
-        ================================================= */}
-
-        <div className="mb-6">
-
-          <Link
-            href="/admin/matrimony"
-            className="
-              inline-flex
-              items-center
-              gap-2
-              text-sm
-              text-gray-500
-              hover:text-[#8B1E3F]
-              mb-3
-            "
-          >
-            <FaArrowLeft />
-            Back to Members
+    <div className="mx-auto max-w-[1400px] space-y-6">
+      {/* ================= TOP BAR ================= */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/admin/matrimony" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 transition hover:text-[#8B1E3F] dark:text-slate-400 dark:hover:text-rose-300">
+          <ArrowLeft className="h-4 w-4" /> All profiles
+        </Link>
+        <div className="flex flex-wrap gap-2">
+          {primaryAction && (
+            <button type="button" disabled={busy} onClick={primaryAction.run} className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-semibold text-white shadow-sm transition disabled:opacity-60 ${primaryAction.className}`}>
+              <primaryAction.icon className="h-4 w-4" /> {primaryAction.label}
+            </button>
+          )}
+          {state === "pending" && (
+            <button type="button" disabled={busy} onClick={() => void changeStatus("Rejected")} className={`${outlineButton} text-red-600 dark:text-red-400`}>
+              <XCircle className="h-4 w-4" /> Reject
+            </button>
+          )}
+          {state === "active" && (
+            <button type="button" disabled={busy} onClick={() => void changeStatus("Inactive")} className={outlineButton}>
+              <Power className="h-4 w-4" /> Deactivate
+            </button>
+          )}
+          <Link href={`/admin/matrimony/edit/${profile.id}`} className={outlineButton}>
+            <Pencil className="h-4 w-4" /> Edit
           </Link>
-
-          <div
-            className="
-              flex
-              flex-col
-              md:flex-row
-              md:items-center
-              md:justify-between
-              gap-4
-            "
-          >
-
-            <div>
-
-              <h1 className="text-2xl md:text-3xl font-bold text-black">
-                View Matrimonial Profile
-              </h1>
-
-              <p className="text-sm text-gray-500 mt-1">
-                Complete matrimonial member information
-              </p>
-
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-
-              <span
-                className={`
-                  px-4
-                  py-2
-                  rounded-full
-                  text-xs
-                  font-semibold
-                  ${
-                    member.status === "Approved"
-                      ? "bg-green-50 text-green-700"
-                      : member.status === "Rejected"
-                      ? "bg-red-50 text-red-700"
-                      : "bg-yellow-50 text-yellow-700"
-                  }
-                `}
-              >
-                {member.status || "Pending"}
-              </span>
-
-              <span
-                className="
-                  px-4
-                  py-2
-                  rounded-full
-                  bg-pink-50
-                  text-[#8B1E3F]
-                  text-xs
-                  font-semibold
-                "
-              >
-                {member.membership || "Free"}
-              </span>
-
-            </div>
-
-          </div>
-
+          {profile.email && (
+            <button type="button" disabled={busy} onClick={() => void sendReminder()} className={outlineButton}>
+              <Send className="h-4 w-4" /> Send reminder
+            </button>
+          )}
+          <button type="button" disabled={busy} onClick={confirmDelete} aria-label="Delete profile" title="Delete profile" className={`${outlineButton} px-3 text-red-600 dark:text-red-400`}>
+            <Trash2 className="h-4 w-4" />
+          </button>
         </div>
+      </div>
 
-        {/* =================================================
-            PROFILE HEADER
-        ================================================= */}
-
-        <div
-          className="
-            bg-white
-            rounded-2xl
-            border
-            border-pink-100
-            shadow-sm
-            p-6
-            md:p-8
-          "
-        >
-
-          <div
-            className="
-              flex
-              flex-col
-              md:flex-row
-              items-center
-              md:items-start
-              gap-6
-            "
-          >
-
-            {/* PHOTO */}
-
-            <div
-              className="
-                w-36
-                h-50
-                rounded-2xl
-                bg-pink-50
-                overflow-hidden
-                flex
-                items-center
-                justify-center
-                text-[#8B1E3F]
-                text-4xl
-                font-bold
-                flex-shrink-0
-                border
-                border-pink-100
-              "
+      {/* ================= HERO ================= */}
+      <section className="relative overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="h-28 bg-[radial-gradient(circle_at_20%_0%,rgba(139,30,63,0.35),transparent_55%),radial-gradient(circle_at_90%_10%,rgba(245,158,11,0.25),transparent_45%)] bg-slate-50 dark:bg-slate-800/40 sm:h-32" />
+        <div className="px-5 pb-6 sm:px-8">
+          <div className="-mt-16 flex flex-col gap-6 lg:flex-row lg:items-end">
+            <button
+              type="button"
+              onClick={() => photoUrl && setPhotoOpen(true)}
+              className="group relative h-40 w-32 shrink-0 overflow-hidden rounded-3xl bg-slate-200 shadow-lg ring-4 ring-white dark:bg-slate-800 dark:ring-slate-900 sm:h-48 sm:w-40"
+              aria-label="Open photo"
             >
-
               {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt="Matrimonial Profile"
-                  className="w-full h-full object-cover"
-                />
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={photoUrl} alt={name} className="h-full w-full object-cover object-[center_22%] transition duration-500 group-hover:scale-105" />
               ) : (
-                <FaUser className="text-5xl text-[#8B1E3F]" />
+                <span className="flex h-full w-full items-center justify-center text-3xl font-semibold text-slate-500">{getInitials(name)}</span>
               )}
+            </button>
 
-            </div>
-
-            {/* BASIC DETAILS */}
-
-            <div className="flex-1 text-center md:text-left">
-
-              <div className="flex flex-col md:flex-row md:items-center gap-2">
-
-                <h2 className="text-2xl font-bold text-gray-800">
-                  {[member.full_name || member.name, member.surname]
-                    .filter(Boolean)
-                    .join(" ") || "Matrimonial Profile"}
-                </h2>
-
-                <span className="text-xs font-semibold text-gray-400">
-                  Profile ID #{member.id}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ${stateMeta.tone}`}>
+                  <stateMeta.icon className="h-3.5 w-3.5" /> {STATE_LABEL[state]}
                 </span>
-
-              </div>
-
-              <p className="text-sm text-gray-500 mt-2">
-                {member.profile_category || "—"}
-              </p>
-
-              <div
-                className="
-                  grid
-                  grid-cols-1
-                  sm:grid-cols-2
-                  lg:grid-cols-4
-                  gap-4
-                  mt-6
-                "
-              >
-
-                <MiniInfo
-                  icon={<FaPhone />}
-                  title="Mobile"
-                  value={
-                    member.mobile || "—"
-                  }
-                />
-
-                <MiniInfo
-                  icon={<FaEnvelope />}
-                  title="Email"
-                  value={
-                    member.email || "—"
-                  }
-                />
-
-                <MiniInfo
-                  icon={<FaUser />}
-                  title="Category"
-                  value={
-                    member.profile_category ||
-                    "—"
-                  }
-                />
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* =================================================
-            PERSONAL INFORMATION
-        ================================================= */}
-
-        <Section
-          title="Personal Information"
-          icon={<FaUser />}
-        >
-
-          <InfoGrid>
-
-            <Info
-              label="Profile Category"
-              value={member.profile_category}
-            />
-
-            <Info
-              label="Full Name"
-              value={member.full_name || member.name}
-            />
-
-            <Info label="Surname" value={member.surname} />
-
-            <Info label="Gender" value={member.gender} />
-
-            <Info
-              label="Date of Birth"
-              value={member.date_of_birth?.slice(0, 10)}
-            />
-
-            <Info label="Occupation" value={member.occupation} />
-
-            <Info label="Gotram" value={member.gotram} />
-
-            <Info label="Location" value={member.location} />
-
-            <Info label="Father's Name" value={member.father_name} />
-
-            <Info
-              label="Marital Status"
-              value={member.marital_status}
-            />
-
-            <Info
-              label="Number of Children"
-              value={
-                member.number_of_children === null ||
-                member.number_of_children === undefined
-                  ? undefined
-                  : String(member.number_of_children)
-              }
-            />
-
-            <Info
-              label="Previous Marriage Conditions"
-              value={member.previous_marriage_conditions}
-            />
-
-            <Info
-              label="Physical Status"
-              value={member.physical_status}
-            />
-
-            <Info label="Family Status" value={member.family_status} />
-
-            <Info
-              label="Additional Details"
-              value={member.additional_details}
-            />
-
-            <Info label="Family Details" value={member.family_details} />
-
-             
-
-            <Info
-              label="Mother's Name"
-              value={member.mother_name}
-            />
-
-            <Info
-              label="Color"
-              value={member.color}
-            />
-
-            <Info
-              label="Height"
-              value={member.height}
-            />
-
-          </InfoGrid>
-
-        </Section>
-
-        {/* =================================================
-            GOTRAM & HOROSCOPE
-        ================================================= */}
-
-        <Section
-          title="Gotram & Horoscope Information"
-          icon={<FaPrayingHands />}
-        >
-
-          <InfoGrid>
-
-            <Info
-              label="Father Gotram"
-              value={member.father_gotram}
-            />
-
-            <Info
-              label="Mother Gotram"
-              value={member.mother_gotram}
-            />
-
-            <Info
-              label="Grand Mother Gotram"
-              value={
-                member.grandmother_gotram
-              }
-            />
-
-            <Info
-              label="Nakshatram"
-              value={member.nakshatram}
-            />
-
-            <Info
-              label="Nakshatram Padham"
-              value={formattedPadham}
-            />
-
-            <Info
-              label="Rasi"
-              value={member.rasi}
-            />
-
-          </InfoGrid>
-
-        </Section>
-
-        {/* =================================================
-            EDUCATION & INCOME
-        ================================================= */}
-
-        <Section
-          title="Education & Income"
-          icon={<FaGraduationCap />}
-        >
-
-          <InfoGrid>
-
-            <Info
-              label="Education"
-              value={member.education}
-            />
-
-            <Info
-              label="Annual Income"
-              value={member.annual_income}
-            />
-
-            <Info
-              label="Height"
-              value={member.height}
-            />
-
-          </InfoGrid>
-
-        </Section>
-
-        {/* =================================================
-            FAMILY INFORMATION
-        ================================================= */}
-
-        <Section
-          title="Family Information"
-          icon={<FaUsers />}
-        >
-
-          <InfoGrid>
-
-             
-
-            <Info
-              label="Father's Occupation"
-              value={fatherOccupation}
-            />
-
-            <Info
-              label="Mother's Name"
-              value={member.mother_name}
-            />
-
-            <Info
-              label="Mother's Occupation"
-              value={motherOccupation}
-            />
-
-          </InfoGrid>
-
-          {/* BROTHERS */}
-
-          <div className="mt-7">
-
-            <DetailBox
-              icon={<FaMale />}
-              title="Brother Details"
-              value={brotherDetails}
-            />
-
-          </div>
-
-          {/* SISTERS */}
-
-          <div className="mt-5">
-
-            <DetailBox
-              icon={<FaFemale />}
-              title="Sister Details"
-              value={sisterDetails}
-            />
-
-          </div>
-
-          {/* PROPERTY */}
-
-          <div className="mt-5">
-
-            <DetailBox
-              icon={<FaBriefcase />}
-              title="Property Details"
-              value={propertyDetails}
-            />
-
-          </div>
-
-        </Section>
-
-        {/* =================================================
-            ADDRESS
-        ================================================= */}
-
-        <Section
-          title="Address Information"
-          icon={<FaMapMarkerAlt />}
-        >
-
-          <div
-            className="
-              bg-gray-50
-              rounded-xl
-              p-5
-              border
-              border-gray-100
-            "
-          >
-
-            <p
-              className="
-                text-xs
-                uppercase
-                tracking-wide
-                text-gray-400
-                font-semibold
-                mb-2
-              "
-            >
-              Full Address
-            </p>
-
-            <p
-              className="
-                text-sm
-                text-gray-700
-                leading-7
-                whitespace-pre-wrap
-                break-words
-              "
-            >
-              {member.address || "—"}
-            </p>
-
-          </div>
-
-        </Section>
-
-        {/* =================================================
-            PREFERRED REQUIREMENTS
-        ================================================= */}
-
-        <Section
-          title="Preferred Requirements"
-          icon={<FaHeart />}
-        >
-
-          <div
-            className="
-              bg-pink-50/50
-              rounded-xl
-              p-5
-              border
-              border-pink-100
-            "
-          >
-
-            <p
-              className="
-                text-xs
-                uppercase
-                tracking-wide
-                text-[#8B1E3F]
-                font-semibold
-                mb-2
-              "
-            >
-              Partner Preferences
-            </p>
-
-            <p
-              className="
-                text-sm
-                text-gray-700
-                leading-7
-                whitespace-pre-wrap
-                break-words
-              "
-            >
-              {preferredRequirements || "—"}
-            </p>
-
-          </div>
-
-        </Section>
-
-        {/* =================================================
-            AREA REFERENCE
-        ================================================= */}
-
-        <Section
-          title="Area Reference Information"
-          icon={<FaUsers />}
-        >
-
-          <InfoGrid>
-
-            <Info
-              label="Reference Name"
-              value={volunteerName}
-            />
-
-            <Info
-              label="Reference Contact"
-              value={volunteerContact}
-            />
-
-            <Info
-              label="Reference Position / Area"
-              value={volunteerPosition}
-            />
-
-          </InfoGrid>
-
-        </Section>
-
-        {/* =================================================
-            PROPERTY DETAILS
-        ================================================= */}
-
-        <Section
-          title="Property Details"
-          icon={<FaBriefcase />}
-        >
-
-          <div
-            className="
-              bg-gray-50
-              rounded-xl
-              p-5
-              border
-              border-gray-100
-            "
-          >
-
-            <p
-              className="
-                text-xs
-                uppercase
-                tracking-wide
-                text-gray-400
-                font-semibold
-                mb-2
-              "
-            >
-              Property Information
-            </p>
-
-            <p
-              className="
-                text-sm
-                text-gray-700
-                leading-7
-                whitespace-pre-wrap
-                break-words
-              "
-            >
-              {propertyDetails || "—"}
-            </p>
-
-          </div>
-
-        </Section>
-
-        {/* =================================================
-            PROFILE PHOTO
-        ================================================= */}
-
-        <Section
-          title="Profile Photo"
-          icon={<FaCamera />}
-        >
-
-          <div className="flex justify-center">
-
-            {photoUrl ? (
-              <div className="text-center">
-
-                <img
-                  src={photoUrl}
-                  alt="Matrimonial Profile"
-                  className="
-                    max-w-md
-                    w-full
-                    max-h-[600px]
-                    object-contain
-                    rounded-2xl
-                    border
-                    border-pink-100
-                    shadow-sm
-                  "
-                />
-
-                <p className="text-xs text-gray-400 mt-3">
-                  Profile Photo
-                </p>
-
-              </div>
-            ) : (
-              <div
-                className="
-                  w-64
-                  h-64
-                  rounded-2xl
-                  bg-pink-50
-                  border
-                  border-pink-100
-                  flex
-                  flex-col
-                  items-center
-                  justify-center
-                  text-[#8B1E3F]
-                "
-              >
-
-                <FaUser className="text-6xl mb-3" />
-
-                <p className="text-sm text-gray-500">
-                  No profile photo
-                </p>
-
-              </div>
-            )}
-
-          </div>
-
-        </Section>
-
-        {/* =================================================
-            CONSENT
-        ================================================= */}
-
-        <Section
-          title="Declaration & Consent"
-          icon={
-            consentValue ? (
-              <FaCheckCircle />
-            ) : (
-              <FaTimesCircle />
-            )
-          }
-        >
-
-          <div
-            className={`
-              rounded-xl
-              p-5
-              border
-              ${
-                consentValue
-                  ? "bg-green-50 border-green-100"
-                  : "bg-red-50 border-red-100"
-              }
-            `}
-          >
-
-            <div className="flex items-start gap-4">
-
-              <div className="pt-1">
-
-                {consentValue ? (
-                  <FaCheckCircle className="text-green-600 text-xl" />
-                ) : (
-                  <FaTimesCircle className="text-red-500 text-xl" />
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{formatProfileId(profile.id)}</span>
+                {clean(profile.profile_category) && (
+                  <span className="rounded-full bg-[#8B1E3F]/10 px-2.5 py-1 text-xs font-semibold text-[#8B1E3F] dark:bg-rose-400/10 dark:text-rose-300">{clean(profile.profile_category)}</span>
                 )}
-
               </div>
-
-              <div>
-
-                <p
-                  className={`
-                    text-sm
-                    font-semibold
-                    ${
-                      consentValue
-                        ? "text-green-700"
-                        : "text-red-700"
-                    }
-                  `}
-                >
-                  {consentValue
-                    ? "Consent Given"
-                    : "Consent Not Given"}
-                </p>
-
-                <p className="text-sm text-gray-600 leading-6 mt-2">
-                  I/We agree that the information
-                  provided by me/us is true and
-                  correct, and I/we give consent
-                  to use this information for the
-                  purpose of matrimonial and
-                  community services.
-                </p>
-
-              </div>
-
+              <h1 className="mt-2 truncate text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">{name}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1"><UserRound className="h-4 w-4" /> {GENDER_LABEL[gender]}</span>
+                {age !== null && <span className="inline-flex items-center gap-1"><CalendarDays className="h-4 w-4" /> {age} years</span>}
+                {clean(profile.height) && <span className="inline-flex items-center gap-1"><Ruler className="h-4 w-4" /> {clean(profile.height)}</span>}
+                {clean(profile.marital_status) && <span className="inline-flex items-center gap-1"><Heart className="h-4 w-4" /> {clean(profile.marital_status)}</span>}
+                {clean(profile.location) && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {clean(profile.location)}</span>}
+              </p>
             </div>
 
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:w-[420px]">
+              <MiniStat icon={Send} label="Sent" value={counts?.requests_sent ?? 0} />
+              <MiniStat icon={Mail} label="Received" value={counts?.requests_received ?? 0} />
+              <MiniStat icon={MailCheck} label="Accepted" value={accepted} />
+              <MiniStat icon={Eye} label="Views" value={views ?? "—"} />
+            </div>
           </div>
 
-        </Section>
+          {/* key facts */}
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <KeyFact icon={GraduationCap} label="Education" value={clean(profile.education)} />
+            <KeyFact icon={BriefcaseBusiness} label="Profession" value={clean(profile.occupation)} />
+            <KeyFact icon={IndianRupee} label="Annual income" value={clean(profile.annual_income)} />
+            <KeyFact icon={Sparkles} label="Gotram" value={clean(profile.gotram)} />
+          </div>
+        </div>
+      </section>
 
-        {/* =================================================
-            REGISTRATION INFORMATION
-        ================================================= */}
+      {/* ================= SECTION NAV ================= */}
+      <nav className="sticky top-[84px] z-20 flex gap-1 overflow-x-auto rounded-2xl border border-slate-200/70 bg-white/90 p-1.5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+        {SECTIONS.map((section) => (
+          <a key={section.id} href={`#${section.id}`} className="whitespace-nowrap rounded-xl px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white">
+            {section.label}
+          </a>
+        ))}
+      </nav>
 
-        <Section
-          title="Registration Information"
-          icon={<FaIdCard />}
-        >
+      {/* ================= BODY ================= */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="space-y-6">
+          <DetailSection id="personal" icon={User} title="Personal details">
+            <Fields>
+              <Field label="Full name" value={pick(profile, "full_name", "name")} />
+              <Field label="Surname" value={clean(profile.surname)} />
+              <Field label="Gender" value={gender === "unknown" ? "" : GENDER_LABEL[gender]} />
+              <Field label="Date of birth" value={profile.date_of_birth ? `${formatDate(profile.date_of_birth)}${age !== null ? ` (${age} yrs)` : ""}` : ""} />
+              <Field label="Height" value={clean(profile.height)} />
+              <Field label="Complexion" value={clean(profile.color)} />
+              <Field label="Physical status" value={clean(profile.physical_status)} />
+              <Field label="Marital status" value={clean(profile.marital_status)} />
+              <Field label="Number of children" value={profile.number_of_children === null || profile.number_of_children === undefined ? "" : String(profile.number_of_children)} />
+              <Field label="Profile category" value={clean(profile.profile_category)} />
+            </Fields>
+            <LongText label="Previous marriage conditions" value={clean(profile.previous_marriage_conditions)} />
+          </DetailSection>
 
-          <InfoGrid>
+          <DetailSection id="horoscope" icon={Sparkles} title="Gotram & horoscope">
+            <Fields>
+              <Field label="Gotram" value={clean(profile.gotram)} />
+              <Field label="Father's gotram" value={clean(profile.father_gotram)} />
+              <Field label="Mother's gotram" value={clean(profile.mother_gotram)} />
+              <Field label="Grandmother's gotram" value={clean(profile.grandmother_gotram)} />
+              <Field label="Nakshatram" value={clean(profile.nakshatram)} />
+              <Field label="Padham" value={clean(profile.padham)} />
+              <Field label="Rasi" value={clean(profile.rasi)} />
+            </Fields>
+          </DetailSection>
 
-            <Info
-              label="Status"
-              value={member.status}
-            />
+          <DetailSection id="career" icon={GraduationCap} title="Education & career">
+            <Fields>
+              <Field label="Education" value={clean(profile.education)} />
+              <Field label="Occupation" value={clean(profile.occupation)} />
+              <Field label="Annual income" value={clean(profile.annual_income)} />
+            </Fields>
+          </DetailSection>
 
-           
+          <DetailSection id="family" icon={Users} title="Family">
+            <Fields>
+              <Field label="Father's name" value={clean(profile.father_name)} />
+              <Field label="Father's occupation" value={pick(profile, "father_occupation", "fatherOccupation")} />
+              <Field label="Mother's name" value={clean(profile.mother_name)} />
+              <Field label="Mother's occupation" value={pick(profile, "mother_occupation", "motherOccupation")} />
+              <Field label="Family status" value={clean(profile.family_status)} />
+            </Fields>
+            <LongText label="Family details" value={clean(profile.family_details)} />
+            <div className="grid gap-4 md:grid-cols-2">
+              <LongText label="Brothers" value={pick(profile, "brother_details", "brotherDetails")} />
+              <LongText label="Sisters" value={pick(profile, "sister_details", "sisterDetails")} />
+            </div>
+          </DetailSection>
 
-            <Info label="Profile ID" value={String(member.id)} />
+          <DetailSection id="property" icon={Home} title="Address & property">
+            <Fields>
+              <Field label="Location" value={clean(profile.location)} />
+            </Fields>
+            <LongText label="Address" value={clean(profile.address)} />
+            <LongText label="Property details" value={pick(profile, "property_details", "propertyDetails")} />
+          </DetailSection>
 
-            <Info
-              label="Approved At"
-              value={
-                member.approved_at
-                  ? new Date(member.approved_at).toLocaleString("en-IN")
-                  : undefined
-              }
-            />
+          <DetailSection id="preferences" icon={Heart} title="Partner preferences & notes">
+            <LongText label="Preferred requirements" value={pick(profile, "preferred_requirements", "preferredRequirements")} />
+            <LongText label="Additional details" value={clean(profile.additional_details)} />
+          </DetailSection>
+        </div>
 
-            <Info
-              label="Expiry Date"
-              value={
-                member.expiry_date
-                  ? new Date(member.expiry_date).toLocaleString("en-IN")
-                  : undefined
-              }
-            />
+        {/* ================= SIDEBAR ================= */}
+        <aside className="space-y-6">
+          <SideCard title="Contact">
+            <ContactRow icon={Phone} label="Mobile" value={clean(profile.mobile)} href={profile.mobile ? `tel:${clean(profile.mobile)}` : undefined} onCopy={copy} copied={copied} />
+            <ContactRow icon={Mail} label="Email" value={clean(profile.email)} href={profile.email ? `mailto:${clean(profile.email)}` : undefined} onCopy={copy} copied={copied} />
+          </SideCard>
 
-            {member.member_id && (
-              <Info
-                label="Legacy Membership ID (not used for login)"
-                value={member.member_id}
-              />
+          <SideCard title="Approval period">
+            {approvedAt || expiryAt ? (
+              <div className="space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500 dark:text-slate-400">Approved</span>
+                  <span className="font-medium text-slate-900 dark:text-white">{formatDate(profile.approved_at)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500 dark:text-slate-400">Expires</span>
+                  <span className="font-medium text-slate-900 dark:text-white">{formatDate(profile.expiry_date)}</span>
+                </div>
+                {periodProgress !== null && (
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                    <div
+                      className="h-full rounded-full"
+                      style={{ width: `${periodProgress}%`, background: daysLeft !== null && daysLeft <= 0 ? STATUS_COLORS.serious : daysLeft !== null && daysLeft <= 14 ? STATUS_COLORS.warning : STATUS_COLORS.good }}
+                    />
+                  </div>
+                )}
+                {daysLeft !== null && (
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {daysLeft > 0 ? <Clock className="h-3.5 w-3.5" /> : <CalendarClock className="h-3.5 w-3.5" style={{ color: STATUS_COLORS.serious }} />}
+                    {daysLeft > 0 ? `${daysLeft} days left` : `Expired ${Math.abs(daysLeft)} days ago`}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-slate-500 dark:text-slate-400">Not approved yet.</p>
             )}
+          </SideCard>
 
-            <Info
-              label="Registered At"
-              value={
-                member.created_at
-                  ? new Date(
-                      member.created_at
-                    ).toLocaleString("en-IN")
-                  : undefined
-              }
-            />
-
-            <Info
-              label="Updated At"
-              value={
-                member.updated_at
-                  ? new Date(
-                      member.updated_at
-                    ).toLocaleString("en-IN")
-                  : undefined
-              }
-            />
-
-          </InfoGrid>
-
-        </Section>
-
-        {/* =================================================
-            BACK BUTTON
-        ================================================= */}
-
-        <div className="flex justify-end mt-6 mb-8">
-
-          <Link
-            href="/admin/matrimony"
-            className="
-              inline-flex
-              items-center
-              gap-2
-              px-6
-              py-3
-              rounded-xl
-              bg-[#f8eef2]
-              text-gray-600
-              text-sm
-              font-semibold
-              hover:bg-[#f1e3e9]
-              transition
-            "
+          <SideCard
+            title="Invitation activity"
+            action={
+              <Link href={`/admin/matrimony/invitations?profile=${profile.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#8B1E3F] hover:underline dark:text-rose-300">
+                View all <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            }
           >
-            <FaArrowLeft />
-            Back to Members
-          </Link>
+            {invitations.length ? (
+              <ul className="-mx-1 space-y-1">
+                {invitations.slice(0, 5).map((invitation) => {
+                  const outgoing = invitation.sender.id === profile.id;
+                  const other = outgoing ? invitation.receiver : invitation.sender;
+                  return (
+                    <li key={invitation.id}>
+                      <Link href={other.deleted ? "#" : `/admin/matrimony/view/${other.id}`} className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                        <PartyAvatar party={other} size="h-9 w-9" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium text-slate-900 dark:text-white">{other.name || "Deleted profile"}</span>
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">
+                            {outgoing ? "Sent to" : "Received from"} · {formatDate(invitation.created_at)}
+                          </span>
+                        </span>
+                        <InvitationStatusPill status={invitationStatus(invitation.status)} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-sm text-slate-500 dark:text-slate-400">No invitations yet.</p>
+            )}
+          </SideCard>
 
+          <SideCard title="Area reference">
+            <dl className="space-y-2.5">
+              <SideField label="Name" value={volunteerName} />
+              <SideField label="Contact" value={volunteerContact} />
+              <SideField label="Position / area" value={volunteerArea} />
+            </dl>
+          </SideCard>
+
+          <SideCard title="Registration">
+            <dl className="space-y-2.5">
+              <SideField label="Profile ID" value={formatProfileId(profile.id)} />
+              <SideField label="Status" value={STATE_LABEL[state]} />
+              <SideField label="Registered" value={formatDateTime(profile.registered_at || profile.created_at)} />
+              <SideField label="Last updated" value={formatDateTime(profile.updated_at)} />
+              {clean(profile.member_id) && <SideField label="Legacy membership ID" value={clean(profile.member_id)} />}
+            </dl>
+            <div className={`mt-4 flex items-start gap-2 rounded-xl p-3 text-xs ${consent ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"}`}>
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+              {consent ? "Declaration and consent accepted at registration." : "Consent not recorded for this profile."}
+            </div>
+          </SideCard>
+        </aside>
+      </div>
+
+      {photoOpen && photoUrl && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm" onClick={() => setPhotoOpen(false)}>
+          <button type="button" aria-label="Close photo" className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20">
+            <X className="h-5 w-5" />
+          </button>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photoUrl} alt={name} className="max-h-[90vh] max-w-full rounded-2xl object-contain shadow-2xl" onClick={(event) => event.stopPropagation()} />
         </div>
+      )}
 
-      </div>
-
+      {dialog && <AdminDialog {...dialog} busy={dialog.busy || busy} onClose={() => setDialog(null)} />}
     </div>
   );
 }
 
 /* =========================================================
-   SECTION
+   PIECES
 ========================================================= */
 
-function Section({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
+function MiniStat({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: number | string }) {
   return (
-    <div
-      className="
-        bg-white
-        rounded-2xl
-        border
-        border-pink-100
-        shadow-sm
-        mt-6
-      "
-    >
-
-      <div
-        className="
-          px-6
-          py-4
-          border-b
-          border-gray-100
-          flex
-          items-center
-          gap-3
-        "
-      >
-
-        <div
-          className="
-            w-9
-            h-9
-            rounded-lg
-            bg-pink-50
-            flex
-            items-center
-            justify-center
-            text-[#8B1E3F]
-          "
-        >
-          {icon}
-        </div>
-
-        <h2 className="text-lg font-semibold text-gray-800">
-          {title}
-        </h2>
-
-      </div>
-
-      <div className="p-6">
-        {children}
-      </div>
-
+    <div className="rounded-2xl bg-slate-50 px-3 py-2.5 text-center dark:bg-slate-800/60">
+      <p className="text-lg font-bold tabular-nums text-slate-900 dark:text-white">{value}</p>
+      <p className="flex items-center justify-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+        <Icon className="h-3 w-3" /> {label}
+      </p>
     </div>
   );
 }
 
-/* =========================================================
-   GRID
-========================================================= */
-
-function InfoGrid({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function KeyFact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div
-      className="
-        grid
-        grid-cols-1
-        sm:grid-cols-2
-        lg:grid-cols-3
-        gap-6
-      "
-    >
-      {children}
+    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 p-3 dark:border-slate-800">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#8B1E3F]/[0.07] text-[#8B1E3F] dark:bg-rose-400/10 dark:text-rose-300">
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+        <p className={`truncate text-sm font-semibold ${value ? "text-slate-900 dark:text-white" : "text-slate-400"}`}>{value || "Not provided"}</p>
+      </div>
     </div>
   );
 }
 
-/* =========================================================
-   INFO
-========================================================= */
+function DetailSection({ id, icon: Icon, title, children }: { id: string; icon: LucideIcon; title: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-36 rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <h2 className="mb-5 flex items-center gap-2.5 text-base font-semibold text-slate-900 dark:text-white">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <Icon className="h-4 w-4" />
+        </span>
+        {title}
+      </h2>
+      <div className="space-y-5">{children}</div>
+    </section>
+  );
+}
 
-function Info({
-  label,
-  value,
-}: {
-  label: string;
-  value?: string | null;
-}) {
+function Fields({ children }: { children: React.ReactNode }) {
+  return <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">{children}</dl>;
+}
+
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="min-w-0 border-b border-slate-100 pb-3 dark:border-slate-800">
+      <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</dt>
+      <dd className={`mt-1 break-words text-sm font-medium ${value ? "text-slate-900 dark:text-slate-100" : "text-slate-400"}`}>{value || "Not provided"}</dd>
+    </div>
+  );
+}
+
+function LongText({ label, value }: { label: string; value: string }) {
   return (
     <div>
-
-      <p
-        className="
-          text-xs
-          uppercase
-          tracking-wide
-          text-gray-400
-          font-semibold
-          mb-1
-        "
-      >
-        {label}
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</p>
+      <p className={`mt-1.5 whitespace-pre-line rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed dark:bg-slate-800/50 ${value ? "text-slate-700 dark:text-slate-200" : "text-slate-400"}`}>
+        {value || "Not provided"}
       </p>
-
-      <p
-        className="
-          text-sm
-          font-medium
-          text-gray-700
-          whitespace-pre-wrap
-          break-words
-        "
-      >
-        {value !== null &&
-        value !== undefined &&
-        value !== ""
-          ? value
-          : "—"}
-      </p>
-
     </div>
   );
 }
 
-/* =========================================================
-   DETAIL BOX
-========================================================= */
-
-function DetailBox({
-  icon,
-  title,
-  value,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  value?: string | null;
-}) {
+function SideCard({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div
-      className="
-        bg-gray-50
-        rounded-xl
-        border
-        border-gray-100
-        p-5
-      "
-    >
-
-      <div className="flex items-center gap-3 mb-3">
-
-        <div
-          className="
-            w-9
-            h-9
-            rounded-lg
-            bg-white
-            border
-            border-pink-100
-            flex
-            items-center
-            justify-center
-            text-[#8B1E3F]
-          "
-        >
-          {icon}
-        </div>
-
-        <p
-          className="
-            text-xs
-            uppercase
-            tracking-wide
-            text-gray-400
-            font-semibold
-          "
-        >
-          {title}
-        </p>
-
+    <section className="rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{title}</h2>
+        {action}
       </div>
+      {children}
+    </section>
+  );
+}
 
-      <p
-        className="
-          text-sm
-          text-gray-700
-          leading-7
-          whitespace-pre-wrap
-          break-words
-        "
-      >
-        {value || "—"}
-      </p>
-
+function SideField({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-4 text-sm">
+      <dt className="shrink-0 text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className={`truncate text-right font-medium ${value ? "text-slate-900 dark:text-white" : "text-slate-400"}`}>{value || "Not provided"}</dd>
     </div>
   );
 }
 
-/* =========================================================
-   MINI INFO
-========================================================= */
-
-function MiniInfo({
-  icon,
-  title,
+function ContactRow({
+  icon: Icon,
+  label,
   value,
+  href,
+  onCopy,
+  copied,
 }: {
-  icon: React.ReactNode;
-  title: string;
+  icon: LucideIcon;
+  label: string;
   value: string;
+  href?: string;
+  onCopy: (label: string, value: string) => void;
+  copied: string;
 }) {
   return (
-    <div className="flex items-center gap-3">
-
-      <div
-        className="
-          w-9
-          h-9
-          rounded-lg
-          bg-gray-50
-          flex
-          items-center
-          justify-center
-          text-gray-400
-          flex-shrink-0
-        "
-      >
-        {icon}
+    <div className="flex items-center gap-3 border-b border-slate-100 py-2.5 last:border-0 dark:border-slate-800">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+        <Icon className="h-4 w-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[11px] text-slate-400">{label}</p>
+        {value && href ? (
+          <a href={href} className="block truncate text-sm font-medium text-slate-900 hover:text-[#8B1E3F] dark:text-white dark:hover:text-rose-300">{value}</a>
+        ) : (
+          <p className="text-sm text-slate-400">Not provided</p>
+        )}
       </div>
+      {value && (
+        <button type="button" onClick={() => onCopy(label, value)} aria-label={`Copy ${label}`} title={`Copy ${label}`} className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+          {copied === label ? <CheckCircle2 className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+        </button>
+      )}
+    </div>
+  );
+}
 
-      <div className="min-w-0">
-
-        <p
-          className="
-            text-[11px]
-            uppercase
-            tracking-wide
-            text-gray-400
-            font-semibold
-          "
-        >
-          {title}
-        </p>
-
-        <p className="text-sm text-gray-700 truncate">
-          {value}
-        </p>
-
+function LoadingSkeleton() {
+  return (
+    <div className="mx-auto max-w-[1400px] space-y-6">
+      <div className="h-10 w-40 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" />
+      <div className="h-80 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
+      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+        <div className="h-96 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
+        <div className="h-96 animate-pulse rounded-3xl bg-slate-100 dark:bg-slate-800" />
       </div>
-
     </div>
   );
 }

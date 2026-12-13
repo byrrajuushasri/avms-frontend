@@ -176,3 +176,115 @@ body {
 .admin-root.dark main :is(input, textarea)::placeholder {
   color: #64748b;
 }
+
+/* =========================================================
+   ADMIN SIDEBAR COLOUR THEMES
+   Chosen from the sidebar's colour picker (data-sidebar-theme).
+   In admin dark mode the sidebar always uses the dark palette.
+========================================================= */
+
+.admin-sidebar,
+.admin-sidebar[data-sidebar-theme="navy"] {
+  --sb-bg: #1c2a4a;
+  --sb-border: rgb(255 255 255 / 0.08);
+  --sb-text: rgb(226 232 240 / 0.8);
+  --sb-strong: #ffffff;
+  --sb-muted: #9aa8c8;
+  --sb-label: #7c8bb0;
+  --sb-icon: #8e9dc4;
+  --sb-hover: rgb(255 255 255 / 0.07);
+  --sb-active-bg: #2d3f6b;
+  --sb-active-text: #ffffff;
+  --sb-accent: #f5c451;
+  --sb-card: rgb(255 255 255 / 0.06);
+}
+
+.admin-sidebar[data-sidebar-theme="teal"] {
+  --sb-bg: #1d4444;
+  --sb-border: rgb(255 255 255 / 0.08);
+  --sb-text: rgb(224 242 241 / 0.8);
+  --sb-strong: #ffffff;
+  --sb-muted: #9cc3bf;
+  --sb-label: #7fa9a5;
+  --sb-icon: #8fbab6;
+  --sb-hover: rgb(255 255 255 / 0.07);
+  --sb-active-bg: #2b5e5d;
+  --sb-active-text: #ffffff;
+  --sb-accent: #f5c451;
+  --sb-card: rgb(255 255 255 / 0.06);
+}
+
+.admin-sidebar[data-sidebar-theme="forest"] {
+  --sb-bg: #263b36;
+  --sb-border: rgb(255 255 255 / 0.08);
+  --sb-text: rgb(229 238 234 / 0.8);
+  --sb-strong: #ffffff;
+  --sb-muted: #a3b8b0;
+  --sb-label: #869c94;
+  --sb-icon: #97ada5;
+  --sb-hover: rgb(255 255 255 / 0.07);
+  --sb-active-bg: #36524b;
+  --sb-active-text: #ffffff;
+  --sb-accent: #f5c451;
+  --sb-card: rgb(255 255 255 / 0.06);
+}
+
+.admin-sidebar[data-sidebar-theme="sage"] {
+  --sb-bg: #e3e2cf;
+  --sb-border: #d0ceb6;
+  --sb-text: #4a4a3a;
+  --sb-strong: #1f1f17;
+  --sb-muted: #6f6d58;
+  --sb-label: #8a886f;
+  --sb-icon: #7a7862;
+  --sb-hover: rgb(0 0 0 / 0.05);
+  --sb-active-bg: #d2d0b6;
+  --sb-active-text: #1f1f17;
+  --sb-accent: #8b1e3f;
+  --sb-card: rgb(255 255 255 / 0.55);
+}
+
+.admin-sidebar[data-sidebar-theme="cream"] {
+  --sb-bg: #f6f3ec;
+  --sb-border: #e6e0d3;
+  --sb-text: #57524a;
+  --sb-strong: #211d17;
+  --sb-muted: #857e72;
+  --sb-label: #a0998b;
+  --sb-icon: #918a7d;
+  --sb-hover: rgb(0 0 0 / 0.04);
+  --sb-active-bg: #ffffff;
+  --sb-active-text: #8b1e3f;
+  --sb-accent: #8b1e3f;
+  --sb-card: #ffffff;
+}
+
+.admin-sidebar[data-sidebar-theme="light"] {
+  --sb-bg: #f8f9fa;
+  --sb-border: #e2e8f0;
+  --sb-text: #475569;
+  --sb-strong: #0f172a;
+  --sb-muted: #64748b;
+  --sb-label: #94a3b8;
+  --sb-icon: #94a3b8;
+  --sb-hover: rgb(15 23 42 / 0.05);
+  --sb-active-bg: #ffffff;
+  --sb-active-text: #8b1e3f;
+  --sb-accent: #8b1e3f;
+  --sb-card: #ffffff;
+}
+
+.admin-root.dark .admin-sidebar[data-sidebar-theme] {
+  --sb-bg: #0f172a;
+  --sb-border: #1e293b;
+  --sb-text: #94a3b8;
+  --sb-strong: #ffffff;
+  --sb-muted: #94a3b8;
+  --sb-label: #64748b;
+  --sb-icon: #64748b;
+  --sb-hover: #1e293b;
+  --sb-active-bg: rgb(139 30 63 / 0.3);
+  --sb-active-text: #fecdd3;
+  --sb-accent: #f43f5e;
+  --sb-card: rgb(30 41 59 / 0.6);
+}
