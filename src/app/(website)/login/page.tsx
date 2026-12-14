@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaEnvelope, FaLock, FaHeart } from "react-icons/fa";
+import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
+import { requestExtensionWithCredentials } from "@/lib/matrimony-registrations";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -11,6 +13,38 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  // Set when the registration has expired: the user can ask for an extension.
+  const [expired, setExpired] = useState(false);
+  const [extensionNote, setExtensionNote] = useState("");
+  const [extensionSending, setExtensionSending] = useState(false);
+  const [extensionMessage, setExtensionMessage] = useState("");
+  const [extensionError, setExtensionError] = useState("");
+
+  const sendExtensionRequest = async () => {
+    setExtensionError("");
+    setExtensionMessage("");
+    if (!login.trim() || !password) {
+      setExtensionError("Enter your email address and password above.");
+      return;
+    }
+    try {
+      setExtensionSending(true);
+      await requestExtensionWithCredentials({
+        email: login.trim(),
+        password,
+        note: extensionNote.trim() || undefined,
+      });
+      setExtensionMessage(
+        "Your extension request has been sent. The AVMS administration will contact you about the volunteer contribution. Your account is reactivated after approval."
+      );
+    } catch (requestError) {
+      setExtensionError(
+        requestError instanceof Error ? requestError.message : "Could not send the request."
+      );
+    } finally {
+      setExtensionSending(false);
+    }
+  };
 
   const backendUrl =
     process.env.NEXT_PUBLIC_BACKEND_URL ||
@@ -22,6 +56,7 @@ export default function LoginPage() {
   ) => {
     event.preventDefault();
     setError("");
+    setExpired(false);
 
     if (!login.trim() || !password) {
       setError("Enter your email address and password.");
@@ -49,6 +84,7 @@ export default function LoginPage() {
         const message = Array.isArray(data?.message)
           ? data.message.join(", ")
           : data?.message || "Unable to log in. Check your credentials.";
+        setExpired(data?.code === "REGISTRATION_EXPIRED");
         throw new Error(message);
       }
 
@@ -184,6 +220,42 @@ export default function LoginPage() {
               <p role="alert" className="text-sm text-[#800018]">
                 {error}
               </p>
+            )}
+
+            {expired && (
+              <div className="space-y-3 rounded-2xl border border-[#a67816]/40 bg-[#fffaf0] p-4">
+                <RegistrationPolicy compact />
+                {extensionMessage ? (
+                  <p role="status" className="rounded-xl bg-green-50 p-3 text-sm font-medium text-green-800">
+                    {extensionMessage}
+                  </p>
+                ) : (
+                  <>
+                    <label htmlFor="extension-note" className="block text-sm font-medium text-gray-700">
+                      Message to the AVMS administration (optional)
+                    </label>
+                    <textarea
+                      id="extension-note"
+                      rows={2}
+                      maxLength={1000}
+                      value={extensionNote}
+                      onChange={(event) => setExtensionNote(event.target.value)}
+                      className="w-full rounded-xl border border-[#f2d9df] bg-white p-3 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-pink-100"
+                    />
+                    {extensionError && (
+                      <p role="alert" className="text-sm text-[#800018]">{extensionError}</p>
+                    )}
+                    <button
+                      type="button"
+                      disabled={extensionSending}
+                      onClick={() => void sendExtensionRequest()}
+                      className="h-11 w-full rounded-xl bg-[#800018] text-sm font-semibold text-white hover:bg-[#600012] disabled:opacity-60"
+                    >
+                      {extensionSending ? "Sending…" : "Request 180-day extension"}
+                    </button>
+                  </>
+                )}
+              </div>
             )}
 
             {/* Remember */}

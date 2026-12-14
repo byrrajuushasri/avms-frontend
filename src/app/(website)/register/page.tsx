@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import AdminDialog, {
   type AdminDialogOptions,
 } from "@/components/admin/AdminDialog";
+import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
 import {
   getCountries,
   getCountryCallingCode,
@@ -1772,6 +1773,8 @@ export default function RegisterPage() {
               separate.
             </p>
           </div>
+
+          <RegistrationPolicy compact className="mb-8" />
 
           <Stepper current={step} onJump={jumpTo} />
 

@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarCheck2,
   CalendarDays,
   Clock3,
   Heart,
@@ -98,6 +99,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
             href: "/admin/matrimony?status=pending",
             icon: Clock3,
             keywords: ["approve", "review"],
+          },
+          {
+            name: "Registrations & Extensions",
+            href: "/admin/matrimony/registrations",
+            icon: CalendarCheck2,
+            keywords: ["expiry", "expired", "extension", "180 days", "99 days", "contribution", "reminders", "renewal"],
           },
           {
             name: "Invitations",

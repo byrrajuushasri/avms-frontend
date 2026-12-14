@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import MyRegistrationCard from "@/components/matrimony/MyRegistrationCard";
 import {
   useEffect,
   useMemo,
@@ -663,6 +664,8 @@ const response = await fetch(apiUrl, {
             {saveMessage}
           </p>
         )}
+
+        {canEditProfile && !isEditing && <MyRegistrationCard />}
 
         {isEditing ? (
           <form

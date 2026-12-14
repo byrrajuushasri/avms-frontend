@@ -121,6 +121,7 @@ export type ProfileState = "active" | "expired" | "pending" | "rejected" | "inac
 
 export const profileState = (profile: MatrimonyProfile, now = Date.now()): ProfileState => {
   const status = statusKey(profile.status);
+  if (status === "expired") return "expired";
   if (status === "approved") {
     const expiry = toTime(profile.expiry_date);
     return expiry && expiry < now ? "expired" : "active";

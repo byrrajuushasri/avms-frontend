@@ -71,6 +71,7 @@ import {
   useChartColors,
 } from "@/components/admin/ui";
 import { InvitationStatusPill, PartyAvatar } from "@/components/admin/matrimony/parts";
+import DashboardRegistrationSection from "@/components/admin/registrations/DashboardRegistrationSection";
 
 const PERIOD_LABEL: Record<RangePreset, string> = {
   today: "today",
@@ -524,6 +525,9 @@ export default function MatrimonyDashboardPage() {
       >
         <LatestInvitations loading={loading} invitations={invitations.slice(0, 6)} />
       </Panel>
+
+      {/* ================= REGISTRATION VALIDITY ================= */}
+      <DashboardRegistrationSection reloadKey={loadedAt} />
     </div>
   );
 }
