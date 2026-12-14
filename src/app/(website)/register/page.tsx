@@ -369,10 +369,10 @@ const stepFields: string[][] = [
   [
     "full_name",
     "surname",
-    "father_name",
-    "mobile",
     "gender",
+    "mobile",
     "email",
+    "father_name",
     "date_of_birth",
     "occupation",
     "gotram",
@@ -1812,16 +1812,22 @@ export default function RegisterPage() {
                   />
                 </Field>
 
-                <Field label="Father Name" error={fieldErrors.father_name}>
-                  <input
-                    type="text"
-                    name="father_name"
-                    value={formData.father_name}
-                    onChange={handleChange}
-                    placeholder="Enter Father Name"
+                <Field label="Gender" error={fieldErrors.gender}>
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={(event) => {
+                      handleChange(event);
+                      setShowFemalePhonePopup(event.target.value === "Female");
+                    }}
                     required
-                    className={getInputClass("father_name")}
-                  />
+                    className={getInputClass("gender")}
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Transgender">Transgender</option>
+                  </select>
                 </Field>
 
                 <Field
@@ -1881,24 +1887,6 @@ export default function RegisterPage() {
                   </div>
                 </Field>
 
-                <Field label="Gender" error={fieldErrors.gender}>
-                  <select
-                    name="gender"
-                    value={formData.gender}
-                    onChange={(event) => {
-                      handleChange(event);
-                      setShowFemalePhonePopup(event.target.value === "Female");
-                    }}
-                    required
-                    className={getInputClass("gender")}
-                  >
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Transgender">Transgender</option>
-                  </select>
-                </Field>
-
                 <Field label="Email Address" error={fieldErrors.email}>
                   <input
                     type="email"
@@ -1909,6 +1897,18 @@ export default function RegisterPage() {
                     autoComplete="email"
                     required
                     className={getInputClass("email")}
+                  />
+                </Field>
+
+                <Field label="Father Name" error={fieldErrors.father_name}>
+                  <input
+                    type="text"
+                    name="father_name"
+                    value={formData.father_name}
+                    onChange={handleChange}
+                    placeholder="Enter Father Name"
+                    required
+                    className={getInputClass("father_name")}
                   />
                 </Field>
 
@@ -2024,7 +2024,8 @@ export default function RegisterPage() {
                   className="md:col-span-2"
                   error={fieldErrors.password}
                   hint={
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-2 flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 text-sm font-medium text-green-800">
+                      <FaCheckCircle className="mt-0.5 shrink-0 text-green-600" />
                       Use this password with your registered email to log in
                       after admin approval.
                     </p>

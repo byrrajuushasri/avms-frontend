@@ -58,7 +58,7 @@ export default function LoginPage() {
 
       if (data.user.account_type !== "matrimonial") {
         throw new Error(
-          "Use the password you created for your matrimonial profile to log in here."
+          "Use your Matrimony account email and password to log in here."
         );
       }
 

@@ -17,6 +17,9 @@ import { getStorageImageUrl } from "@/lib/storage-image-url";
 import AdminDialog, {
   type AdminDialogOptions,
 } from "@/components/admin/AdminDialog";
+import PhotoCropDialog, {
+  openMatrimonyPhoto,
+} from "@/components/matrimony/PhotoCropDialog";
 
 /* =========================================================
    BACKEND
@@ -536,6 +539,17 @@ export default function EditMatrimonialMemberPage() {
   const [photoPreview, setPhotoPreview] =
     useState("");
 
+  // Photo waiting in the crop dialog (object URL), as on the registration form.
+  const [cropImage, setCropImage] =
+    useState<string | null>(null);
+
+  // The profile as loaded. On this edit form a registration field is
+  // required only if the record already has a value (it cannot be cleared):
+  // older profiles that were created without, for example, Father Name or
+  // Marital Status must still be able to change just their photo.
+  const [storedProfile, setStoredProfile] =
+    useState<Profile>(emptyProfile);
+
   /* =======================================================
      TOAST
   ======================================================= */
@@ -1023,6 +1037,23 @@ export default function EditMatrimonialMemberPage() {
           photo,
         });
 
+        setStoredProfile({
+          ...emptyProfile,
+          father_name: String(member.father_name ?? member.fatherName ?? ""),
+          mother_name: String(member.mother_name ?? member.motherName ?? ""),
+          marital_status: String(member.marital_status ?? member.maritalStatus ?? ""),
+          physical_status: String(member.physical_status ?? member.physicalStatus ?? ""),
+          family_status: String(member.family_status ?? member.familyStatus ?? ""),
+          additional_details: String(member.additional_details ?? member.additionalDetails ?? ""),
+          profile_category: String(member.profile_category ?? member.profileCategory ?? ""),
+          mobile: String(registeredMobile ?? ""),
+          consent:
+            member.consent === true ||
+            member.consent === "true" ||
+            member.consent === 1 ||
+            member.consent === "1",
+        });
+
         if (photo) {
           setPhotoPreview(
             getPhotoUrl(photo)
@@ -1087,42 +1118,44 @@ export default function EditMatrimonialMemberPage() {
      PHOTO CHANGE
   ======================================================= */
 
-  const handlePhotoChange = (
+  const handlePhotoChange = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file =
       e.target.files?.[0] || null;
 
+    e.target.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
+    const opened = await openMatrimonyPhoto(file);
+
+    if ("error" in opened) {
       setDialog({
-        title: "Invalid image",
-        message: "Please select a valid image file.",
+        title: "Photo not accepted",
+        message: opened.error,
         tone: "error",
       });
-
-      e.target.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setDialog({
-        title: "Image is too large",
-        message: "Please select an image smaller than 5MB.",
-        tone: "error",
-      });
+    setCropImage(opened.url);
+  };
 
-      e.target.value = "";
-      return;
-    }
+  // Frees the image held for cropping once the dialog closes.
+  const closeCropDialog = () => {
+    setCropImage((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+  };
 
+  const handlePhotoCropped = (file: File) => {
     setSelectedPhoto(file);
-
-    const previewUrl =
-      URL.createObjectURL(file);
-
-    setPhotoPreview(previewUrl);
+    setPhotoPreview((previous) => {
+      if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+      return URL.createObjectURL(file);
+    });
+    closeCropDialog();
   };
 
   /* =======================================================
@@ -1243,10 +1276,21 @@ export default function EditMatrimonialMemberPage() {
       return;
     }
 
+    const wasSet = (key: keyof Profile) =>
+      String(storedProfile[key] ?? "").trim() !== "";
+    // Blank is allowed only when the record never had a value; any value
+    // that is chosen must be one of the registration form's options.
+    const invalidChoice = (key: keyof Profile, options: string[]) => {
+      const value = String(profile[key] ?? "").trim();
+      return value ? !options.includes(value) : wasSet(key);
+    };
+
     if (
-      !["Never Married", "Divorced", "Awaiting Divorce"].includes(
-        profile.marital_status
-      )
+      invalidChoice("marital_status", [
+        "Never Married",
+        "Divorced",
+        "Awaiting Divorce",
+      ])
     ) {
       setDialog({
         title: "Required information",
@@ -1257,9 +1301,11 @@ export default function EditMatrimonialMemberPage() {
     }
 
     if (
-      !["Normal", "Physically Handicapped", "Other"].includes(
-        profile.physical_status
-      )
+      invalidChoice("physical_status", [
+        "Normal",
+        "Physically Handicapped",
+        "Other",
+      ])
     ) {
       setDialog({
         title: "Required information",
@@ -1270,9 +1316,12 @@ export default function EditMatrimonialMemberPage() {
     }
 
     if (
-      !["Middle Class", "Upper Middle Class", "Rich", "Other"].includes(
-        profile.family_status
-      )
+      invalidChoice("family_status", [
+        "Middle Class",
+        "Upper Middle Class",
+        "Rich",
+        "Other",
+      ])
     ) {
       setDialog({
         title: "Required information",
@@ -1282,7 +1331,7 @@ export default function EditMatrimonialMemberPage() {
       return;
     }
 
-    if (!profile.additional_details.trim()) {
+    if (wasSet("additional_details") && !profile.additional_details.trim()) {
       setDialog({
         title: "Required information",
         message: "Please enter Additional Details.",
@@ -1323,7 +1372,7 @@ export default function EditMatrimonialMemberPage() {
        VALIDATION
     ========================================= */
 
-    if (!profile.profile_category) {
+    if (wasSet("profile_category") && !profile.profile_category) {
       setDialog({
         title: "Required information",
         message: "Please select Profile Category.",
@@ -1332,7 +1381,16 @@ export default function EditMatrimonialMemberPage() {
       return;
     }
 
-    if (!profile.mother_name.trim()) {
+    if (wasSet("father_name") && !profile.father_name.trim()) {
+      setDialog({
+        title: "Required information",
+        message: "Please enter Father Name.",
+        tone: "error",
+      });
+      return;
+    }
+
+    if (wasSet("mother_name") && !profile.mother_name.trim()) {
       setDialog({
         title: "Required information",
         message: "Please enter Mother's Name.",
@@ -1341,7 +1399,7 @@ export default function EditMatrimonialMemberPage() {
       return;
     }
 
-    if (!profile.mobile.trim()) {
+    if (wasSet("mobile") && !profile.mobile.trim()) {
       setDialog({
         title: "Required information",
         message: "Mobile number is missing.",
@@ -1410,7 +1468,7 @@ export default function EditMatrimonialMemberPage() {
        CONSENT
     ========================================= */
 
-    if (!profile.consent) {
+    if (storedProfile.consent && !profile.consent) {
       setDialog({
         title: "Consent required",
         message: "Please confirm the consent before saving.",
@@ -1486,8 +1544,9 @@ export default function EditMatrimonialMemberPage() {
 
       formData.append(
         "father_name",
-        profile.father_name
+        profile.father_name.trim()
       );
+
 
       formData.append(
         "mother_name",
@@ -1912,6 +1971,22 @@ export default function EditMatrimonialMemberPage() {
         />
       )}
 
+      {cropImage && (
+        <PhotoCropDialog
+          imageSrc={cropImage}
+          onCancel={closeCropDialog}
+          onCropped={handlePhotoCropped}
+          onError={(message) => {
+            closeCropDialog();
+            setDialog({
+              title: "Unable to crop photo",
+              message,
+              tone: "error",
+            });
+          }}
+        />
+      )}
+
       {/* =================================================
           MAIN
       ================================================= */}
@@ -1983,6 +2058,15 @@ export default function EditMatrimonialMemberPage() {
               name="surname"
               value={profile.surname}
               onChange={handleChange}
+            />
+
+            <FormInput
+              label="Father Name"
+              name="father_name"
+              value={profile.father_name}
+              onChange={handleChange}
+              placeholder="Enter Father Name"
+              required={Boolean(storedProfile.father_name.trim())}
             />
 
             <FormSelect
@@ -2803,6 +2887,13 @@ export default function EditMatrimonialMemberPage() {
                 Password must contain at least 6 characters.
               </p>
             )}
+            <p
+              role="note"
+              className="mt-3 flex items-start gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800"
+            >
+              <FaCheckCircle className="mt-0.5 shrink-0 text-green-600" />
+              Use this password with your registered email to log in after admin approval.
+            </p>
           </div>
 
           {/* =================================================
@@ -2869,7 +2960,8 @@ export default function EditMatrimonialMemberPage() {
                   </h3>
 
                   <p className="mt-2 text-sm text-gray-500">
-                    JPG, JPEG or PNG up to 5MB
+                    JPG, PNG, or WEBP up to 5 MB. You can crop and preview
+                    the photo before saving.
                   </p>
 
                   <label className="mt-6 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#8B1E3F] to-[#d81b60] px-6 py-3 text-sm font-semibold text-white shadow-md hover:shadow-xl">
@@ -2880,7 +2972,7 @@ export default function EditMatrimonialMemberPage() {
 
                     <input
                       type="file"
-                      accept="image/jpeg,image/jpg,image/png"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={
                         handlePhotoChange
                       }
@@ -2897,11 +2989,12 @@ export default function EditMatrimonialMemberPage() {
                       </p>
 
                       <p className="mt-1 break-all text-xs text-green-600">
-                        {selectedPhoto.name}
+                        Cropped and ready. It is uploaded when you save.
                       </p>
 
                     </div>
                   )}
+
 
                   {profile.photo &&
                     !selectedPhoto && (
