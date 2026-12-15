@@ -852,15 +852,11 @@ function ProfileTable({
   return (
     <div className="overflow-hidden rounded-3xl border border-slate-200/70 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1200px] text-sm">
+        <table className="w-full min-w-[860px] text-sm">
           <thead className="bg-slate-50 text-left text-[11px] uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
             <tr>
               <th className="px-4 py-3 font-semibold">Profile</th>
               <th className="px-4 py-3 font-semibold">Gender</th>
-              <th className="px-4 py-3 font-semibold">DOB / Age</th>
-              <th className="px-4 py-3 font-semibold">Education</th>
-              <th className="px-4 py-3 font-semibold">Occupation</th>
-              <th className="px-4 py-3 font-semibold">Location</th>
               <th className="px-4 py-3 font-semibold">Mobile</th>
               <th className="px-4 py-3 font-semibold">Registered</th>
               <th className="px-4 py-3 font-semibold">Status</th>
@@ -882,13 +878,6 @@ function ProfileTable({
                   </Link>
                 </td>
                 <td className={cell}>{GENDER_LABEL[genderOf(profile.gender)]}</td>
-                <td className={cell}>
-                  <span className="block whitespace-nowrap">{formatDate(profile.date_of_birth)}</span>
-                  <span className="text-xs text-slate-400">{profile.age !== null ? `${profile.age} yrs` : "—"}</span>
-                </td>
-                <td className={`${cell} max-w-40 truncate`}>{clean(profile.education) || "—"}</td>
-                <td className={`${cell} max-w-40 truncate`}>{clean(profile.occupation) || "—"}</td>
-                <td className={`${cell} max-w-40 truncate`}>{clean(profile.location) || "—"}</td>
                 <td className={`${cell} whitespace-nowrap`}>
                   {profile.mobile ? (
                     <a href={`tel:${profile.mobile}`} className="inline-flex items-center gap-1 hover:text-[#8B1E3F]">

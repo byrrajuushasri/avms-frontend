@@ -7,6 +7,7 @@ import { CalendarPlus, Download, Eye, RefreshCw } from "lucide-react";
 import { EmptyState, Segmented, SkeletonRows } from "@/components/admin/ui";
 import {
   REMINDER_LABEL,
+  REMINDER_SHORT,
   daysLabel,
   fetchRegistrations,
   formatIstDate,
@@ -15,6 +16,7 @@ import {
   type RegistrationFilter,
   type RegistrationRow,
   type RegistrationSort,
+  type ReminderStageStatus,
 } from "@/lib/matrimony-registrations";
 import type { ExtensionTarget } from "./ExtensionDialog";
 import { ErrorBanner, Pager, downloadCsv, Pill, SearchBox, daysTone, inputClass, tableShell, tdClass, thClass } from "./shared";
@@ -96,13 +98,15 @@ export default function RegistrationsTab({
       const all = await fetchRegistrations({ search: debounced, filter, sort, all: true });
       downloadCsv(
         `avms-registrations-${filter}-${new Date().toISOString().slice(0, 10)}.csv`,
-        ["Profile ID", "Member ID", "Name", "Mobile", "Email", "Registration Date", "Original Free Expiry", "Current Expiry", "Days Remaining", "Type", "Extensions", "Extension Status", "Last Reminder", "Last Reminder Type", "Next Reminder", "Account Status"],
+        ["Profile ID", "Member ID", "Name", "Mobile", "Email", "Registration Date", "Original Free Expiry", "Current Expiry", "Days Remaining", "Type", "Extensions", "Extension Status", "Last Reminder", "Last Reminder Type", "Next Reminder", "Reminder Schedule", "Account Status"],
         all.items.map((r) => [
           r.id, r.member_id, r.full_name, r.mobile, r.email,
           formatIstDate(r.registration_date), formatIstDate(r.original_expiry_date), formatIstDate(r.current_expiry_date),
           r.days_remaining, r.registration_type, r.extension_count, r.extension_status,
           formatIstDateTime(r.last_reminder_at), r.last_reminder_type ? REMINDER_LABEL[r.last_reminder_type] : "",
-          r.next_reminder ? `${REMINDER_LABEL[r.next_reminder.type]} (${formatIstDate(r.next_reminder.date)})` : "", r.status,
+          r.next_reminder ? `${REMINDER_LABEL[r.next_reminder.type]} (${formatIstDate(r.next_reminder.date)})` : "",
+          (r.reminder_schedule ?? []).map((st) => `${REMINDER_SHORT[st.type]}: ${STAGE_STYLE[st.status].label} ${formatIstDate(st.sent_at ?? st.date)}`).join("; "),
+          r.status,
         ]),
       );
     } catch (err) {
@@ -144,7 +148,7 @@ export default function RegistrationsTab({
             <table className="min-w-full divide-y divide-slate-100 text-sm dark:divide-slate-800">
               <thead className="bg-slate-50/80 dark:bg-slate-800/40">
                 <tr>
-                  {["Member", "Contact", "Registered", "Original free expiry", "Current expiry", "Days remaining", "Type", "Extension", "Last reminder", "Status", "Action"].map((h) => (
+                  {["Member", "Contact", "Registered", "Current expiry", "Days remaining", "Type", "Extension", "Reminders", "Status", "Action"].map((h) => (
                     <th key={h} className={thClass}>{h}</th>
                   ))}
                 </tr>
@@ -161,23 +165,14 @@ export default function RegistrationsTab({
                       <p className="max-w-[220px] truncate text-xs text-slate-500 dark:text-slate-400" title={r.email ?? ""}>{r.email || "—"}</p>
                     </td>
                     <td className={`${tdClass} whitespace-nowrap`}>{formatIstDate(r.registration_date)}</td>
-                    <td className={`${tdClass} whitespace-nowrap`}>{formatIstDate(r.original_expiry_date)}</td>
                     <td className={`${tdClass} whitespace-nowrap font-medium`}>{formatIstDate(r.current_expiry_date)}</td>
                     <td className={tdClass}><Pill tone={daysTone(r.days_remaining, r.state === "expired")}>{daysLabel(r.days_remaining)}</Pill></td>
                     <td className={tdClass}>
                       <Pill tone={r.registration_type === "Extended" ? "blue" : "slate"}>{r.registration_type}{r.extension_count > 1 ? ` ×${r.extension_count}` : ""}</Pill>
                     </td>
                     <td className={tdClass}><Pill tone={extensionTone[r.extension_status]}>{r.extension_status}</Pill></td>
-                    <td className={`${tdClass} whitespace-nowrap text-xs`}>
-                      {r.last_reminder_at ? (
-                        <>
-                          <p>{formatIstDate(r.last_reminder_at)}</p>
-                          <p className="text-slate-500 dark:text-slate-400">{r.last_reminder_type ? REMINDER_LABEL[r.last_reminder_type] : ""}</p>
-                        </>
-                      ) : "—"}
-                      {r.next_reminder && (
-                        <p className="mt-1 text-slate-400">Next: {REMINDER_LABEL[r.next_reminder.type]} · {formatIstDate(r.next_reminder.date)}</p>
-                      )}
+                    <td className={tdClass}>
+                      <ReminderList row={r} />
                     </td>
                     <td className={tdClass}><Pill tone={r.status === "Active" ? "green" : "red"}>{r.status}</Pill></td>
                     <td className={tdClass}>
@@ -206,5 +201,47 @@ export default function RegistrationsTab({
         )}
       </div>
     </div>
+  );
+}
+
+const STAGE_STYLE: Record<ReminderStageStatus, { label: string; dot: string; text: string }> = {
+  sent: { label: "Sent", dot: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-300" },
+  failed: { label: "Failed", dot: "bg-red-500", text: "text-red-600 dark:text-red-300" },
+  sending: { label: "Sending", dot: "bg-amber-400", text: "text-amber-700 dark:text-amber-300" },
+  upcoming: { label: "Upcoming", dot: "bg-slate-300 dark:bg-slate-600", text: "text-slate-500 dark:text-slate-400" },
+  skipped: { label: "Skipped", dot: "bg-slate-200 dark:bg-slate-700", text: "text-slate-400 dark:text-slate-500" },
+  missed: { label: "Not sent", dot: "bg-amber-500", text: "text-amber-700 dark:text-amber-300" },
+};
+
+/** Every reminder stage of the current expiry, one per line. */
+function ReminderList({ row }: { row: RegistrationRow }) {
+  const stages = row.reminder_schedule;
+  if (!stages?.length) {
+    return (
+      <span className="whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">
+        {row.last_reminder_at ? formatIstDate(row.last_reminder_at) : "Not sent yet"}
+      </span>
+    );
+  }
+  const nextIndex = stages.findIndex((s) => s.status === "upcoming");
+  return (
+    <ul className="min-w-[210px] space-y-1 text-xs">
+      {stages.map((stage, index) => {
+        const style = STAGE_STYLE[stage.status];
+        const isNext = index === nextIndex;
+        return (
+          <li
+            key={stage.type}
+            className={`flex items-center gap-2 whitespace-nowrap ${isNext ? "font-semibold text-slate-800 dark:text-slate-100" : "text-slate-600 dark:text-slate-300"}`}
+            title={stage.sent_at ? `Sent ${formatIstDateTime(stage.sent_at)}` : undefined}
+          >
+            <span className={`h-2 w-2 shrink-0 rounded-full ${style.dot}`} />
+            <span className="w-[68px]">{REMINDER_SHORT[stage.type]}</span>
+            <span className="w-[82px] tabular-nums">{formatIstDate(stage.sent_at ?? stage.date)}</span>
+            <span className={style.text}>{isNext ? "Next" : style.label}</span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -23,6 +23,16 @@ export const REMINDER_LABEL: Record<ReminderType, string> = {
   expired: "On expiry",
 };
 
+/** Short labels for the per-stage reminder list. */
+export const REMINDER_SHORT: Record<ReminderType, string> = {
+  "30_days": "30 days",
+  "15_days": "15 days",
+  "7_days": "7 days",
+  "3_days": "3 days",
+  "1_day": "1 day",
+  expired: "Expiry day",
+};
+
 export interface RegistrationSummary {
   activeFree: number;
   activeTotal: number;
@@ -54,6 +64,17 @@ export interface RegistrationRow {
   last_reminder_at: string | null;
   last_reminder_type: ReminderType | null;
   next_reminder: { type: ReminderType; date: string } | null;
+  reminder_schedule?: ReminderStageEntry[];
+}
+
+export type ReminderStageStatus = "sent" | "failed" | "sending" | "upcoming" | "skipped" | "missed";
+
+export interface ReminderStageEntry {
+  type: ReminderType;
+  /** IST date (YYYY-MM-DD) the reminder is due. */
+  date: string;
+  status: ReminderStageStatus;
+  sent_at: string | null;
 }
 
 export interface Paged<T> {
