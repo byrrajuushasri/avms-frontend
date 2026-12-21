@@ -13,6 +13,29 @@ import {
 } from "react-icons/fa";
 
 const organizers = [
+  
+  {
+    name: "బెల్డ గురుమూర్తి గుప్త",
+    role: "నిర్వహకులు మరియు ఉపాధ్యక్షులు",
+    badge: "వెబ్‌సైట్ సూపర్ అడ్మిన్",
+    additionalRole: "సరూర్‌నగర్ మండల ఆర్య వైశ్య సంఘం",
+    image: "/about/beldaguru.jpg",
+    phone: "+91 92461 19408",
+    tel: "+919246119408",
+    email: "beldaguru@gmail.com",
+  },
+   {
+    name: "ఊరె రవీందర్ జెటిఆర్ గుప్త",
+    role: "గౌరవ అధ్యక్షులు",
+    badge: "వెబ్‌సైట్ అడ్మిన్",
+    additionalRole:
+      "చంపాపేట్ ఆర్యవైశ్య సంఘం చైర్మన్ మరియు ఆర్యవైశ్య మహాసభ సరూర్ నగర్ మండల వివాహ కమిటీ చైర్మన్",
+    image: "/about/vooreravinder.jpg",
+    phone: "+91 9441090964",
+    tel: "+919441090964",
+    email: "vooreravinder@gmail.com",
+  },
+  
   {
     name: "విజయనాథ్ ఏడుకుళ్ల",
     role: "అధ్యక్షులు",
@@ -21,32 +44,13 @@ const organizers = [
     tel: "+919032003181",
     email: "vijayanathedukulla@gmail.com",
   },
-  {
-    name: "బెల్డ గురుమూర్తి గుప్త",
-    role: "నిర్వహకులు మరియు ఉపాధ్యక్షులు",
-    additionalRole: "సరూర్‌నగర్ మండల ఆర్య వైశ్య సంఘం",
-    image: "/about/beldaguru.jpg",
-    phone: "+91 92461 19408",
-    tel: "+919246119408",
-    email: "beldaguru@gmail.com",
-  },
-  {
+ {
     name: "ఊరే మధుసూదన్ గుప్త",
     role: "ప్రధాన కార్యదర్శి",
     image: "/about/voore.jpg",
     phone: "+91 98851 91943",
     tel: "+919885191943",
     email: "vooremadhusudan@gmail.com",
-  },
-  {
-    name: "ఊరె రవీందర్ జెటిఆర్ గుప్త",
-    role: "గౌరవ అధ్యక్షులు",
-    additionalRole:
-      "చంపాపేట్ ఆర్యవైశ్య సంఘం చైర్మన్ మరియు ఆర్యవైశ్య మహాసభ సరూర్ నగర్ మండల వివాహ కమిటీ చైర్మన్",
-    image: "/about/vooreravinder.jpg",
-    phone: "+91 9441090964",
-    tel: "+919441090964",
-    email: "vooreravinder@gmail.com",
   },
   {
     name: "చిత్తనూరి నరేష్ గుప్త",
@@ -111,6 +115,14 @@ function OrganizerCard({
           <p className="mt-1 break-words text-center text-sm font-semibold text-[#a67816] sm:text-left">
             {person.role}
           </p>
+
+          {person.badge && (
+            <p className="mt-2 text-center sm:text-left">
+              <span className="inline-block rounded-full border border-[#c5a04a] bg-[#fff4d9] px-3 py-0.5 text-xs font-bold text-[#690015]">
+                {person.badge}
+              </span>
+            </p>
+          )}
 
           {person.additionalRole && (
             <p className="mt-1 break-words text-center text-sm text-[#725454] sm:text-left">
@@ -195,7 +207,7 @@ export default function Hero() {
           </p>
 
           <h1 className="mx-auto mt-2 max-w-4xl font-serif text-base font-bold leading-relaxed text-[#690015] sm:text-lg">
-            ఆర్య వైశ్య వివాహ ఉచిత పరిచయ వేదిక
+            ఆర్య వైశ్య వివాహ ఉచిత పరిచయ వేదిక విభాగము
           </h1>
 
           <div className="mx-auto mt-3 flex items-center justify-center gap-2">
@@ -207,17 +219,28 @@ export default function Hero() {
 
         <div className="mx-auto max-w-7xl">
 
-          {/* Organizers */}
-          <div className="mb-5 text-center sm:mb-6">
+          {/* Organizers – first 2 cards */}
+          <div className="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:gap-5">
+            {organizers.slice(0, 2).map((person) => (
+              <OrganizerCard
+                key={person.name}
+                person={person}
+              />
+            ))}
+          </div>
+
+          {/* Organizers – section title */}
+          <div className="mb-5 mt-7 text-center sm:mb-6 sm:mt-9">
             <h2 className="mt-1 font-serif text-lg font-bold text-[#690015] sm:text-xl">
-              మా నిర్వాహక బృందం
+              కార్యనిర్వాహక వర్గం
             </h2>
 
             <div className="mx-auto mt-2 h-1 w-12 rounded-full bg-[#d9a928]" />
           </div>
 
+          {/* Organizers – remaining 4 cards */}
           <div className="grid auto-rows-fr grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:gap-5">
-            {organizers.map((person) => (
+            {organizers.slice(2).map((person) => (
               <OrganizerCard
                 key={person.name}
                 person={person}
