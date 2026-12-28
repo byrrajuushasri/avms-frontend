@@ -1,6 +1,12 @@
 
+import type { Viewport } from "next";
 import "./globals.css";
 import { getSiteUrl, SITE_KEYWORDS } from "@/lib/seo";
+
+/** Browser / installed-app bar colour (matches the site header). */
+export const viewport: Viewport = {
+  themeColor: "#800018",
+};
 
 export const metadata = {
   metadataBase: getSiteUrl(),
@@ -42,6 +48,14 @@ export const metadata = {
 
   icons: {
     icon: "/images/favicon.png",
+    apple: "/icons/apple-touch-icon.png",
+  },
+
+  // iPhone "Add to Home Screen": opens full screen with this name.
+  appleWebApp: {
+    capable: true,
+    title: "Aarya Vysya",
+    statusBarStyle: "default" as const,
   },
 
   robots: {

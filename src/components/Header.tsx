@@ -21,6 +21,7 @@ import {
   FaNewspaper,
   FaInstagram,
   FaShieldAlt,
+  FaMobileAlt,
 } from "react-icons/fa";
 
 type MenuItem = {
@@ -55,6 +56,8 @@ const menuItems: MenuItem[] = [
       { label: "Privacy Policy", href: "/privacy-policy", icon: FaShieldAlt },
       { label: "Community News", href: "/media/news", icon: FaNewspaper },
       { label: "Free Membership", href: "/membership", icon: FaCrown },
+      // Opens the install popup (handled by InstallApp).
+      { label: "Install App", href: "#install-app", icon: FaMobileAlt },
     ],
   },
 ];

@@ -11,6 +11,22 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   compress: true,
+
+  // PWA: the service worker must never be cached, so app updates reach
+  // users the next time they open the site.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
