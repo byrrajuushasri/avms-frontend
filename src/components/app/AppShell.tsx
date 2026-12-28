@@ -54,7 +54,7 @@ const TITLES: [string, string][] = [
   ["/search", "Profiles"],
   ["/profile", "Profile"],
   ["/register-success", "Registration"],
-  ["/register", "Free Registration"],
+  ["/register", "Register"],
   ["/login", "Login"],
   ["/forgot-password", "Forgot Password"],
   ["/reset-password", "Reset Password"],
@@ -211,7 +211,7 @@ export default function AppShell() {
             </button>
           )}
           <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight">
-            {isTabRoot ? "Aarya Vysya Matrimony" : titleFor(pathname)}
+            {titleFor(pathname)}
           </h1>
           <button
             type="button"

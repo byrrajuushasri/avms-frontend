@@ -900,7 +900,7 @@ export default function MatchesPage() {
   return (
     <main className="min-h-screen bg-white pb-10 app:min-h-0">
       <PageHero title="Find your perfect match" width="max-w-5xl" />
-      <div className="mx-auto max-w-5xl px-6 pt-1">
+      <div className="mx-auto max-w-5xl px-6 pt-1 app:pt-5">
 
         {loggedInUser && (
           <div className="mt-5 sm:flex sm:items-center sm:gap-8">
