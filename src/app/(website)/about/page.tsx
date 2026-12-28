@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 
 import VedikaText from "@/components/VedikaText";
+import SpeechVideo from "@/components/about/SpeechVideo";
 
 const maroon = "#800018";
 
@@ -52,13 +53,7 @@ export default function AboutPage() {
 
             <div className="p-5 sm:p-8">
               <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-                <div className="shrink-0 rounded-2xl border border-[#e8d4d6] bg-[#faf5f4] p-2">
-                  <img
-                    src="/about/beldaguru.jpg"
-                    alt="బెల్డ గురుమూర్తి గుప్త"
-                    className="h-52 w-44 rounded-xl object-cover object-top sm:h-56 sm:w-44"
-                  />
-                </div>
+                <SpeechVideo />
 
                 <div className="min-w-0 flex-1 text-center sm:pt-2 sm:text-left">
                   <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#b28a35]">
