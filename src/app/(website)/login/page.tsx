@@ -129,7 +129,7 @@ export default function LoginPage() {
 
   return (
     <section className="min-h-[70vh] bg-white">
-      <PageHero title="Welcome back" subtitle="Log in to view profiles." width="max-w-md" />
+      <PageHero title="Login" width="max-w-md" />
 
       <div className="mx-auto max-w-md px-6 pb-10 pt-8">
         <form onSubmit={handleSubmit} className="space-y-5">

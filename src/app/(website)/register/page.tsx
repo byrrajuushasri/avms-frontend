@@ -1715,7 +1715,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <PageHero title="Free registration" width="max-w-3xl" />
+      <PageHero title="Register" width="max-w-3xl" />
 
       {/* ================= MAIN CARD ================= */}
       <div className="flex justify-center px-6 pb-10 sm:py-10">
@@ -1724,14 +1724,14 @@ export default function RegisterPage() {
           className="w-full max-w-3xl scroll-mt-4 bg-white sm:rounded-3xl sm:border sm:border-[#efe3e4] sm:p-8 sm:shadow-sm"
         >
           {/* POLICY */}
-          <div className="mb-7 grid grid-cols-2 border-b border-gray-200 py-6 sm:pt-0">
+          <div className="mb-6 grid grid-cols-2 border-b border-gray-200 py-5 sm:pt-0">
             <div className="pr-4">
-              <p className="text-[28px] font-extrabold leading-none text-[#800018]">99 days</p>
-              <p className="mt-2 text-[15px] leading-snug text-gray-600">{REGISTRATION_POLICY.free}</p>
+              <p className="text-xl font-extrabold leading-none text-[#800018]">99 days</p>
+              <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.free}</p>
             </div>
             <div className="border-l border-[#e3cfd2] pl-4">
-              <p className="text-[28px] font-extrabold leading-none text-[#800018]">+180 days</p>
-              <p className="mt-2 text-[15px] leading-snug text-gray-600">{REGISTRATION_POLICY.extension}</p>
+              <p className="text-xl font-extrabold leading-none text-[#800018]">+180 days</p>
+              <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.extension}</p>
             </div>
           </div>
 
