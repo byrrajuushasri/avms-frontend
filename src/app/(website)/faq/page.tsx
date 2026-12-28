@@ -159,14 +159,14 @@ export default function FaqPage() {
 
       {/* Heading */}
       <section
-        className="px-4 pb-14 pt-10 text-center text-white sm:pb-16 sm:pt-12 app:pb-10 app:pt-6"
+        className="px-4 pb-14 pt-10 text-center text-white sm:pb-16 sm:pt-12 app:bg-[#fffaf3]! app:bg-none! app:pb-10 app:pt-6"
         style={{ backgroundImage: "linear-gradient(160deg, #8a0a24, #5a0012)" }}
       >
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#e7c875]">Help Center</p>
-        <h1 className="mt-2 font-serif text-3xl font-bold text-[#ffe7a8] sm:text-4xl app:text-2xl">
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-[#e7c875] app:text-[#a67816]">Help Center</p>
+        <h1 className="mt-2 font-serif text-3xl font-bold text-[#ffe7a8] sm:text-4xl app:text-2xl app:text-[#690015]">
           Frequently Asked Questions
         </h1>
-        <p className="mt-2 text-sm text-white/85">తరచుగా అడిగే ప్రశ్నలు</p>
+        <p className="mt-2 text-sm text-white/85 app:text-gray-500">తరచుగా అడిగే ప్రశ్నలు</p>
       </section>
 
       <div className="mx-auto -mt-8 max-w-3xl px-4">
@@ -196,7 +196,7 @@ export default function FaqPage() {
           return (
             <section key={section.id} id={section.id} className="mt-8 scroll-mt-24 app:scroll-mt-20">
               <h2 className="mb-3 flex items-center gap-3 font-serif text-xl font-bold text-[#690015]">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#800018] text-base text-[#ffe7a8]">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#800018] text-base text-[#ffe7a8] app:bg-[#f8f1ea] app:text-[#8a3a4a]">
                   <Icon aria-hidden="true" />
                 </span>
                 {section.title}

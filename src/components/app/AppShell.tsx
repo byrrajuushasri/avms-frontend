@@ -24,10 +24,12 @@ import {
 
 import { isAppMode } from "@/lib/app-mode";
 import { WHATSAPP_NUMBER, WHATSAPP_TEXT } from "@/components/WhatsAppButton";
-import { INSTAGRAM_GRADIENT, INSTAGRAM_URL } from "@/components/Header";
+import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
 
 const APP_HOME = "/app";
+/** Light app bar / status bar colour. */
+const APP_BAR_COLOR = "#fffdf9";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
 
 interface Tab {
@@ -87,7 +89,12 @@ export default function AppShell() {
 
   // React's dev remount can clear <html data-app>; put it back before paint.
   useLayoutEffect(() => {
-    if (isAppMode()) document.documentElement.setAttribute("data-app", "1");
+    if (!isAppMode()) return;
+    document.documentElement.setAttribute("data-app", "1");
+    // Light status bar in the app (the website keeps its maroon one).
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = APP_BAR_COLOR;
+    });
   }, [pathname]);
 
   // The installed app opens on the app home, not the website home page.
@@ -153,7 +160,6 @@ export default function AppShell() {
       icon: FaInstagram,
       href: INSTAGRAM_URL,
       external: true,
-      iconStyle: { backgroundImage: INSTAGRAM_GRADIENT, color: "#fff" },
     },
     { label: "Share App", icon: FaShareAlt, onClick: share },
     { label: "Chat on WhatsApp", icon: FaWhatsapp, href: WHATSAPP_URL, external: true },
@@ -167,31 +173,31 @@ export default function AppShell() {
     <div className="app-only">
       {/* TOP APP BAR */}
       <header
-        className="fixed inset-x-0 top-0 z-[9000] text-white shadow-md"
+        className="fixed inset-x-0 top-0 z-[9000] border-b border-[#f0e4d4] text-[#690015] shadow-[0_1px_8px_rgba(105,0,21,0.06)]"
         style={{
-          backgroundImage: "linear-gradient(135deg, #8a0a24, #5a0012)",
+          backgroundColor: APP_BAR_COLOR,
           paddingTop: "env(safe-area-inset-top, 0px)",
         }}
       >
         <div className="flex h-14 items-center gap-3 px-3">
           {isTabRoot ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src="/icons/icon-192.png" alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-full border border-[#e7c875]" />
+            <img src="/icons/icon-192.png" alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-full border border-[#ead2a6]" />
           ) : (
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.replace(APP_HOME))}
-              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-[#f7efe6]"
               aria-label="Back"
             >
               <FaArrowLeft />
             </button>
           )}
-          <h1 className="min-w-0 flex-1 truncate font-serif text-[17px] font-bold text-[#ffe7a8]">{titleFor(pathname)}</h1>
+          <h1 className="min-w-0 flex-1 truncate font-serif text-[17px] font-bold text-[#690015]">{titleFor(pathname)}</h1>
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/10"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-[#f7efe6]"
             aria-label="Menu"
           >
             <FaEllipsisH />
@@ -243,7 +249,7 @@ export default function AppShell() {
       {/* BOTTOM SHEET MENU */}
       {sheetOpen && (
         <div
-          className="fixed inset-0 z-[9500] flex items-end bg-black/45"
+          className="fixed inset-0 z-[9500] flex items-end bg-black/25"
           style={{ animation: "app-fade-in 150ms ease-out" }}
           role="dialog"
           aria-modal="true"
@@ -272,7 +278,7 @@ export default function AppShell() {
                 const Icon = item.icon;
                 const body = (
                   <>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbeee6] text-[#800018]" style={item.iconStyle}>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f8f1ea] text-[#8a3a4a]" style={item.iconStyle}>
                       <Icon />
                     </span>
                     <span className="flex-1 text-left text-[15px] font-medium text-gray-800">{item.label}</span>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { IconType } from "react-icons";
 import { FaChevronRight, FaInstagram, FaSearch, FaSignInAlt, FaUserCircle, FaUserPlus } from "react-icons/fa";
 
-import { INSTAGRAM_GRADIENT, INSTAGRAM_URL } from "@/components/Header";
+import { INSTAGRAM_URL } from "@/components/Header";
 import { useMemberAccount } from "./useMemberAccount";
 
 interface Action {
@@ -33,25 +33,23 @@ export default function AppHome() {
       ];
 
   return (
-    <main className="min-h-[70vh] bg-[#fffaf2] px-4 pb-6 pt-4">
+    <main className="min-h-[70vh] bg-[#fffcf8] px-4 pb-6 pt-4">
       <div className="mx-auto max-w-lg">
         {/* Welcome card */}
         <section
-          className="relative overflow-hidden rounded-3xl p-5 text-center text-white shadow-lg"
-          style={{ backgroundImage: "linear-gradient(160deg, #8a0a24, #5a0012)" }}
-        >
+          className="relative overflow-hidden rounded-3xl border border-[#f0e4d4] bg-white p-5 text-center shadow-sm">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/icons/icon-192.png"
             alt="Aarya Vysya Mahasabha"
             width={76}
             height={76}
-            className="mx-auto h-[76px] w-[76px] rounded-full border-2 border-[#e7c875] shadow-lg"
+            className="mx-auto h-[72px] w-[72px] rounded-full border border-[#ead2a6] shadow-sm"
           />
-          <h2 className="mt-3 font-serif text-xl font-bold text-[#ffe7a8]">
+          <h2 className="mt-3 font-serif text-xl font-bold text-[#690015]">
             {account.loggedIn ? `Welcome${account.firstName ? `, ${account.firstName}` : ""}` : "Aarya Vysya Matrimony"}
           </h2>
-          <p className="mt-1 text-sm text-white/85">ఆర్య వైశ్య మ్యాట్రిమోనీ – ఉచిత పెళ్లి సంబంధాలు</p>
+          <p className="mt-1 text-sm text-gray-500">ఆర్య వైశ్య మ్యాట్రిమోనీ – ఉచిత పెళ్లి సంబంధాలు</p>
         </section>
 
         {/* Actions */}
@@ -62,25 +60,24 @@ export default function AppHome() {
               <li key={action.title}>
                 <Link
                   href={action.href}
-                  className={`flex items-center gap-4 rounded-2xl p-4 shadow-sm transition active:scale-[0.99] ${
-                    action.primary ? "text-white" : "border border-[#ead2a6] bg-white text-gray-800"
+                  className={`flex items-center gap-4 rounded-2xl border p-4 text-gray-800 shadow-sm transition active:scale-[0.99] ${
+                    action.primary ? "border-[#e9cfc4] bg-[#fff6f2]" : "border-[#f0e4d4] bg-white"
                   }`}
-                  style={action.primary ? { backgroundImage: "linear-gradient(135deg, #a3162f, #6b0016)" } : undefined}
                 >
                   <span
                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-lg ${
-                      action.primary ? "bg-white/15 text-[#ffe7a8]" : "bg-[#fbeee6] text-[#800018]"
+                      action.primary ? "bg-white text-[#800018]" : "bg-[#f8f1ea] text-[#8a3a4a]"
                     }`}
                   >
                     <Icon />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-base font-bold">{action.title}</span>
-                    <span className={`block text-xs ${action.primary ? "text-white/80" : "text-gray-500"}`}>
+                    <span className={`block text-base font-bold ${action.primary ? "text-[#800018]" : ""}`}>{action.title}</span>
+                    <span className="block text-xs text-gray-500">
                       {action.subtitle}
                     </span>
                   </span>
-                  <FaChevronRight className={action.primary ? "text-white/70" : "text-gray-300"} />
+                  <FaChevronRight className="text-gray-300" />
                 </Link>
               </li>
             );
@@ -88,7 +85,7 @@ export default function AppHome() {
         </ul>
 
         {!account.loggedIn && (
-          <p className="mt-4 rounded-2xl border border-[#e7c875] bg-[#fff6dc] px-4 py-3 text-center text-sm font-semibold text-[#690015]">
+          <p className="mt-4 rounded-2xl border border-[#f0e4d4] bg-[#fffaf0] px-4 py-3 text-center text-sm font-medium text-[#7a4a2a]">
             🔔 After approval, log in to search and view profiles.
           </p>
         )}
@@ -98,17 +95,16 @@ export default function AppHome() {
           href={INSTAGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 flex items-center gap-4 rounded-2xl p-4 text-white shadow-sm transition active:scale-[0.99]"
-          style={{ backgroundImage: INSTAGRAM_GRADIENT }}
+          className="mt-4 flex items-center gap-4 rounded-2xl border border-[#f0e4d4] bg-white p-4 text-gray-800 shadow-sm transition active:scale-[0.99]"
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-2xl">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f8f1ea] text-xl text-[#8a3a4a]">
             <FaInstagram />
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-base font-bold">Follow us on Instagram</span>
-            <span className="block truncate text-xs text-white/85">@telangana_arya_vysya_matrimony</span>
+            <span className="block truncate text-xs text-gray-500">@telangana_arya_vysya_matrimony</span>
           </span>
-          <FaChevronRight className="text-white/80" />
+          <FaChevronRight className="text-gray-300" />
         </a>
       </div>
     </main>
