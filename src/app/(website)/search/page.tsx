@@ -12,7 +12,7 @@ import {
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 import PageHero from "@/components/PageHero";
 
-import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaSlidersH, FaTimes } from "react-icons/fa";
 
 interface Profile {
   id?: number | string;
@@ -218,6 +218,8 @@ export default function MatchesPage() {
   const [search, setSearch] = useState("");
   const [age, setAge] = useState("");
   const [city, setCity] = useState("");
+  // Age / City filters are tucked behind the filter icon.
+  const [showFilters, setShowFilters] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedPreferences, setSelectedPreferences] = useState<{
     name: string;
@@ -887,51 +889,31 @@ export default function MatchesPage() {
   }
 
   // MAIN PAGE
-  const fieldCls =
-    "mt-2 h-14 w-full rounded-2xl border border-[#b9a3a6] bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
-  const selectCls = `${fieldCls} cursor-pointer appearance-none pr-10`;
-  const stats = [
-    { label: "Pending", value: requestCounts.requests, onClick: () => setShowIncomingRequests(true) },
-    { label: "Accepted", value: requestCounts.accepted, onClick: () => setShowIncomingRequests(true) },
-    { label: "Sent", value: requestCounts.sent },
-  ];
+  const selectCls =
+    "h-12 w-full cursor-pointer appearance-none rounded-2xl border border-[#d9c9cb] bg-white pl-4 pr-10 text-base text-gray-900 outline-none transition focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+  const activeFilters = (age ? 1 : 0) + (city ? 1 : 0);
   const known = (value: string) => value && !/not available/i.test(value);
 
   return (
     <main className="min-h-screen bg-white pb-10 app:min-h-0">
       <PageHero title="Find your perfect match" width="max-w-5xl" />
-      <div className="mx-auto max-w-5xl px-6 pt-1 app:pt-5">
+      <div className="mx-auto max-w-5xl px-6 pt-1">
 
         {loggedInUser && (
-          <div className="mt-5 sm:flex sm:items-center sm:gap-8">
-            <div className="grid flex-1 grid-cols-3 sm:max-w-md">
-              {stats.map((stat, index) => {
-                const body = (
-                  <>
-                    <span className="block text-[26px] font-extrabold leading-none text-[#800018]">{stat.value}</span>
-                    <span className="mt-2 block text-[15px] text-gray-600">{stat.label}</span>
-                  </>
-                );
-                const cls = `text-left ${index > 0 ? "border-l border-gray-200 pl-5" : ""}`;
-                return stat.onClick ? (
-                  <button key={stat.label} type="button" onClick={stat.onClick} className={cls}>
-                    {body}
-                  </button>
-                ) : (
-                  <div key={stat.label} className={cls}>
-                    {body}
-                  </div>
-                );
-              })}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowIncomingRequests((current) => !current)}
-              className="mt-5 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-[#800018] bg-white px-6 text-[17px] font-bold text-[#800018] transition hover:bg-[#fbf1f2] sm:mt-0 sm:w-56"
-            >
-              {showIncomingRequests ? "Back to matches" : "View requests"}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setShowIncomingRequests((current) => !current)}
+            className="mt-4 flex w-full items-center justify-between gap-3 rounded-2xl bg-[#fbf3f4] px-4 py-3 text-left text-[14px] text-gray-700 sm:max-w-xl"
+          >
+            <span className="min-w-0">
+              <b className="text-[#800018]">{requestCounts.requests}</b> pending ·{" "}
+              <b className="text-[#800018]">{requestCounts.accepted}</b> accepted ·{" "}
+              <b className="text-[#800018]">{requestCounts.sent}</b> sent
+            </span>
+            <span className="shrink-0 font-bold text-[#800018]">
+              {showIncomingRequests ? "Back to matches" : "View requests ›"}
+            </span>
+          </button>
         )}
 
         {(requestError || requestMessage) && !showIncomingRequests && (
@@ -943,32 +925,48 @@ export default function MatchesPage() {
           </p>
         )}
 
-        {/* SEARCH PANEL */}
-        <section className="mt-6 border-b border-gray-200 pb-6">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
-            <div className="col-span-2">
-              <label htmlFor="search-name" className="text-[15px] font-bold text-gray-900">
-                Name or matrimonial ID
-              </label>
+        {/* SEARCH + FILTERS */}
+        <section className="mt-4 border-b border-gray-200 pb-4">
+          <div className="flex gap-3">
+            <div className="relative min-w-0 flex-1">
+              <FaSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
               <input
-                id="search-name"
-                type="text"
+                type="search"
+                aria-label="Search by name or matrimonial ID"
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
                   setCurrentPage(1);
                 }}
-                className={fieldCls}
+                placeholder="Search name or ID"
+                className="h-12 w-full rounded-2xl border border-[#d9c9cb] bg-white pl-11 pr-4 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => setShowFilters((current) => !current)}
+              aria-expanded={showFilters}
+              aria-label="Filters"
+              className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition ${
+                showFilters || activeFilters > 0
+                  ? "border-[#800018] bg-[#fbf1f2] text-[#800018]"
+                  : "border-[#d9c9cb] bg-white text-gray-700"
+              }`}
+            >
+              <FaSlidersH />
+              {activeFilters > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#800018] px-1 text-[11px] font-bold text-white">
+                  {activeFilters}
+                </span>
+              )}
+            </button>
+          </div>
 
-            <div>
-              <label htmlFor="search-age" className="text-[15px] font-bold text-gray-900">
-                Age
-              </label>
+          {showFilters && (
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:max-w-xl" style={{ animation: "app-fade-in 150ms ease-out" }}>
               <div className="relative">
                 <select
-                  id="search-age"
+                  aria-label="Age"
                   value={age}
                   onChange={(event) => {
                     setAge(event.target.value);
@@ -984,17 +982,11 @@ export default function MatchesPage() {
                   <option value="41-45">41 - 45</option>
                   <option value="46-50">46 - 50</option>
                 </select>
-                <FaChevronDown className="pointer-events-none absolute right-4 top-[calc(50%+4px)] -translate-y-1/2 text-xs text-gray-600" />
+                <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-600" />
               </div>
-            </div>
-
-            <div>
-              <label htmlFor="search-city" className="text-[15px] font-bold text-gray-900">
-                City
-              </label>
               <div className="relative">
                 <select
-                  id="search-city"
+                  aria-label="City"
                   value={city}
                   onChange={(event) => {
                     setCity(event.target.value);
@@ -1009,16 +1001,16 @@ export default function MatchesPage() {
                     </option>
                   ))}
                 </select>
-                <FaChevronDown className="pointer-events-none absolute right-4 top-[calc(50%+4px)] -translate-y-1/2 text-xs text-gray-600" />
+                <FaChevronDown className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-gray-600" />
               </div>
             </div>
-          </div>
+          )}
 
           {(search || age || city) && (
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-4 flex items-center gap-2 text-[15px] font-bold text-[#800018]"
+              className="mt-3 flex items-center gap-2 text-[14px] font-bold text-[#800018]"
             >
               <FaTimes />
               Clear filters

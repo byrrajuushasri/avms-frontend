@@ -36,8 +36,10 @@ import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
 
 const APP_HOME = "/app";
-/** Maroon app bar; matches the status bar colour in the manifest. */
+/** Maroon app bar. */
 const APP_BAR_COLOR = "#800018";
+/** System bars (status + Android navigation bar) in the app: white. */
+const SYSTEM_BAR_COLOR = "#ffffff";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
 
 interface Tab {
@@ -99,6 +101,10 @@ export default function AppShell() {
   useLayoutEffect(() => {
     if (!isAppMode()) return;
     document.documentElement.setAttribute("data-app", "1");
+    // White system bars in the app (the website keeps its maroon one).
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.content = SYSTEM_BAR_COLOR;
+    });
   }, [pathname]);
 
   // The installed app opens on the app home, not the website home page.

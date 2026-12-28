@@ -14,7 +14,9 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     orientation: "portrait",
     background_color: "#fffaf2",
-    theme_color: "#800018",
+    // White, so Android draws the system navigation bar (and status bar) white
+    // in the installed app; the app keeps its own maroon top bar.
+    theme_color: "#ffffff",
     lang: "te",
     categories: ["lifestyle", "social"],
     icons: [
