@@ -49,6 +49,8 @@ const menuItems: MenuItem[] = [
   },
   { label: "Follow Insta", href: INSTAGRAM_URL, icon: FaInstagram, external: true },
   { label: "Contact", href: "/contact", icon: FaEnvelope },
+  // Opens the install popup (handled by InstallApp).
+  { label: "Install App", href: "#install-app", icon: FaMobileAlt },
   {
     label: "More",
     icon: FaBars,
@@ -56,8 +58,6 @@ const menuItems: MenuItem[] = [
       { label: "Privacy Policy", href: "/privacy-policy", icon: FaShieldAlt },
       { label: "Community News", href: "/media/news", icon: FaNewspaper },
       { label: "Free Membership", href: "/membership", icon: FaCrown },
-      // Opens the install popup (handled by InstallApp).
-      { label: "Install App", href: "#install-app", icon: FaMobileAlt },
     ],
   },
 ];

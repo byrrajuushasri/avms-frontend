@@ -3,6 +3,21 @@
 /* Class-based dark mode (admin theme toggle adds .dark to .admin-root) */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Installed app (PWA). <html data-app> is set before first paint by the script
+   in app/layout.tsx when the site runs as the installed app. `app:` utilities
+   apply only there; .web-only / .app-only swap the website and app chrome. */
+@custom-variant app (&:where([data-app], [data-app] *));
+.web-only { display: contents; }
+.app-only { display: none; }
+[data-app] .web-only { display: none; }
+[data-app] .app-only { display: block; }
+[data-app] body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes app-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes app-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
 :root {
   --color-pink-600: #800018;
 }

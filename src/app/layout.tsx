@@ -2,6 +2,7 @@
 import type { Viewport } from "next";
 import "./globals.css";
 import { getSiteUrl, SITE_KEYWORDS } from "@/lib/seo";
+import { APP_MODE_SCRIPT } from "@/lib/app-mode";
 
 /** Browser / installed-app bar colour (matches the site header). */
 export const viewport: Viewport = {
@@ -70,7 +71,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="te">
+    <html lang="te" suppressHydrationWarning>
+      <head>
+        {/* Installed app: mark <html data-app> before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: APP_MODE_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

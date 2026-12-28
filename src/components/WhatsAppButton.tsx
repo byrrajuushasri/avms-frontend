@@ -1,5 +1,5 @@
-const WHATSAPP_NUMBER = "919246119408";
-const WHATSAPP_TEXT = "Hello, I would like to know more about Free Matrimony Registration.";
+export const WHATSAPP_NUMBER = "919246119408";
+export const WHATSAPP_TEXT = "Hello, I would like to know more about Free Matrimony Registration.";
 
 export default function WhatsAppButton() {
   const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;

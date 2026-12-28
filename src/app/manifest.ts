@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       "Telangana State Arya Vysya Mahasabha – free Arya Vysya matrimony, membership and community news.",
     // utm_source=app lets the traffic dashboard count visits from the installed app.
-    start_url: "/?utm_source=app",
+    start_url: "/app?utm_source=app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

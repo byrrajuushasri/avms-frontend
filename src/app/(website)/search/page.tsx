@@ -899,11 +899,11 @@ export default function MatchesPage() {
 
   // MAIN PAGE
   return (
-    <main className="min-h-screen bg-[#fffafa] py-8 sm:py-10">
+    <main className="min-h-screen bg-[#fffafa] py-8 sm:py-10 app:min-h-0 app:py-3">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
 
-        <div className="mb-5 flex flex-col gap-4 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between">
-          <h2 className="text-left text-lg font-bold text-gray-900 sm:text-xl">
+        <div className="mb-5 flex flex-col gap-4 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between app:mb-3 app:gap-2 app:p-3">
+          <h2 className="text-left text-lg font-bold text-gray-900 sm:text-xl app:text-base">
             Find Your <span className="text-[#800018]">Perfect Match</span>
           </h2>
           {loggedInUser && (
@@ -941,7 +941,7 @@ export default function MatchesPage() {
 
 
         {/* SEARCH PANEL */}
-        <section className="mb-4 rounded-2xl border border-rose-100 bg-white p-3 shadow-sm sm:p-4">
+        <section className="mb-4 rounded-2xl border border-rose-100 bg-white p-3 shadow-sm sm:p-4 app:mb-3">
           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
     
 
@@ -957,10 +957,10 @@ export default function MatchesPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 app:grid-cols-2 app:gap-2">
 
             {/* NAME */}
-            <div>
+            <div className="app:col-span-2">
               <label className="mb-1 block text-xs font-semibold text-gray-700">
                 Name / Matrimonial ID
               </label>
@@ -1103,7 +1103,7 @@ export default function MatchesPage() {
                   <article
                     key={member.id}
                     id={`profile-${member.id}`}
-                    className={`relative flex w-full flex-col gap-3 rounded-xl bg-white p-3 transition hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4 ${
+                    className={`relative flex w-full flex-col gap-3 rounded-xl bg-white p-3 transition hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4 app:flex-row app:gap-3 app:rounded-2xl app:p-3 ${
                       member.id === highlightId
                         ? "reg-glow mt-4 border-2 border-[#e7c875] shadow-[0_0_18px_rgba(231,200,117,0.6)]"
                         : "border border-gray-100 shadow-[0_4px_18px_rgba(0,0,0,0.08)]"
@@ -1115,8 +1115,8 @@ export default function MatchesPage() {
                       </span>
                     )}
                     {/* LEFT PROFILE IMAGE */}
-                    <div className="flex shrink-0 flex-col items-center sm:w-[150px]">
-                      <div className="relative h-[130px] w-[130px] overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
+                    <div className="flex shrink-0 flex-col items-center sm:w-[150px] app:w-[92px]">
+                      <div className="relative h-[130px] w-[130px] overflow-hidden rounded-xl border border-gray-100 bg-gray-50 app:h-[116px] app:w-[92px]">
                         <img
                           src={member.image}
                           alt={`${member.name} profile`}
@@ -1136,7 +1136,7 @@ export default function MatchesPage() {
                       </div>
 
                       {/* STATUS */}
-                      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-green-600">
+                      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-green-600 app:hidden">
                         <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
                         Profile Available
                       </div>
@@ -1146,7 +1146,7 @@ export default function MatchesPage() {
                     <div className="flex min-w-0 flex-1 flex-col justify-between">
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-lg font-bold text-gray-900">
+                          <h3 className="text-lg font-bold text-gray-900 app:text-base app:leading-5">
                             {member.name}
                           </h3>
                           <button
@@ -1157,14 +1157,14 @@ export default function MatchesPage() {
                                 requirements: member.preferredRequirements,
                               })
                             }
-                            className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-[#800018] transition hover:bg-rose-100"
+                            className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-[#800018] transition hover:bg-rose-100 app:px-2.5 app:py-1 app:text-[10px]"
                           >
                             View Preferred Requirements
                           </button>
                         </div>
 
                         {/* COMPACT PROFILE DETAILS */}
-                        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs leading-4 text-gray-600">
+                        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs leading-4 text-gray-600 app:grid-cols-1 app:gap-y-1 app:text-[11px]">
                           <div className="flex min-w-0 items-center gap-2" title={member.dateOfBirth}>
                             <FaCalendarAlt className="shrink-0 text-[#a33a50]" />
                             <span className="truncate">{member.dateOfBirth}</span>
@@ -1200,7 +1200,7 @@ export default function MatchesPage() {
 
                       {/* BOTTOM ACTION AREA */}
                       
-                        <div className="flex flex-wrap justify-end gap-2">
+                        <div className="flex flex-wrap justify-end gap-2 app:mt-2">
                           {acceptedProfileIds.has(member.id) ? (
                             <Link
                               href={`/profile/${member.id}`}
