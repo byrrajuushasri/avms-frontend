@@ -22,6 +22,7 @@ import {
   FaInstagram,
   FaShieldAlt,
   FaMobileAlt,
+  FaQuestionCircle,
 } from "react-icons/fa";
 
 type MenuItem = {
@@ -55,6 +56,7 @@ const menuItems: MenuItem[] = [
     label: "More",
     icon: FaBars,
     children: [
+      { label: "FAQs", href: "/faq", icon: FaQuestionCircle },
       { label: "Privacy Policy", href: "/privacy-policy", icon: FaShieldAlt },
       { label: "Community News", href: "/media/news", icon: FaNewspaper },
       { label: "Free Membership", href: "/membership", icon: FaCrown },

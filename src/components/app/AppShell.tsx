@@ -11,6 +11,7 @@ import {
   FaEnvelope,
   FaHome,
   FaInstagram,
+  FaQuestionCircle,
   FaShareAlt,
   FaShieldAlt,
   FaSignInAlt,
@@ -49,6 +50,7 @@ const TITLES: [string, string][] = [
   ["/reset-password", "Reset Password"],
   ["/privacy-policy", "Privacy Policy"],
   ["/contact", "Contact Us"],
+  ["/faq", "FAQs"],
 ];
 
 const titleFor = (path: string) =>
@@ -155,6 +157,7 @@ export default function AppShell() {
     },
     { label: "Share App", icon: FaShareAlt, onClick: share },
     { label: "Chat on WhatsApp", icon: FaWhatsapp, href: WHATSAPP_URL, external: true },
+    { label: "FAQs", icon: FaQuestionCircle, href: "/faq" },
     { label: "Contact Us", icon: FaEnvelope, href: "/contact" },
     { label: "Privacy Policy", icon: FaShieldAlt, href: "/privacy-policy" },
     ...(account.loggedIn ? [{ label: "Logout", icon: FaSignOutAlt, onClick: logout }] : []),
