@@ -407,6 +407,15 @@ const response = await fetch(apiUrl, {
           }
 
           if (response.status === 403) {
+            // Not connected yet: open search with this profile first and
+            // highlighted, where its Send Request button is (older approval
+            // emails link here).
+            if (accessToken) {
+              window.location.replace(
+                `/search?highlight=${encodeURIComponent(String(profileId))}`
+              );
+              return;
+            }
             message =
               "You can view this profile after the owner accepts your interest request.";
           }

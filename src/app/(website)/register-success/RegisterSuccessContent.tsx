@@ -53,7 +53,11 @@ export default function RegisterSuccessContent() {
 
         <p className="text-sm text-gray-600">
           You will receive an email once your registration is approved by the
-          admin. After approval, log in to search and view profiles.
+          admin.
+        </p>
+
+        <p className="mt-4 rounded-xl border-2 border-[#e7c875] bg-[#fff8e6] px-4 py-3 text-sm font-bold text-[#800018] shadow-[0_0_12px_rgba(231,200,117,0.45)]">
+          🔔 After approval, log in to search and view profiles.
         </p>
 
       </div>

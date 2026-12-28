@@ -191,11 +191,23 @@ const getStoredUser = () => {
   return localStorage.getItem("user");
 };
 
+/** Profile ID from the approval email link (/search?highlight=12). */
+const getHighlightId = () =>
+  new URLSearchParams(window.location.search).get("highlight");
+
+const subscribeToNothing = () => () => {};
+
 export default function MatchesPage() {
   // USER SESSION
   const storedUser = useSyncExternalStore(
     subscribeToStorage,
     getStoredUser,
+    () => null
+  );
+
+  const highlightId = useSyncExternalStore(
+    subscribeToNothing,
+    getHighlightId,
     () => null
   );
 
@@ -743,33 +755,49 @@ export default function MatchesPage() {
 
   // FILTER PROFILES
   const filteredMatches = useMemo(() => {
-    return displayProfiles.filter((member) => {
+    // The profile chosen in the approval email is shown first.
+    const ordered = highlightId
+      ? [
+          ...displayProfiles.filter((member) => member.id === highlightId),
+          ...displayProfiles.filter((member) => member.id !== highlightId),
+        ]
+      : displayProfiles;
+
+    return ordered.filter((member) => {
       const searchValue = search.trim().toLowerCase();
 
       const searchMatch =
         !searchValue ||
         member.name.toLowerCase().includes(searchValue) ||
-        member.memberId.toLowerCase().includes(searchValue);
+        member.memberId.toLowerCase().includes(searchValue) ||
+        // Matrimonial ID as shown in emails, e.g. "12" or "#12".
+        member.id === searchValue.replace(/^#/, "");
 
       let ageMatch = true;
 
       if (age) {
-        if (member.age === null) {
-          ageMatch = false;
-        } else if (age === "21-25") {
-          ageMatch = member.age >= 21 && member.age <= 25;
-        } else if (age === "26-30") {
-          ageMatch = member.age >= 26 && member.age <= 30;
-        } else if (age === "31-35") {
-          ageMatch = member.age >= 31 && member.age <= 35;
-        }
+        // Values look like "21-25".
+        const [minAge, maxAge] = age.split("-").map(Number);
+        ageMatch =
+          member.age !== null && member.age >= minAge && member.age <= maxAge;
       }
 
       const cityMatch = !city || member.city === city;
 
       return searchMatch && ageMatch && cityMatch;
     });
-  }, [displayProfiles, search, age, city]);
+  }, [displayProfiles, search, age, city, highlightId]);
+
+  // Bring the highlighted profile into view once the list has loaded.
+  const highlightShown = displayProfiles.some(
+    (member) => member.id === highlightId
+  );
+  useEffect(() => {
+    if (!highlightShown) return;
+    document
+      .getElementById(`profile-${highlightId}`)
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [highlightShown, highlightId]);
 
   // CITIES
   const cities = useMemo(() => {
@@ -934,7 +962,7 @@ export default function MatchesPage() {
             {/* NAME */}
             <div>
               <label className="mb-1 block text-xs font-semibold text-gray-700">
-                Name / Member ID
+                Name / Matrimonial ID
               </label>
 
               <div className="relative">
@@ -947,7 +975,7 @@ export default function MatchesPage() {
                     setSearch(event.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Enter name or ID"
+                  placeholder="Enter name or Matrimonial ID"
                   className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
                 />
               </div>
@@ -974,6 +1002,9 @@ export default function MatchesPage() {
                   <option value="21-25">21 - 25</option>
                   <option value="26-30">26 - 30</option>
                   <option value="31-35">31 - 35</option>
+                  <option value="36-40">36 - 40</option>
+                  <option value="41-45">41 - 45</option>
+                  <option value="46-50">46 - 50</option>
                 </select>
               </div>
             </div>
@@ -1071,8 +1102,18 @@ export default function MatchesPage() {
                 {paginatedMatches.map((member) => (
                   <article
                     key={member.id}
-                    className="flex w-full flex-col gap-3 rounded-xl border border-gray-100 bg-white p-3 shadow-[0_4px_18px_rgba(0,0,0,0.08)] transition hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4"
+                    id={`profile-${member.id}`}
+                    className={`relative flex w-full flex-col gap-3 rounded-xl bg-white p-3 transition hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4 ${
+                      member.id === highlightId
+                        ? "reg-glow mt-4 border-2 border-[#e7c875] shadow-[0_0_18px_rgba(231,200,117,0.6)]"
+                        : "border border-gray-100 shadow-[0_4px_18px_rgba(0,0,0,0.08)]"
+                    }`}
                   >
+                    {member.id === highlightId && (
+                      <span className="absolute -top-3 left-4 rounded-full bg-[#800018] px-3 py-1 text-[11px] font-bold text-[#ffe7a8] shadow">
+                        💞 You liked this profile – send your interest
+                      </span>
+                    )}
                     {/* LEFT PROFILE IMAGE */}
                     <div className="flex shrink-0 flex-col items-center sm:w-[150px]">
                       <div className="relative h-[130px] w-[130px] overflow-hidden rounded-xl border border-gray-100 bg-gray-50">
@@ -1183,7 +1224,11 @@ export default function MatchesPage() {
                                 onClick={() =>
                                   sendInterestRequest(member.id)
                                 }
-                                className="flex h-9 items-center justify-center rounded-lg border border-[#800018] px-4 text-xs font-semibold text-[#800018] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                className={`flex h-9 items-center justify-center rounded-lg border border-[#800018] px-4 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                                  member.id === highlightId
+                                    ? "bg-[#800018] text-white hover:bg-[#650014]"
+                                    : "text-[#800018] hover:bg-rose-50"
+                                }`}
                               >
                                 {requestingProfileId === member.id
                                   ? "Sending..."
