@@ -104,7 +104,14 @@ export default function LoginPage() {
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
-      router.replace("/search");
+      // Email links send members here with ?next=/profile/123; only same-site
+      // paths are followed.
+      const next = new URLSearchParams(window.location.search).get("next");
+      const safeNext =
+        next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\")
+          ? next
+          : "/search";
+      router.replace(safeNext);
     } catch (loginError) {
       setError(
         loginError instanceof Error
