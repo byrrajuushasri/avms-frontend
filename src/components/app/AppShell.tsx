@@ -5,11 +5,20 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import {
-  FaArrowLeft,
+  ArrowLeft,
+  Ellipsis,
+  House,
+  LogIn,
+  LogOut,
+  Menu,
+  UserPlus,
+  UserRound,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import {
   FaChevronRight,
-  FaEllipsisH,
   FaEnvelope,
-  FaHome,
   FaInstagram,
   FaQuestionCircle,
   FaShareAlt,
@@ -28,14 +37,14 @@ import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
 
 const APP_HOME = "/app";
-/** Light app bar / status bar colour. */
-const APP_BAR_COLOR = "#fffdf9";
+/** Maroon app bar; matches the status bar colour in the manifest. */
+const APP_BAR_COLOR = "#800018";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
 
 interface Tab {
   label: string;
   href?: string;
-  icon: IconType;
+  icon: LucideIcon;
   /** Paths (prefixes) that make this tab active. */
   match: string[];
   onClick?: () => void;
@@ -91,10 +100,6 @@ export default function AppShell() {
   useLayoutEffect(() => {
     if (!isAppMode()) return;
     document.documentElement.setAttribute("data-app", "1");
-    // Light status bar in the app (the website keeps its maroon one).
-    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-      meta.content = APP_BAR_COLOR;
-    });
   }, [pathname]);
 
   // The installed app opens on the app home, not the website home page.
@@ -120,20 +125,20 @@ export default function AppShell() {
   };
 
   const tabs: Tab[] = [
-    { label: "Home", href: APP_HOME, icon: FaHome, match: [APP_HOME, "/"] },
+    { label: "Home", href: APP_HOME, icon: House, match: [APP_HOME, "/"] },
     {
       label: "Profiles",
       href: account.loggedIn ? "/search" : "/login?next=/search",
-      icon: FaUsers,
+      icon: Users,
       match: ["/search"],
     },
     account.loggedIn && account.profileHref
-      ? { label: "My Profile", href: account.profileHref, icon: FaUserCircle, match: [account.profileHref] }
-      : { label: "Register", href: "/register", icon: FaUserPlus, match: ["/register", "/register-success"] },
+      ? { label: "My Profile", href: account.profileHref, icon: UserRound, match: [account.profileHref] }
+      : { label: "Register", href: "/register", icon: UserPlus, match: ["/register", "/register-success"] },
     account.loggedIn
-      ? { label: "Logout", icon: FaSignOutAlt, match: [], onClick: logout }
-      : { label: "Login", href: "/login", icon: FaSignInAlt, match: ["/login", "/forgot-password", "/reset-password"] },
-    { label: "More", icon: FaEllipsisH, match: [], onClick: () => setSheetOpen(true) },
+      ? { label: "Log out", icon: LogOut, match: [], onClick: logout }
+      : { label: "Log in", href: "/login", icon: LogIn, match: ["/login", "/forgot-password", "/reset-password"] },
+    { label: "More", icon: Ellipsis, match: [], onClick: () => setSheetOpen(true) },
   ];
 
   const isTabRoot = tabs.some((tab) => tab.href && isActive(pathname, tab.match)) || pathname === "/";
@@ -173,62 +178,66 @@ export default function AppShell() {
     <div className="app-only">
       {/* TOP APP BAR */}
       <header
-        className="fixed inset-x-0 top-0 z-[9000] border-b border-[#f0e4d4] text-[#690015] shadow-[0_1px_8px_rgba(105,0,21,0.06)]"
+        className="fixed inset-x-0 top-0 z-[9000] text-white"
         style={{
           backgroundColor: APP_BAR_COLOR,
           paddingTop: "env(safe-area-inset-top, 0px)",
         }}
       >
-        <div className="flex h-14 items-center gap-3 px-3">
+        <div className="flex h-[72px] items-center gap-3 px-4">
           {isTabRoot ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src="/icons/icon-192.png" alt="" width={34} height={34} className="h-[34px] w-[34px] rounded-full border border-[#ead2a6]" />
+            <img
+              src="/icons/icon-192.png"
+              alt=""
+              width={48}
+              height={48}
+              className="h-12 w-12 rounded-full border-[3px] border-white bg-white"
+            />
           ) : (
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.replace(APP_HOME))}
-              className="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-[#f7efe6]"
+              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
               aria-label="Back"
             >
-              <FaArrowLeft />
+              <ArrowLeft className="h-6 w-6" />
             </button>
           )}
-          <h1 className="min-w-0 flex-1 truncate font-serif text-[17px] font-bold text-[#690015]">{titleFor(pathname)}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight">
+            {isTabRoot ? "Aarya Vysya Matrimony" : titleFor(pathname)}
+          </h1>
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-[#f7efe6]"
+            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
             aria-label="Menu"
           >
-            <FaEllipsisH />
+            <Menu className="h-7 w-7" strokeWidth={2.25} />
           </button>
         </div>
       </header>
 
       {/* Space so page content starts below the fixed top bar. */}
-      <div aria-hidden="true" style={{ height: "calc(56px + env(safe-area-inset-top, 0px))" }} />
+      <div aria-hidden="true" style={{ height: "calc(72px + env(safe-area-inset-top, 0px))" }} />
 
       {/* BOTTOM TABS */}
       <nav
         aria-label="App"
-        className="fixed inset-x-0 bottom-0 z-[9000] border-t border-[#ead2a6] bg-white/95 shadow-[0_-4px_18px_rgba(105,0,21,0.10)] backdrop-blur"
+        className="fixed inset-x-0 bottom-0 z-[9000] border-t border-gray-200 bg-white"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
-        <ul className="mx-auto flex h-16 max-w-lg items-stretch">
+        <ul className="mx-auto flex h-[68px] max-w-lg items-stretch">
           {tabs.map((tab) => {
             const active = tab.href ? isActive(pathname, tab.match) : tab.label === "More" && sheetOpen;
             const Icon = tab.icon;
             const inner = (
               <>
-                <span
-                  className={`flex h-7 w-12 items-center justify-center rounded-full transition ${active ? "bg-[#800018]/10" : ""}`}
-                >
-                  <Icon className="h-[18px] w-[18px]" />
-                </span>
-                <span className="text-[11px] font-semibold leading-none">{tab.label}</span>
+                <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 1.9} />
+                <span className={`text-[12px] leading-none ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
               </>
             );
-            const cls = `flex h-full w-full flex-col items-center justify-center gap-1 ${active ? "text-[#800018]" : "text-gray-500"}`;
+            const cls = `flex h-full w-full flex-col items-center justify-center gap-1.5 ${active ? "text-[#800018]" : "text-[#6b5558]"}`;
             return (
               <li key={tab.label} className="flex-1">
                 {tab.href ? (

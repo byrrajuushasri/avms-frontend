@@ -11,7 +11,9 @@
 .app-only { display: none; }
 [data-app] .web-only { display: none; }
 [data-app] .app-only { display: block; }
+html[data-app] { background: #fff; }
 [data-app] body {
+  background: #fff;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
 }

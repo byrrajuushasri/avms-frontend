@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaEnvelope, FaLock, FaHeart } from "react-icons/fa";
 import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
+import PageHero from "@/components/PageHero";
 import { requestExtensionWithCredentials } from "@/lib/matrimony-registrations";
 
 export default function LoginPage() {
   const router = useRouter();
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   // Set when the registration has expired: the user can ask for an extension.
@@ -123,196 +124,128 @@ export default function LoginPage() {
     }
   };
 
+  const inputCls =
+    "mt-2 h-14 w-full rounded-2xl border border-[#b9a3a6] bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#fffaf0] via-white to-white">
+    <section className="min-h-[70vh] bg-white">
+      <PageHero title="మళ్లీ స్వాగతం" subtitle="Welcome back. Log in to view profiles." width="max-w-md" />
 
-      {/* Background Blur */}
-      <div className="absolute -left-52 top-24 w-[500px] h-[500px] rounded-full bg-pink-200/40 blur-[120px]" />
-      <div className="absolute -right-56 bottom-0 w-[520px] h-[520px] rounded-full bg-rose-200/40 blur-[120px]" />
-      <div className="absolute right-24 top-16 w-60 h-60 rounded-full bg-pink-100/60 blur-[90px]" />
-      <div className="absolute left-20 bottom-20 w-48 h-48 rounded-full bg-rose-100/70 blur-[70px]" />
-
-      {/* Floating Hearts */}
-      <FaHeart className="absolute left-10 top-52 text-pink-300 text-7xl opacity-20 rotate-12" />
-      <FaHeart className="absolute right-24 top-36 text-pink-300 text-5xl opacity-20" />
-      <FaHeart className="absolute right-24 bottom-28 text-rose-300 text-8xl opacity-20" />
-      <FaHeart className="absolute left-1/2 bottom-20 text-pink-200 text-6xl opacity-20" />
-
-     
-      {/* Login Card */}
-      <div className="relative z-10 flex items-center justify-center px-6 pt-10 pb-6">
-
-        <div className="w-full max-w-md bg-white/95 backdrop-blur-md rounded-[30px] border border-pink-100 shadow-[0_20px_60px_rgba(233,30,99,0.12)] p-10">
-
-          {/* Heading */}
-
-          <div className="text-center">
-
-          <h2 className="text-2xl  text-[#800018]">
-              Welcome Back!
-            </h2>
-
-            <p className="text-gray-500 mt-2">
-              Login to continue your journey
-            </p>
-
+      <div className="mx-auto max-w-md px-6 pb-10 pt-8">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label htmlFor="login-email" className="text-[15px] font-bold text-gray-900">
+              Email
+            </label>
+            <input
+              id="login-email"
+              type="email"
+              value={login}
+              onChange={(event) => setLogin(event.target.value)}
+              placeholder="name@example.com"
+              autoComplete="username"
+              required
+              className={inputCls}
+            />
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-
-            {/* Email */}
-
-            <div>
-
-              <label className="text-sm font-medium text-gray-600">
-                Email Address
-              </label>
-
-              <div className="mt-2 flex items-center h-12 px-4 rounded-xl border border-[#f2d9df] bg-white focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
-
-                <FaEnvelope className="text-[#800018] mr-3" />
-
-                <input
-                  type="email"
-                  value={login}
-                  onChange={(event) => setLogin(event.target.value)}
-                  placeholder="Enter your registered email"
-                  autoComplete="username"
-                  required
-                  className="w-full outline-none text-sm"
-                />
-
-              </div>
-
-            </div>
-
-            {/* Password */}
-
-            <div>
-
-              <div className="flex justify-between mb-2">
-
-                <label className="text-sm font-medium text-gray-600">
-                  Password
-                </label>
-
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-[#800018] hover:underline"
-                >
-                  Forgot Password?
-                </Link>
-
-              </div>
-
-              <div className="flex items-center h-12 px-4 rounded-xl border border-[#f2d9df] bg-white focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
-
-                <FaLock className="text-[#800018] mr-3" />
-
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                  required
-                  className="w-full outline-none text-sm"
-                />
-
-              </div>
-
-            </div>
-
-            {error && (
-              <p role="alert" className="text-sm text-[#800018]">
-                {error}
-              </p>
-            )}
-
-            {expired && (
-              <div className="space-y-3 rounded-2xl border border-[#a67816]/40 bg-[#fffaf0] p-4">
-                <RegistrationPolicy compact />
-                {extensionMessage ? (
-                  <p role="status" className="rounded-xl bg-green-50 p-3 text-sm font-medium text-green-800">
-                    {extensionMessage}
-                  </p>
-                ) : (
-                  <>
-                    <label htmlFor="extension-note" className="block text-sm font-medium text-gray-700">
-                      Message to the AVMS administration (optional)
-                    </label>
-                    <textarea
-                      id="extension-note"
-                      rows={2}
-                      maxLength={1000}
-                      value={extensionNote}
-                      onChange={(event) => setExtensionNote(event.target.value)}
-                      className="w-full rounded-xl border border-[#f2d9df] bg-white p-3 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-pink-100"
-                    />
-                    {extensionError && (
-                      <p role="alert" className="text-sm text-[#800018]">{extensionError}</p>
-                    )}
-                    <button
-                      type="button"
-                      disabled={extensionSending}
-                      onClick={() => void sendExtensionRequest()}
-                      className="h-11 w-full rounded-xl bg-[#800018] text-sm font-semibold text-white hover:bg-[#600012] disabled:opacity-60"
-                    >
-                      {extensionSending ? "Sending…" : "Request 180-day extension"}
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Remember */}
-
-            <div className="flex justify-between items-center">
-
-              <label className="flex items-center gap-2 text-sm text-gray-600">
-
-                <input
-                  type="checkbox"
-                  className="accent-[#800018]"
-                />
-
-                Remember Me
-
-              </label>
-
-            </div>
-
-            {/* Login */}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-12 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] text-white font-semibold shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all duration-300"
-            >
-              {loading ? "Logging in..." : "Login"}
-            </button>
-
-            {/* Register */}
-
-            <p className="text-center text-sm text-gray-600">
-
-              Don't have an account?
-
-              <Link
-                href="/register"
-                className="ml-1 font-semibold text-[#800018] hover:underline"
+          <div>
+            <label htmlFor="login-password" className="text-[15px] font-bold text-gray-900">
+              Password
+            </label>
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Your password"
+                autoComplete="current-password"
+                required
+                className={`${inputCls} pr-20`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="absolute right-1 top-2 flex h-14 items-center px-4 text-[15px] font-bold text-[#800018]"
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
-                Register for Matrimony
-              </Link>
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
 
+          <div className="flex items-center justify-between gap-3">
+            <label className="flex items-center gap-3 text-[15px] text-gray-800">
+              <input type="checkbox" className="h-5 w-5 accent-[#800018]" />
+              Remember me
+            </label>
+            <Link href="/forgot-password" className="text-[15px] font-bold text-[#800018] hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+
+          {error && (
+            <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-[#800018]">
+              {error}
             </p>
+          )}
 
-          </form>
+          {expired && (
+            <div className="space-y-3 rounded-2xl border border-[#a67816]/40 bg-[#fffaf0] p-4">
+              <RegistrationPolicy compact />
+              {extensionMessage ? (
+                <p role="status" className="rounded-xl bg-green-50 p-3 text-sm font-medium text-green-800">
+                  {extensionMessage}
+                </p>
+              ) : (
+                <>
+                  <label htmlFor="extension-note" className="block text-sm font-medium text-gray-700">
+                    Message to the AVMS administration (optional)
+                  </label>
+                  <textarea
+                    id="extension-note"
+                    rows={2}
+                    maxLength={1000}
+                    value={extensionNote}
+                    onChange={(event) => setExtensionNote(event.target.value)}
+                    className="w-full rounded-xl border border-[#b9a3a6] bg-white p-3 text-sm outline-none focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15"
+                  />
+                  {extensionError && (
+                    <p role="alert" className="text-sm text-[#800018]">{extensionError}</p>
+                  )}
+                  <button
+                    type="button"
+                    disabled={extensionSending}
+                    onClick={() => void sendExtensionRequest()}
+                    className="h-11 w-full rounded-xl bg-[#800018] text-sm font-semibold text-white hover:bg-[#600012] disabled:opacity-60"
+                  >
+                    {extensionSending ? "Sending…" : "Request 180-day extension"}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
 
+          <button
+            type="submit"
+            disabled={loading}
+            className="h-14 w-full rounded-2xl bg-[#800018] text-lg font-bold text-white transition hover:bg-[#600012] disabled:opacity-60"
+          >
+            {loading ? "Logging in..." : "Log in"}
+          </button>
+        </form>
+
+        <div className="mt-8 flex items-center justify-between gap-4 border-t border-gray-200 pt-7">
+          <p className="text-[17px] font-bold text-gray-900">New here?</p>
+          <Link
+            href="/register"
+            className="flex h-12 items-center rounded-2xl border-2 border-[#800018] px-6 text-[17px] font-bold text-[#800018] transition hover:bg-[#fbf1f2]"
+          >
+            Register free
+          </Link>
         </div>
-
       </div>
-
     </section>
   );
 }
