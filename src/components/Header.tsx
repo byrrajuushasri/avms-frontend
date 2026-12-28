@@ -33,10 +33,10 @@ type MenuItem = {
   external?: boolean;
 };
 
-const INSTAGRAM_GRADIENT = "linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af)";
+export const INSTAGRAM_GRADIENT = "linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af)";
 const MAROON_GRADIENT = "linear-gradient(135deg, #a3162f, #6b0016)";
 const GOLD_GRADIENT = "linear-gradient(180deg, #f5dd9a, #d8b062)";
-const INSTAGRAM_URL = "https://www.instagram.com/telangana_arya_vysya_matrimony/";
+export const INSTAGRAM_URL = "https://www.instagram.com/telangana_arya_vysya_matrimony/";
 
 const menuItems: MenuItem[] = [
   { label: "Home", href: "/", icon: FaHome },

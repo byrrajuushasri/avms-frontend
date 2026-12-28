@@ -10,6 +10,7 @@ import {
   FaEllipsisH,
   FaEnvelope,
   FaHome,
+  FaInstagram,
   FaShareAlt,
   FaShieldAlt,
   FaSignInAlt,
@@ -22,6 +23,7 @@ import {
 
 import { isAppMode } from "@/lib/app-mode";
 import { WHATSAPP_NUMBER, WHATSAPP_TEXT } from "@/components/WhatsAppButton";
+import { INSTAGRAM_GRADIENT, INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
 
 const APP_HOME = "/app";
@@ -127,7 +129,14 @@ export default function AppShell() {
 
   const isTabRoot = tabs.some((tab) => tab.href && isActive(pathname, tab.match)) || pathname === "/";
 
-  const sheetItems: { label: string; icon: IconType; href?: string; external?: boolean; onClick?: () => void }[] = [
+  const sheetItems: {
+    label: string;
+    icon: IconType;
+    href?: string;
+    external?: boolean;
+    onClick?: () => void;
+    iconStyle?: React.CSSProperties;
+  }[] = [
     ...(account.loggedIn
       ? [
           { label: "Search Profiles", icon: FaUsers, href: "/search" },
@@ -137,6 +146,13 @@ export default function AppShell() {
           { label: "Free Registration", icon: FaUserPlus, href: "/register" },
           { label: "Login", icon: FaSignInAlt, href: "/login" },
         ]),
+    {
+      label: "Follow on Instagram",
+      icon: FaInstagram,
+      href: INSTAGRAM_URL,
+      external: true,
+      iconStyle: { backgroundImage: INSTAGRAM_GRADIENT, color: "#fff" },
+    },
     { label: "Share App", icon: FaShareAlt, onClick: share },
     { label: "Chat on WhatsApp", icon: FaWhatsapp, href: WHATSAPP_URL, external: true },
     { label: "Contact Us", icon: FaEnvelope, href: "/contact" },
@@ -253,7 +269,7 @@ export default function AppShell() {
                 const Icon = item.icon;
                 const body = (
                   <>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbeee6] text-[#800018]">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fbeee6] text-[#800018]" style={item.iconStyle}>
                       <Icon />
                     </span>
                     <span className="flex-1 text-left text-[15px] font-medium text-gray-800">{item.label}</span>

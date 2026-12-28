@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import type { IconType } from "react-icons";
-import { FaChevronRight, FaSearch, FaSignInAlt, FaUserCircle, FaUserPlus } from "react-icons/fa";
+import { FaChevronRight, FaInstagram, FaSearch, FaSignInAlt, FaUserCircle, FaUserPlus } from "react-icons/fa";
 
+import { INSTAGRAM_GRADIENT, INSTAGRAM_URL } from "@/components/Header";
 import { useMemberAccount } from "./useMemberAccount";
 
 interface Action {
@@ -91,6 +92,24 @@ export default function AppHome() {
             🔔 After approval, log in to search and view profiles.
           </p>
         )}
+
+        {/* Follow us on Instagram */}
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex items-center gap-4 rounded-2xl p-4 text-white shadow-sm transition active:scale-[0.99]"
+          style={{ backgroundImage: INSTAGRAM_GRADIENT }}
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-2xl">
+            <FaInstagram />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-bold">Follow us on Instagram</span>
+            <span className="block truncate text-xs text-white/85">@telangana_arya_vysya_matrimony</span>
+          </span>
+          <FaChevronRight className="text-white/80" />
+        </a>
       </div>
     </main>
   );
