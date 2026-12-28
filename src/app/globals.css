@@ -288,3 +288,30 @@ body {
   --sb-accent: #f43f5e;
   --sb-card: rgb(30 41 59 / 0.6);
 }
+
+/* Free Matrimony Registration button: soft blinking gold border */
+@keyframes reg-border-glow {
+  0%, 100% {
+    border-color: #e7c875;
+    box-shadow: 0 0 6px rgba(231, 200, 117, 0.35);
+  }
+
+  50% {
+    border-color: #fff4c9;
+    box-shadow: 0 0 16px 3px rgba(255, 222, 140, 0.85);
+  }
+}
+
+.reg-glow {
+  animation: reg-border-glow 1.5s ease-in-out infinite;
+}
+
+.reg-glow:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reg-glow {
+    animation: none;
+  }
+}

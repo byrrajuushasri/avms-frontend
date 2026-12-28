@@ -20,6 +20,13 @@ export const metadata = createPageMetadata({
   ],
 
   noIndex: true,
+
+  image: {
+    url: "/images/share-registration.jpg",
+    width: 1200,
+    height: 630,
+    alt: "ఆర్యవైశ్య 102 గోత్రాల వధూవరుల ఉచిత పరిచయ వేదిక – Free Matrimony Registration",
+  },
 });
 
 export default function RegisterLayout({

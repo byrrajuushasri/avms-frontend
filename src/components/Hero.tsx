@@ -108,7 +108,7 @@ function OrganizerCard({
       {/* Organizer Information */}
       <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-5">
         <div>
-          <h3 className="text-center font-serif text-lg font-bold leading-relaxed text-[#690015] sm:text-left sm:text-xl">
+          <h3 className="text-center font-serif text-[13px] font-bold leading-relaxed text-[#690015] sm:text-left sm:text-sm lg:text-base">
             {person.name}
           </h3>
 
@@ -206,8 +206,8 @@ export default function Hero() {
             Champapet Arya Vysya Sangham
           </p>
 
-          <h1 className="mx-auto mt-2 max-w-4xl font-serif text-base font-bold leading-relaxed text-[#690015] sm:text-lg">
-            ఆర్య వైశ్య వివాహ ఉచిత పరిచయ వేదిక విభాగము
+          <h1 className="mx-auto mt-2 max-w-4xl font-serif text-[13px] font-bold leading-snug text-[#690015] sm:text-sm lg:text-base">
+            ఆర్య వైశ్య మ్యాట్రిమోనీ{" "}<span className="whitespace-nowrap">– ఉచిత పెళ్లి సంబంధాలు</span>
           </h1>
 
           <div className="mx-auto mt-3 flex items-center justify-center gap-2">
@@ -231,7 +231,7 @@ export default function Hero() {
 
           {/* Organizers – section title */}
           <div className="mb-5 mt-7 text-center sm:mb-6 sm:mt-9">
-            <h2 className="mt-1 font-serif text-lg font-bold text-[#690015] sm:text-xl">
+            <h2 className="mt-1 font-serif text-[13px] font-bold text-[#690015] sm:text-sm lg:text-base">
               కార్యనిర్వాహక వర్గం
             </h2>
 
@@ -255,7 +255,7 @@ export default function Hero() {
 
               {/* Section Heading */}
               <div className="text-center">
-                <h2 className="font-serif text-xl font-bold text-[#690015] sm:text-2xl">
+                <h2 className="font-serif text-[13px] font-bold text-[#690015] sm:text-sm lg:text-base">
                   మా సేవా లక్ష్యం
                 </h2>
 
@@ -315,7 +315,7 @@ export default function Hero() {
                     <FaCalendarAlt />
                   </div>
 
-                  <h3 className="font-serif text-base font-bold text-[#690015] sm:text-lg">
+                  <h3 className="font-serif text-[13px] font-bold text-[#690015] sm:text-sm lg:text-base">
                     మా సేవా ప్రయాణం
                   </h3>
                 </div>
@@ -353,7 +353,7 @@ export default function Hero() {
                   సదా మీ సేవలో
                 </p>
 
-                <h3 className="mt-1 font-serif text-lg font-bold text-[#690015] sm:text-xl">
+                <h3 className="mt-1 font-serif text-[13px] font-bold text-[#690015] sm:text-sm lg:text-base">
                   నిర్వాహకులు
                 </h3>
 

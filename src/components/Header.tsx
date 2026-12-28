@@ -16,7 +16,7 @@ import {
   FaUsers,
   FaCrown,
   FaTimes,
-  FaSignInAlt,
+  FaUserCircle,
   FaClock,
   FaNewspaper,
   FaInstagram,
@@ -29,7 +29,13 @@ type MenuItem = {
   icon?: IconType;
   children?: MenuItem[];
   highlight?: boolean;
+  external?: boolean;
 };
+
+const INSTAGRAM_GRADIENT = "linear-gradient(45deg, #f58529, #dd2a7b 55%, #8134af)";
+const MAROON_GRADIENT = "linear-gradient(135deg, #a3162f, #6b0016)";
+const GOLD_GRADIENT = "linear-gradient(180deg, #f5dd9a, #d8b062)";
+const INSTAGRAM_URL = "https://www.instagram.com/telangana_arya_vysya_matrimony/";
 
 const menuItems: MenuItem[] = [
   { label: "Home", href: "/", icon: FaHome },
@@ -40,22 +46,17 @@ const menuItems: MenuItem[] = [
     icon: FaUsers,
     highlight: true,
   },
-  
-   {
-  label: "Privacy Policy",
-  href: "/privacy-policy",
-  icon: FaShieldAlt,
-},
-  
-  {
-  label: "Community News",
-  href: "/media/news",
-  icon: FaNewspaper,
-},
-  { label: "Free Membership", href: "/membership", icon: FaCrown },
-  
+  { label: "Follow Insta", href: INSTAGRAM_URL, icon: FaInstagram, external: true },
   { label: "Contact", href: "/contact", icon: FaEnvelope },
- 
+  {
+    label: "More",
+    icon: FaBars,
+    children: [
+      { label: "Privacy Policy", href: "/privacy-policy", icon: FaShieldAlt },
+      { label: "Community News", href: "/media/news", icon: FaNewspaper },
+      { label: "Free Membership", href: "/membership", icon: FaCrown },
+    ],
+  },
 ];
 
 export default function Header() {
@@ -153,8 +154,9 @@ export default function Header() {
               ) : (
                 <Link
                   href={child.href || "/"}
-                  className="block border-b border-gray-50 px-5 py-2.5 text-sm text-gray-700 transition last:border-0 hover:bg-[#fff8e9] hover:pl-6 hover:text-[#800018]"
+                  className="flex items-center gap-3 border-b border-gray-50 px-5 py-2.5 text-sm text-gray-700 transition last:border-0 hover:bg-[#fff8e9] hover:pl-6 hover:text-[#800018]"
                 >
+                  {child.icon && <child.icon className="text-[#a33a50]" />}
                   {child.label}
                 </Link>
               )}
@@ -252,15 +254,6 @@ export default function Header() {
           </div>
 
           <div className="flex items-center justify-self-end gap-1 whitespace-nowrap">
-            <a
-              href="https://www.instagram.com/telangana_arya_vysya_matrimony/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Follow us on Instagram"
-              className="mr-1 inline-flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#800018] bg-[#800018] text-sm text-white shadow-sm transition hover:bg-white hover:text-[#800018] sm:h-7 sm:w-7 sm:text-base"
-            >
-              <FaInstagram aria-hidden="true" />
-            </a>
             {currentDateTime && (
               <>
                 <FaClock
@@ -417,7 +410,7 @@ export default function Header() {
       </div>
 
       {/* DESKTOP NAVIGATION */}
-      <nav className="hidden border-b border-[#a34b59] bg-[#800018] md:block">
+      <nav className="relative z-[90] hidden border-b border-[#a34b59] bg-[#800018] md:block">
         <div className="mx-auto flex min-h-[42px] max-w-[1500px] items-stretch justify-center px-3">
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -440,11 +433,26 @@ export default function Header() {
                     <div className="flex items-center border-r border-white/15 px-3 xl:px-4">
                       <Link
                         href={item.href || "/"}
-                        className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#800018] shadow-md ring-1 ring-white/70 transition hover:-translate-y-px hover:bg-[#fff7e8] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b76e] xl:text-sm"
+                        className="reg-glow group/reg flex items-center gap-2 px-4 py-1 text-[13px] font-bold rounded-full border-2 border-[#e7c875] bg-white/10 text-[#ffe7a8] shadow-[0_0_12px_rgba(231,200,117,0.45)] backdrop-blur-sm transition hover:-translate-y-px hover:bg-[#e7c875] hover:text-[#650014] hover:shadow-[0_0_18px_rgba(231,200,117,0.7)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white xl:text-sm"
                       >
-                        <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>
+                        <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full rounded-full bg-[#ffd76a] opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#ffd76a] group-hover/reg:bg-[#800018]" /></span>
                         {item.label}
                       </Link>
+                    </div>
+                  ) : (
+                  item.external ? (
+                    <div className="flex items-center border-r border-white/15 px-3 xl:px-4">
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${item.label} (opens Instagram in a new tab)`}
+                        style={{ backgroundImage: INSTAGRAM_GRADIENT }}
+                        className="flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-bold text-white shadow-md ring-1 ring-white/60 transition hover:-translate-y-px hover:shadow-lg hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white xl:text-sm"
+                      >
+                        {Icon && <Icon className="text-base" />}
+                        {item.label}
+                      </a>
                     </div>
                   ) : (
                   <Link
@@ -454,6 +462,7 @@ export default function Header() {
                     {Icon && <Icon className="text-sm" />}
                     {item.label}
                   </Link>
+                  )
                   )
                 )}
 
@@ -481,8 +490,8 @@ export default function Header() {
               )}
             </div>
           ) : (
-            <Link href="/login" className="my-1 ml-3 flex items-center justify-center gap-2 rounded-md border border-[#e7c875] bg-[#d9b76e] px-5 text-sm font-bold text-[#650014] shadow-sm transition hover:bg-[#f0d99c] focus:outline-none focus:ring-2 focus:ring-white">
-              <FaSignInAlt />
+            <Link href="/login" className="my-auto ml-3 flex items-center justify-center gap-2 px-6 py-1 text-sm font-bold tracking-wide rounded-full border-2 border-[#e7c875] bg-white/10 text-[#ffe7a8] shadow-[0_0_12px_rgba(231,200,117,0.45)] backdrop-blur-sm transition hover:-translate-y-px hover:bg-[#e7c875] hover:text-[#650014] hover:shadow-[0_0_18px_rgba(231,200,117,0.7)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              <FaUserCircle className="text-base" />
               Login
             </Link>
           )}
@@ -495,54 +504,82 @@ export default function Header() {
           id="mobile-navigation"
           className="absolute left-0 right-0 top-full z-[100] max-h-[calc(100vh-70px)] overflow-y-auto overscroll-contain border-t border-[#eadbb9] bg-white shadow-2xl md:hidden"
         >
-          <div>
-            {menuItems.map((item) => {
-              const Icon = item.icon;
-              const hasChildren = !!item.children?.length;
-              const isOpen = expanded.has(item.label);
+          <div className="bg-[#fffaf3]">
+            {/* featured actions */}
+            <div className="grid gap-2.5 p-4 pb-3">
+              {menuItems.filter((item) => item.highlight || item.external).map((item) => {
+                const Icon = item.icon;
+                const content = (
+                  <>
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/20 text-lg">
+                      {Icon && <Icon />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-bold leading-tight">{item.label}</span>
+                      <span className="block text-xs font-medium text-white/85">{item.external ? "Follow us on Instagram" : "Register now – it's free"}</span>
+                    </span>
+                    {item.highlight ? <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" /></span> : <FaChevronRight className="text-xs opacity-80" />}
+                  </>
+                );
+                const cls = "flex items-center gap-3 rounded-2xl px-4 py-3 text-white shadow-md transition active:scale-[0.99]";
+                return item.external ? (
+                  <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" onClick={closeMobile} style={{ backgroundImage: INSTAGRAM_GRADIENT }} className={cls}>{content}</a>
+                ) : (
+                  <Link key={item.label} href={item.href || "/"} onClick={closeMobile} style={{ backgroundImage: MAROON_GRADIENT }} className={cls}>{content}</Link>
+                );
+              })}
+            </div>
 
-              return (
-                <div key={item.label} className="border-b border-[#f0e8dc]">
-                  {hasChildren ? (
-                    <button
-                      type="button"
-                      onClick={() => toggle(item.label)}
-                      className="flex min-h-[44px] w-full items-center justify-between px-5 py-2.5 text-left text-sm font-semibold text-[#800018] transition hover:bg-[#fff7e8]"
-                    >
-                      <span className="flex items-center gap-3">
-                        {Icon && <Icon className="w-[18px]" />}
-                        {item.label}
-                      </span>
-                      <FaChevronDown
-                        className={`text-xs transition-transform ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                  ) : (
-                    <Link
-                      href={item.href || "/"}
-                      onClick={closeMobile}
-                      className={`flex min-h-[44px] items-center gap-3 px-5 py-2.5 text-sm font-semibold text-[#800018] transition hover:bg-[#fff7e8]${item.highlight ? " bg-[#fff8ec] font-bold" : ""}`}
-                    >
-                      {Icon && <Icon className="w-[18px]" />}
-                      {item.label}
-                      {item.highlight && <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>}
-                    </Link>
-                  )}
+            {/* other pages */}
+            <div className="mx-4 mb-3 overflow-hidden rounded-2xl border border-[#f0e2c8] bg-white shadow-sm">
+              {menuItems.filter((item) => !item.highlight && !item.external).map((item, index) => {
+                const Icon = item.icon;
+                const hasChildren = !!item.children?.length;
+                const isOpen = expanded.has(item.label);
+                const row = "flex min-h-[52px] w-full items-center gap-3 px-4 py-2 text-left text-[15px] font-semibold text-[#5a0012] transition hover:bg-[#fff7e8]";
+                const chip = Icon && (
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#fbeee6] text-[#800018]">
+                    <Icon className="text-sm" />
+                  </span>
+                );
 
-                  {hasChildren && isOpen && (
-                    <MobileChildren
-                      items={item.children!}
-                      parentKey={item.label}
-                    />
-                  )}
-                </div>
-              );
-            })}
+                return (
+                  <div key={item.label} className={index ? "border-t border-[#f5ebdc]" : ""}>
+                    {hasChildren ? (
+                      <button type="button" aria-expanded={isOpen} onClick={() => toggle(item.label)} className={row}>
+                        {chip}
+                        <span className="flex-1">{item.label}</span>
+                        <FaChevronDown className={`text-xs text-[#a33a50] transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                      </button>
+                    ) : (
+                      <Link href={item.href || "/"} onClick={closeMobile} className={row}>
+                        {chip}
+                        <span className="flex-1">{item.label}</span>
+                        <FaChevronRight className="text-xs text-[#c9a3ab]" />
+                      </Link>
+                    )}
+
+                    {hasChildren && isOpen && (
+                      <div className="bg-[#fffaf3] pb-1">
+                        {item.children!.map((child) => {
+                          const ChildIcon = child.icon;
+                          return (
+                            <Link key={child.label} href={child.href || "/"} onClick={closeMobile} className="flex min-h-[44px] items-center gap-3 py-2 pl-[68px] pr-4 text-sm font-medium text-[#6b2232] transition hover:bg-[#fff1d6]">
+                              {ChildIcon && <ChildIcon className="text-xs text-[#a33a50]" />}
+                              <span className="flex-1">{child.label}</span>
+                              <FaChevronRight className="text-[10px] text-[#d4b5bb]" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
 
             {/* MOBILE ACCOUNT MENU */}
-            <div className="border-b border-[#f0e8dc] p-3">
+            <div className="px-4 pb-5">
               {profileHref ? (
                 <>
                   <button type="button" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-[#e7c875] bg-[#d9b76e] px-5 py-3 text-sm font-bold text-[#650014] shadow-sm transition hover:bg-[#f0d99c]">
@@ -557,8 +594,8 @@ export default function Header() {
                   )}
                 </>
               ) : (
-                <Link href="/login" onClick={closeMobile} className="flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[#e7c875] bg-[#d9b76e] px-5 py-3 text-sm font-bold text-[#650014] shadow-sm transition hover:bg-[#f0d99c]">
-                  <FaSignInAlt />
+                <Link href="/login" onClick={closeMobile} style={{ backgroundImage: GOLD_GRADIENT }} className="flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[#ecd49a] px-5 py-3 text-sm font-bold tracking-wide text-[#5a0012] shadow-[0_2px_6px_rgba(0,0,0,0.18)] transition hover:brightness-105">
+                  <FaUserCircle className="text-base" />
                   Login
                 </Link>
               )}
