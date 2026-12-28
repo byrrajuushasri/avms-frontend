@@ -1,6 +1,8 @@
 
 import Image from "next/image";
 
+import VedikaText from "@/components/VedikaText";
+
 import {
   FaPhoneAlt,
   FaEnvelope,
@@ -297,7 +299,8 @@ export default function Hero() {
                   <FaCalendarAlt className="mx-auto text-lg text-[#a67816]" />
 
                   <p className="mt-2 text-2xl font-bold text-[#690015] sm:text-3xl">
-                    144వ
+                    {/* Latest meet: +1 every month's first Sunday */}
+                    <VedikaText part="number" />వ
                   </p>
 
                   <p className="mt-1 text-xs font-semibold text-[#725454] sm:text-sm">
@@ -328,7 +331,7 @@ export default function Hero() {
                 </p>
 
                 <p className="mt-3 text-justify text-xs leading-7 text-[#604b4b] sm:text-sm sm:leading-7">
-                  ఈ వేదిక 144వది 1-11-2026న జరిగినది. మరిన్ని వేదికలు
+                  ఈ వేదిక <VedikaText part="number" />వది <VedikaText part="dateShort" />న జరిగినది. మరిన్ని వేదికలు
                   భావి తరాలకు అందాలని, శ్రీ వాసవి కన్యకా పరమేశ్వరి
                   అమ్మవారి అనుగ్రహం ఉండాలని ఆకాంక్షిస్తూ ఈ సేవా
                   కార్యక్రమాన్ని కొనసాగిస్తున్నాము.

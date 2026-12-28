@@ -13,6 +13,8 @@ import {
   FaQuoteLeft,
 } from "react-icons/fa";
 
+import VedikaText from "@/components/VedikaText";
+
 const maroon = "#800018";
 
 export default function AboutPage() {
@@ -141,7 +143,7 @@ export default function AboutPage() {
                   </p>
 
                   <p>
-                    ఈ వేదిక 144వది 1-11-2026న జరిగినది. మరిన్ని
+                    ఈ వేదిక <VedikaText part="number" />వది <VedikaText part="dateShort" />న జరిగినది. మరిన్ని
                     వేదికలు భావి తరాలకు అందాలని, శ్రీ వాసవి కన్యకా
                     పరమేశ్వరి అమ్మవారి అనుగ్రహం ఉండాలని ఆకాంక్షిస్తూ
                     ఈ సేవా కార్యక్రమాన్ని కొనసాగిస్తున్నాము.
@@ -206,9 +208,9 @@ export default function AboutPage() {
                   <FaUsers className="text-lg text-[#f0d58f]" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold">144వ పరిచయ వేదిక</p>
+                  <p className="text-sm font-bold"><VedikaText part="number" />వ పరిచయ వేదిక</p>
                   <p className="mt-0.5 text-xs text-white/80">
-                    01 నవంబర్ 2026
+                    <VedikaText part="dateTelugu" />
                   </p>
                 </div>
               </div>
@@ -281,12 +283,12 @@ export default function AboutPage() {
               detail="30-11-2014 "
             />
 
-            {/* 143rd */}
+            {/* Latest meet: +1 every month's first Sunday */}
             <JourneyCard
               icon={<FaUsers />}
-              title="144వ"
+              title={<><VedikaText part="number" />వ</>}
               subtitle="పరిచయ వేదిక"
-              detail="01-11-2026"
+              detail={<VedikaText part="date" />}
             />
 
             {/* ONLINE */}
@@ -330,9 +332,9 @@ function JourneyCard({
   detail,
 }: {
   icon: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
   subtitle: string;
-  detail: string;
+  detail: React.ReactNode;
 }) {
   return (
     <div className="group rounded-2xl border border-[#eadfe0] bg-white p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-[#c9a55b] hover:shadow-lg">
