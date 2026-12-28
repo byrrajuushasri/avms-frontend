@@ -72,6 +72,7 @@ import {
 } from "@/components/admin/ui";
 import { InvitationStatusPill, PartyAvatar } from "@/components/admin/matrimony/parts";
 import DashboardRegistrationSection from "@/components/admin/registrations/DashboardRegistrationSection";
+import TrafficSourcesSection from "@/components/admin/traffic/TrafficSourcesSection";
 
 const PERIOD_LABEL: Record<RangePreset, string> = {
   today: "today",
@@ -528,6 +529,9 @@ export default function MatrimonyDashboardPage() {
 
       {/* ================= REGISTRATION VALIDITY ================= */}
       <DashboardRegistrationSection reloadKey={loadedAt} />
+
+      {/* ================= TRAFFIC SOURCES ================= */}
+      <TrafficSourcesSection reloadKey={loadedAt} />
     </div>
   );
 }
