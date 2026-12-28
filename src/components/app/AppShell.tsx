@@ -7,7 +7,6 @@ import type { IconType } from "react-icons";
 import {
   ArrowLeft,
   Ellipsis,
-  House,
   LogIn,
   LogOut,
   Menu,
@@ -124,24 +123,31 @@ export default function AppShell() {
     router.replace("/login");
   };
 
-  const tabs: Tab[] = [
-    { label: "Home", href: APP_HOME, icon: House, match: [APP_HOME, "/"] },
-    {
-      label: "Profiles",
-      href: account.loggedIn ? "/search" : "/login?next=/search",
-      icon: Users,
-      match: ["/search"],
-    },
-    account.loggedIn && account.profileHref
-      ? { label: "My Profile", href: account.profileHref, icon: UserRound, match: [account.profileHref] }
-      : { label: "Register", href: "/register", icon: UserPlus, match: ["/register", "/register-success"] },
-    account.loggedIn
-      ? { label: "Log out", icon: LogOut, match: [], onClick: logout }
-      : { label: "Log in", href: "/login", icon: LogIn, match: ["/login", "/forgot-password", "/reset-password"] },
-    { label: "More", icon: Ellipsis, match: [], onClick: () => setSheetOpen(true) },
-  ];
+  // No separate home tab: Login is the start page before login, Profiles after.
+  const profilesTab: Tab = {
+    label: "Profiles",
+    href: account.loggedIn ? "/search" : "/login?next=/search",
+    icon: Users,
+    match: ["/search"],
+  };
+  const moreTab: Tab = { label: "More", icon: Ellipsis, match: [], onClick: () => setSheetOpen(true) };
+  const tabs: Tab[] = account.loggedIn
+    ? [
+        profilesTab,
+        ...(account.profileHref
+          ? [{ label: "My profile", href: account.profileHref, icon: UserRound, match: [account.profileHref] }]
+          : []),
+        { label: "Log out", icon: LogOut, match: [], onClick: logout },
+        moreTab,
+      ]
+    : [
+        { label: "Log in", href: "/login", icon: LogIn, match: ["/login", "/forgot-password", "/reset-password"] },
+        { label: "Register", href: "/register", icon: UserPlus, match: ["/register", "/register-success"] },
+        profilesTab,
+        moreTab,
+      ];
 
-  const isTabRoot = tabs.some((tab) => tab.href && isActive(pathname, tab.match)) || pathname === "/";
+  const isTabRoot = tabs.some((tab) => tab.href && isActive(pathname, tab.match)) || pathname === "/" || pathname === APP_HOME;
 
   const sheetItems: {
     label: string;

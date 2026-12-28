@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  Fragment,
   useEffect,
   useMemo,
   useState,
@@ -9,21 +10,9 @@ import {
 } from "react";
 
 import { getStorageImageUrl } from "@/lib/storage-image-url";
+import PageHero from "@/components/PageHero";
 
-import {
-  FaMapMarkerAlt,
-  FaGraduationCap,
-  FaBriefcase,
-  FaHeart,
-  FaSearch,
-  FaBirthdayCake,
-  FaTimes,
-  FaSlidersH,
-  FaCheck,
-  FaStar,
-  FaRulerVertical,
-  FaCalendarAlt,
-} from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
 
 interface Profile {
   id?: number | string;
@@ -898,107 +887,96 @@ export default function MatchesPage() {
   }
 
   // MAIN PAGE
-  return (
-    <main className="min-h-screen bg-[#fffafa] py-8 sm:py-10 app:min-h-0 app:py-3">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+  const fieldCls =
+    "mt-2 h-14 w-full rounded-2xl border border-[#b9a3a6] bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+  const selectCls = `${fieldCls} cursor-pointer appearance-none pr-10`;
+  const stats = [
+    { label: "Pending", value: requestCounts.requests, onClick: () => setShowIncomingRequests(true) },
+    { label: "Accepted", value: requestCounts.accepted, onClick: () => setShowIncomingRequests(true) },
+    { label: "Sent", value: requestCounts.sent },
+  ];
+  const known = (value: string) => value && !/not available/i.test(value);
 
-        <div className="mb-5 flex flex-col gap-4 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between app:mb-3 app:gap-2 app:p-3">
-          <h2 className="text-left text-lg font-bold text-gray-900 sm:text-xl app:text-base">
-            Find Your <span className="text-[#800018]">Perfect Match</span>
-          </h2>
-          {loggedInUser && (
-            <div className="flex flex-wrap items-center gap-2 md:justify-end">
-              <button type="button" onClick={() => setShowIncomingRequests(true)} className="rounded-lg bg-amber-50 px-3 py-2 text-center transition hover:bg-amber-100">
-                <p className="text-[10px] font-medium text-gray-600">Pending</p>
-                <p className="text-sm font-bold text-[#800018]">{requestCounts.requests}</p>
-              </button>
-              <button type="button" onClick={() => setShowIncomingRequests(true)} className="rounded-lg bg-green-50 px-3 py-2 text-center transition hover:bg-green-100">
-                <p className="text-[10px] font-medium text-gray-600">Accepted</p>
-                <p className="text-sm font-bold text-green-700">{requestCounts.accepted}</p>
-              </button>
-              <div className="rounded-lg bg-rose-50 px-3 py-2 text-center">
-                <p className="text-[10px] font-medium text-gray-600">Requests sent</p>
-                <p className="text-sm font-bold text-[#800018]">{requestCounts.sent}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowIncomingRequests((current) => !current)}
-                className="rounded-lg bg-[#800018] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#600012]"
-              >
-                {showIncomingRequests ? "Back to Matches" : "View Requests"}
-              </button>
+  return (
+    <main className="min-h-screen bg-white pb-10 app:min-h-0">
+      <PageHero title="Find your perfect match" width="max-w-5xl" />
+      <div className="mx-auto max-w-5xl px-6 pt-1">
+
+        {loggedInUser && (
+          <div className="mt-5 sm:flex sm:items-center sm:gap-8">
+            <div className="grid flex-1 grid-cols-3 sm:max-w-md">
+              {stats.map((stat, index) => {
+                const body = (
+                  <>
+                    <span className="block text-[26px] font-extrabold leading-none text-[#800018]">{stat.value}</span>
+                    <span className="mt-2 block text-[15px] text-gray-600">{stat.label}</span>
+                  </>
+                );
+                const cls = `text-left ${index > 0 ? "border-l border-gray-200 pl-5" : ""}`;
+                return stat.onClick ? (
+                  <button key={stat.label} type="button" onClick={stat.onClick} className={cls}>
+                    {body}
+                  </button>
+                ) : (
+                  <div key={stat.label} className={cls}>
+                    {body}
+                  </div>
+                );
+              })}
             </div>
-          )}
-        </div>
+            <button
+              type="button"
+              onClick={() => setShowIncomingRequests((current) => !current)}
+              className="mt-5 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-[#800018] bg-white px-6 text-[17px] font-bold text-[#800018] transition hover:bg-[#fbf1f2] sm:mt-0 sm:w-56"
+            >
+              {showIncomingRequests ? "Back to matches" : "View requests"}
+            </button>
+          </div>
+        )}
+
         {(requestError || requestMessage) && !showIncomingRequests && (
           <p
             role={requestError ? "alert" : "status"}
-            className={`mb-4 rounded-lg px-3 py-2 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
+            className={`mt-4 rounded-xl px-4 py-3 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
           >
             {requestError || requestMessage}
           </p>
         )}
 
-
         {/* SEARCH PANEL */}
-        <section className="mb-4 rounded-2xl border border-rose-100 bg-white p-3 shadow-sm sm:p-4 app:mb-3">
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-    
-
-            {(search || age || city) && (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="flex items-center gap-2 text-sm font-semibold text-[#800018] hover:text-rose-900"
-              >
-                <FaTimes />
-                Clear Filters
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 app:grid-cols-2 app:gap-2">
-
-            {/* NAME */}
-            <div className="app:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-gray-700">
-                Name / Matrimonial ID
+        <section className="mt-6 border-b border-gray-200 pb-6">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+            <div className="col-span-2">
+              <label htmlFor="search-name" className="text-[15px] font-bold text-gray-900">
+                Name or matrimonial ID
               </label>
-
-              <div className="relative">
-                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400" />
-
-                <input
-                  type="text"
-                  value={search}
-                  onChange={(event) => {
-                    setSearch(event.target.value);
-                    setCurrentPage(1);
-                  }}
-                  placeholder="Enter name or Matrimonial ID"
-                  className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
-                />
-              </div>
+              <input
+                id="search-name"
+                type="text"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setCurrentPage(1);
+                }}
+                className={fieldCls}
+              />
             </div>
 
-            {/* AGE */}
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">
+              <label htmlFor="search-age" className="text-[15px] font-bold text-gray-900">
                 Age
               </label>
-
               <div className="relative">
-                <FaBirthdayCake className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#800018]" />
-
                 <select
+                  id="search-age"
                   value={age}
                   onChange={(event) => {
                     setAge(event.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
+                  className={selectCls}
                 >
-                  <option value="">Any Age</option>
+                  <option value="">Any age</option>
                   <option value="21-25">21 - 25</option>
                   <option value="26-30">26 - 30</option>
                   <option value="31-35">31 - 35</option>
@@ -1006,88 +984,100 @@ export default function MatchesPage() {
                   <option value="41-45">41 - 45</option>
                   <option value="46-50">46 - 50</option>
                 </select>
+                <FaChevronDown className="pointer-events-none absolute right-4 top-[calc(50%+4px)] -translate-y-1/2 text-xs text-gray-600" />
               </div>
             </div>
 
-            {/* CITY */}
             <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">
+              <label htmlFor="search-city" className="text-[15px] font-bold text-gray-900">
                 City
               </label>
-
               <div className="relative">
-                <FaMapMarkerAlt className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#800018]" />
-
                 <select
+                  id="search-city"
                   value={city}
                   onChange={(event) => {
                     setCity(event.target.value);
                     setCurrentPage(1);
                   }}
-                  className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
+                  className={selectCls}
                 >
-                  <option value="">All Cities</option>
-
+                  <option value="">All cities</option>
                   {cities.map((item) => (
                     <option key={item} value={item}>
                       {item}
                     </option>
                   ))}
                 </select>
+                <FaChevronDown className="pointer-events-none absolute right-4 top-[calc(50%+4px)] -translate-y-1/2 text-xs text-gray-600" />
               </div>
             </div>
           </div>
+
+          {(search || age || city) && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="mt-4 flex items-center gap-2 text-[15px] font-bold text-[#800018]"
+            >
+              <FaTimes />
+              Clear filters
+            </button>
+          )}
         </section>
 
         {showIncomingRequests && (
-          <section className="mb-5 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm">
-            <h2 className="text-lg font-bold text-gray-900">Requests Received</h2>
+          <section className="py-6">
+            <h2 className="text-xl font-extrabold text-gray-900">Requests received</h2>
             {(requestError || requestMessage) && (
               <p
                 role={requestError ? "alert" : "status"}
-                className={`mt-3 rounded-lg px-3 py-2 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
+                className={`mt-3 rounded-xl px-4 py-3 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
               >
                 {requestError || requestMessage}
               </p>
             )}
             {requestsLoading ? (
-              <p className="mt-4 text-sm text-gray-500">Loading your requests...</p>
+              <p className="mt-4 text-[15px] text-gray-500">Loading your requests...</p>
             ) : incomingRequests.length > 0 ? (
-              <div className="mt-4 grid gap-3">
+              <ul className="mt-2 divide-y divide-gray-200">
                 {incomingRequests.map((request) => {
                   const requester = request.profile;
                   const requesterId = requester?.id;
                   const requesterName = getProfileDisplayName(requester);
 
                   return (
-                    <article key={request.id} className="flex flex-col gap-3 rounded-xl border border-rose-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <p className="font-semibold text-gray-900">{requesterName}</p>
-                        <p className="mt-1 text-xs text-gray-500">Request status: {request.status}</p>
+                    <li key={request.id} className="flex items-center justify-between gap-4 py-4">
+                      <div className="min-w-0">
+                        <p className="truncate text-[17px] font-bold text-gray-900">{requesterName}</p>
+                        <p className="mt-0.5 text-[15px] text-gray-500">{request.status}</p>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        {request.status === "Pending" && (
-                          <button
-                            type="button"
-                            disabled={acceptingRequestId === request.id}
-                            onClick={() => acceptInterestRequest(request.id)}
-                            className="rounded-lg bg-[#800018] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-60"
-                          >
-                            {acceptingRequestId === request.id ? "Accepting..." : "Accept"}
-                          </button>
-                        )}
-                        {request.status === "Accepted" && requesterId != null && (
-                          <Link href={`/profile/${encodeURIComponent(String(requesterId))}`} className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-semibold text-[#800018] transition hover:bg-rose-50">
-                            View Profile
-                          </Link>
-                        )}
-                      </div>
-                    </article>
+                      {request.status === "Pending" && (
+                        <button
+                          type="button"
+                          disabled={acceptingRequestId === request.id}
+                          onClick={() => acceptInterestRequest(request.id)}
+                          className="h-12 shrink-0 rounded-2xl bg-[#800018] px-6 text-[15px] font-bold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {acceptingRequestId === request.id ? "Accepting..." : "Accept"}
+                        </button>
+                      )}
+                      {request.status === "Accepted" && requesterId != null && (
+                        <Link
+                          href={`/profile/${encodeURIComponent(String(requesterId))}`}
+                          className="flex h-12 shrink-0 items-center rounded-2xl border-2 border-[#800018] px-5 text-[15px] font-bold text-[#800018] transition hover:bg-[#fbf1f2]"
+                        >
+                          View profile
+                        </Link>
+                      )}
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             ) : (
-              <p className="mt-4 rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">You have not received any interest requests yet.</p>
+              <p className="mt-4 rounded-2xl bg-gray-50 px-4 py-6 text-center text-[15px] text-gray-500">
+                You have not received any interest requests yet.
+              </p>
             )}
           </section>
         )}
@@ -1095,178 +1085,132 @@ export default function MatchesPage() {
         {/* PROFILE RESULTS */}
         {!showIncomingRequests && (
           <>
-         
-            {/* HORIZONTAL PROFILE CARDS */}
             {filteredMatches.length > 0 ? (
-              <div className="flex flex-col gap-4">
-                {paginatedMatches.map((member) => (
-                  <article
-                    key={member.id}
-                    id={`profile-${member.id}`}
-                    className={`relative flex w-full flex-col gap-3 rounded-xl bg-white p-3 transition hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4 app:flex-row app:gap-3 app:rounded-2xl app:p-3 ${
-                      member.id === highlightId
-                        ? "reg-glow mt-4 border-2 border-[#e7c875] shadow-[0_0_18px_rgba(231,200,117,0.6)]"
-                        : "border border-gray-100 shadow-[0_4px_18px_rgba(0,0,0,0.08)]"
-                    }`}
-                  >
-                    {member.id === highlightId && (
-                      <span className="absolute -top-3 left-4 rounded-full bg-[#800018] px-3 py-1 text-[11px] font-bold text-[#ffe7a8] shadow">
-                        💞 You liked this profile – send your interest
-                      </span>
-                    )}
-                    {/* LEFT PROFILE IMAGE */}
-                    <div className="flex shrink-0 flex-col items-center sm:w-[150px] app:w-[92px]">
-                      <div className="relative h-[130px] w-[130px] overflow-hidden rounded-xl border border-gray-100 bg-gray-50 app:h-[116px] app:w-[92px]">
-                        <img
-                          src={member.image}
-                          alt={`${member.name} profile`}
-                          width={130}
-                          height={130}
-                          loading="lazy"
-                          className="h-full w-full object-cover object-center"
-                          onError={(event) => {
-                            const img = event.currentTarget;
+              <div className="grid divide-y divide-gray-200 lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0">
+                {paginatedMatches.map((member) => {
+                  const highlighted = member.id === highlightId;
+                  const ageText = member.age !== null ? `${member.age} years` : member.dateOfBirth;
+                  const facts = [
+                    ["Studied", member.education],
+                    ["Work", member.profession],
+                    ["Star", member.nakshatra],
+                    ["Lives in", member.address],
+                  ].filter(([, value]) => known(value));
+                  const ownProfile = Number(loggedInUser?.matrimonial_id) === Number(member.id);
 
-                            img.onerror = null;
-                            img.src = DEFAULT_IMAGE;
-                          }}
-                        />
+                  return (
+                    <article
+                      key={member.id}
+                      id={`profile-${member.id}`}
+                      className={`relative py-6 lg:border-b lg:border-gray-200 ${
+                        highlighted
+                          ? "reg-glow my-4 rounded-2xl border-2 border-[#e7c875] px-4 shadow-[0_0_18px_rgba(231,200,117,0.6)]"
+                          : ""
+                      }`}
+                    >
+                      {highlighted && (
+                        <span className="absolute -top-3 left-4 rounded-full bg-[#800018] px-3 py-1 text-[11px] font-bold text-[#ffe7a8] shadow">
+                          💞 You liked this profile – send your interest
+                        </span>
+                      )}
 
+                      <div className="flex gap-5">
+                        <div className="h-[150px] w-[112px] shrink-0 overflow-hidden rounded-2xl bg-[#f8ecee] sm:h-[170px] sm:w-[130px]">
+                          <img
+                            src={member.image}
+                            alt={`${member.name} profile`}
+                            width={130}
+                            height={170}
+                            loading="lazy"
+                            className="h-full w-full object-cover object-top"
+                            onError={(event) => {
+                              const img = event.currentTarget;
+                              img.onerror = null;
+                              img.src = DEFAULT_IMAGE;
+                            }}
+                          />
+                        </div>
 
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-xl font-extrabold leading-tight text-gray-900">{member.name}</h3>
+                          <p className="mt-1 text-[15px] text-gray-600">
+                            {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
+                          </p>
+                          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
+                            {facts.map(([label, value]) => (
+                              <Fragment key={label}>
+                                <dt className="text-gray-500">{label}</dt>
+                                <dd className="min-w-0 break-words text-gray-900 line-clamp-2">{value}</dd>
+                              </Fragment>
+                            ))}
+                          </dl>
+                        </div>
                       </div>
 
-                      {/* STATUS */}
-                      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-green-600 app:hidden">
-                        <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
-                        Profile Available
-                      </div>
-                    </div>
+                      <p className="mt-4 text-[15px] text-gray-600">
+                        Gotram:{" "}
+                        <span className="text-gray-900">
+                          father {member.fatherGotram}, mother {member.motherGotram}
+                        </span>
+                      </p>
 
-                    {/* RIGHT PROFILE DETAILS */}
-                    <div className="flex min-w-0 flex-1 flex-col justify-between">
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-lg font-bold text-gray-900 app:text-base app:leading-5">
-                            {member.name}
-                          </h3>
+                      <div className="mt-4 grid grid-cols-2 gap-3">
+                        {acceptedProfileIds.has(member.id) ? (
+                          <Link
+                            href={`/profile/${member.id}`}
+                            className="flex h-14 items-center justify-center rounded-2xl bg-[#800018] px-3 text-[16px] font-bold text-white transition hover:bg-[#600012]"
+                          >
+                            View profile
+                          </Link>
+                        ) : (
                           <button
                             type="button"
-                            onClick={() =>
-                              setSelectedPreferences({
-                                name: member.name,
-                                requirements: member.preferredRequirements,
-                              })
+                            disabled={
+                              Boolean(sentRequestStatuses[member.id]) ||
+                              requestingProfileId === member.id ||
+                              ownProfile
                             }
-                            className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-[#800018] transition hover:bg-rose-100 app:px-2.5 app:py-1 app:text-[10px]"
+                            onClick={() => sendInterestRequest(member.id)}
+                            className="flex h-14 items-center justify-center rounded-2xl bg-[#800018] px-3 text-[16px] font-bold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            View Preferred Requirements
+                            {requestingProfileId === member.id
+                              ? "Sending..."
+                              : sentRequestStatuses[member.id]
+                                ? `Request ${sentRequestStatuses[member.id].toLowerCase()}`
+                                : "Send request"}
                           </button>
-                        </div>
-
-                        {/* COMPACT PROFILE DETAILS */}
-                        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs leading-4 text-gray-600 app:grid-cols-1 app:gap-y-1 app:text-[11px]">
-                          <div className="flex min-w-0 items-center gap-2" title={member.dateOfBirth}>
-                            <FaCalendarAlt className="shrink-0 text-[#a33a50]" />
-                            <span className="truncate">{member.dateOfBirth}</span>
-                          </div>
-                          <div className="flex min-w-0 items-center gap-2" title={member.height}>
-                            <FaRulerVertical className="shrink-0 text-[#a33a50]" />
-                            <span className="truncate">{member.height}</span>
-                          </div>
-                          <div className="flex min-w-0 items-center gap-2" title={member.education}>
-                            <FaGraduationCap className="shrink-0 text-[#a33a50]" />
-                            <span className="truncate">{member.education}</span>
-                          </div>
-                          <div className="flex min-w-0 items-center gap-2" title={member.profession}>
-                            <FaBriefcase className="shrink-0 text-[#a33a50]" />
-                            <span className="truncate">{member.profession}</span>
-                          </div>
-                              <div className="flex min-w-0 items-center gap-2" title={member.nakshatra || "Nakshatra not available"}>
-                            <FaStar className="shrink-0 text-[#a33a50]" />
-                            <span className="truncate">{member.nakshatra || "Nakshatra not available"}</span>
-                          </div>
-                          <div className="flex min-w-0 items-center gap-2" title={member.address}>
-                            <FaMapMarkerAlt className="mt-0.5 shrink-0 text-[#a33a50]" />
-                            <span className="line-clamp-2 whitespace-normal">{member.address}</span>
-                          </div>
-                      
-                          <div className="col-span-2 flex min-w-0 items-center gap-2" title={`Gotram (Father: ${member.fatherGotram}, Mother: ${member.motherGotram})`}>
-                            <FaStar className="shrink-0 text-[#a33a50]" />
-                            <span className="min-w-0 whitespace-normal break-words"><span className="font-semibold text-gray-700">Gotram</span> (Father: {member.fatherGotram}, Mother: {member.motherGotram})</span>
-                          </div>
-                        </div>
-
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedPreferences({
+                              name: member.name,
+                              requirements: member.preferredRequirements,
+                            })
+                          }
+                          className="flex h-14 items-center justify-center rounded-2xl border border-[#d9c3c6] bg-white px-2 text-[15px] font-bold text-[#800018] transition hover:bg-[#fbf1f2]"
+                        >
+                          Partner preferences
+                        </button>
                       </div>
-
-                      {/* BOTTOM ACTION AREA */}
-                      
-                        <div className="flex flex-wrap justify-end gap-2 app:mt-2">
-                          {acceptedProfileIds.has(member.id) ? (
-                            <Link
-                              href={`/profile/${member.id}`}
-                              className="flex h-9 items-center justify-center rounded-lg bg-orange-500 px-5 text-sm font-bold text-white transition hover:bg-orange-600"
-                            >
-                              VIEW PROFILE
-                            </Link>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                disabled={
-                                  Boolean(
-                                    sentRequestStatuses[member.id]
-                                  ) ||
-                                  requestingProfileId === member.id ||
-                                  Number(
-                                    loggedInUser?.matrimonial_id
-                                  ) === Number(member.id)
-                                }
-                                onClick={() =>
-                                  sendInterestRequest(member.id)
-                                }
-                                className={`flex h-9 items-center justify-center rounded-lg border border-[#800018] px-4 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                                  member.id === highlightId
-                                    ? "bg-[#800018] text-white hover:bg-[#650014]"
-                                    : "text-[#800018] hover:bg-rose-50"
-                                }`}
-                              >
-                                {requestingProfileId === member.id
-                                  ? "Sending..."
-                                  : sentRequestStatuses[member.id]
-                                    ? `Request ${sentRequestStatuses[member.id]}`
-                                    : "SEND  REQUEST"}
-                              </button>
-
-                            </>
-                          )}
-                        </div>
-                      
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             ) : (
               /* NO RESULTS */
-              <div className="rounded-2xl border border-gray-100 bg-white px-5 py-12 text-center shadow-sm">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50">
+              <div className="py-12 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbeef0]">
                   <FaSearch className="text-xl text-[#800018]" />
                 </div>
-
-                <h3 className="mt-4 text-lg font-bold text-gray-800">
-                  No Matching Profiles
-                </h3>
-
-                <p className="mt-2 text-sm text-gray-500">
-                  We could not find profiles matching your selected filters.
-                  Try changing your search criteria.
-                </p>
-
+                <h3 className="mt-4 text-lg font-bold text-gray-900">No matching profiles</h3>
+                <p className="mt-2 text-[15px] text-gray-500">Try changing your search filters.</p>
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 rounded-lg bg-[#800018] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#600012]"
+                  className="mt-5 h-12 rounded-2xl bg-[#800018] px-6 text-[15px] font-bold text-white transition hover:bg-[#600012]"
                 >
-                  Clear Filters
+                  Clear filters
                 </button>
               </div>
             )}

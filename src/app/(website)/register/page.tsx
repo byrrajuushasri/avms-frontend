@@ -1715,17 +1715,7 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <PageHero
-        title="ఉచిత నమోదు"
-        width="max-w-3xl"
-        subtitle={
-          <>
-            Create your matrimony biodata.
-            <br />
-            Membership registration is separate.
-          </>
-        }
-      />
+      <PageHero title="Free registration" width="max-w-3xl" />
 
       {/* ================= MAIN CARD ================= */}
       <div className="flex justify-center px-6 pb-10 sm:py-10">
