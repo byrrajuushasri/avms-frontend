@@ -28,6 +28,7 @@ type MenuItem = {
   href?: string;
   icon?: IconType;
   children?: MenuItem[];
+  highlight?: boolean;
 };
 
 const menuItems: MenuItem[] = [
@@ -37,6 +38,7 @@ const menuItems: MenuItem[] = [
     label: "Free Matrimony Registration",
     href: "/register",
     icon: FaUsers,
+    highlight: true,
   },
   
    {
@@ -434,6 +436,17 @@ export default function Header() {
                     <FaChevronDown className="text-[9px] transition-transform group-hover:rotate-180 group-focus-within:rotate-180" />
                   </button>
                 ) : (
+                  item.highlight ? (
+                    <div className="flex items-center border-r border-white/15 px-3 xl:px-4">
+                      <Link
+                        href={item.href || "/"}
+                        className="flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-[13px] font-bold text-[#800018] shadow-md ring-1 ring-white/70 transition hover:-translate-y-px hover:bg-[#fff7e8] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d9b76e] xl:text-sm"
+                      >
+                        <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>
+                        {item.label}
+                      </Link>
+                    </div>
+                  ) : (
                   <Link
                     href={item.href || "/"}
                     className="flex min-h-[42px] items-center justify-center gap-2 border-r border-white/15 px-5 text-[13px] font-medium text-white transition hover:bg-[#650014] xl:px-7 xl:text-sm"
@@ -441,6 +454,7 @@ export default function Header() {
                     {Icon && <Icon className="text-sm" />}
                     {item.label}
                   </Link>
+                  )
                 )}
 
                 {hasChildren && (
@@ -509,10 +523,11 @@ export default function Header() {
                     <Link
                       href={item.href || "/"}
                       onClick={closeMobile}
-                      className="flex min-h-[44px] items-center gap-3 px-5 py-2.5 text-sm font-semibold text-[#800018] transition hover:bg-[#fff7e8]"
+                      className={`flex min-h-[44px] items-center gap-3 px-5 py-2.5 text-sm font-semibold text-[#800018] transition hover:bg-[#fff7e8]${item.highlight ? " bg-[#fff8ec] font-bold" : ""}`}
                     >
                       {Icon && <Icon className="w-[18px]" />}
                       {item.label}
+                      {item.highlight && <span className="relative flex h-2.5 w-2.5 shrink-0"><span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>}
                     </Link>
                   )}
 
