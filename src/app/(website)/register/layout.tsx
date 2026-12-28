@@ -22,9 +22,9 @@ export const metadata = createPageMetadata({
   noIndex: true,
 
   image: {
-    url: "/images/share-registration.jpg",
+    url: "/images/share-registration-v2.jpg",
     width: 1200,
-    height: 630,
+    height: 1200,
     alt: "ఆర్యవైశ్య 102 గోత్రాల వధూవరుల ఉచిత పరిచయ వేదిక – Free Matrimony Registration",
   },
 });
