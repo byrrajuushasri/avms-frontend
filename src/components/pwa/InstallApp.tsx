@@ -8,13 +8,15 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-type Mode = "native" | "ios" | "manual" | "installed";
+type Help = "ios" | "manual" | "installed";
 
-const DISMISSED_KEY = "avms_install_dismissed_at";
+const NEVER_KEY = "avms_install_never";
+const SNOOZE_KEY = "avms_install_snoozed_until";
 const INSTALLED_KEY = "avms_app_installed";
-/** After "Maybe Later" the popup stays hidden this long (the menu still works). */
-const DISMISS_DAYS = 30;
-const AUTO_SHOW_DELAY_MS = 4000;
+/** First appearance after the page opens. */
+const FIRST_DELAY_MS = 3000;
+/** After × the bar comes back this much later (also after a page change). */
+const SNOOZE_MS = 2 * 60 * 1000;
 const INSTALL_HASH = "#install-app";
 
 const isStandalone = () =>
@@ -27,28 +29,38 @@ const isIos = () => {
   return /iPhone|iPad|iPod/i.test(ua) || iPadOs;
 };
 
-const recentlyDismissed = () => {
+const read = (key: string) => {
   try {
-    const at = Number(localStorage.getItem(DISMISSED_KEY) || 0);
-    return Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+    return localStorage.getItem(key);
   } catch {
-    return false;
+    return null;
+  }
+};
+
+const write = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Private mode: the bar simply shows again next time.
   }
 };
 
 /**
  * PWA support for the public website:
  * - registers the service worker (public/sw.js);
- * - shows an "Install Aarya Vysya App" popup once (not again for 30 days
- *   after "Maybe Later", never once installed or opened as the app);
+ * - a small "Install app" bar at the bottom (not a blocking popup). × hides
+ *   it for 2 minutes; ticking "Don't show again" hides it for good. Never
+ *   shown in the installed app;
  * - Android / Samsung / desktop Chrome: the native install prompt;
  *   iPhone / iPad: "Share → Add to Home Screen" steps;
- * - any link to "#install-app" (header "More → Install App") opens it.
+ * - links to "#install-app" (header "More → Install App") always work.
  */
 export default function InstallApp() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Mode>("manual");
+  const [barVisible, setBarVisible] = useState(false);
+  const [help, setHelp] = useState<Help | null>(null);
+  const [neverAgain, setNeverAgain] = useState(false);
+  const [snoozeCount, setSnoozeCount] = useState(0);
 
   // Service worker: register, and look for a newer version on every visit.
   useEffect(() => {
@@ -61,32 +73,17 @@ export default function InstallApp() {
       });
   }, []);
 
-  const currentMode = useCallback((): Mode => {
-    if (isStandalone()) return "installed";
-    if (deferred) return "native";
-    if (isIos()) return "ios";
-    return "manual";
-  }, [deferred]);
-
-  const openPopup = useCallback(() => {
-    setMode(currentMode());
-    setOpen(true);
-  }, [currentMode]);
-
-  // Browser says the site can be installed.
+  // Browser says the site can be installed / was installed.
   useEffect(() => {
     const onPrompt = (event: Event) => {
-      event.preventDefault(); // We show our own popup instead of the mini bar.
+      event.preventDefault(); // We show our own bar instead of Chrome's.
       setDeferred(event as BeforeInstallPromptEvent);
     };
     const onInstalled = () => {
       setDeferred(null);
-      setOpen(false);
-      try {
-        localStorage.setItem(INSTALLED_KEY, "1");
-      } catch {
-        // ignore
-      }
+      setBarVisible(false);
+      setHelp(null);
+      write(INSTALLED_KEY, "1");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
@@ -96,21 +93,36 @@ export default function InstallApp() {
     };
   }, []);
 
-  // Show the popup automatically once, where installing is possible.
+  // Show the bar (first time after 3 s; after × once the 2 minutes are over).
   useEffect(() => {
-    if (isStandalone() || recentlyDismissed()) return;
-    let installed = false;
-    try {
-      installed = localStorage.getItem(INSTALLED_KEY) === "1";
-    } catch {
-      installed = false;
-    }
-    if (installed) return;
-    if (!deferred && !isIos()) return; // Nothing the visitor can do right now.
+    if (isStandalone() || read(INSTALLED_KEY) === "1" || read(NEVER_KEY) === "1") return;
+    if (!deferred && !isIos()) return; // Nothing the visitor can do on this browser.
 
-    const timer = window.setTimeout(openPopup, AUTO_SHOW_DELAY_MS);
+    const snoozedUntil = Number(read(SNOOZE_KEY) || 0);
+    const delay = Math.max(FIRST_DELAY_MS, snoozedUntil - Date.now());
+    const timer = window.setTimeout(() => setBarVisible(true), delay);
     return () => window.clearTimeout(timer);
-  }, [deferred, openPopup]);
+  }, [deferred, snoozeCount]);
+
+  const installNow = useCallback(async () => {
+    if (isStandalone()) {
+      setHelp("installed");
+      return;
+    }
+    if (deferred) {
+      setHelp(null);
+      await deferred.prompt();
+      const { outcome } = await deferred.userChoice;
+      setDeferred(null); // The event can be used only once.
+      setBarVisible(false);
+      if (outcome === "dismissed") {
+        write(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
+        setSnoozeCount((count) => count + 1);
+      }
+      return;
+    }
+    setHelp(isIos() ? "ios" : "manual");
+  }, [deferred]);
 
   // "Install App" menu links (href="#install-app").
   useEffect(() => {
@@ -118,112 +130,111 @@ export default function InstallApp() {
       const link = (event.target as Element | null)?.closest?.("a");
       if (!link || !link.getAttribute("href")?.endsWith(INSTALL_HASH)) return;
       event.preventDefault();
-      openPopup();
+      void installNow();
     };
     document.addEventListener("click", onClick, true);
-    // A shared link like aaryavysyamahasabha.com/#install-app opens it too.
-    const timer =
-      window.location.hash === INSTALL_HASH ? window.setTimeout(openPopup, 0) : undefined;
-    return () => {
-      document.removeEventListener("click", onClick, true);
-      window.clearTimeout(timer);
-    };
-  }, [openPopup]);
+    return () => document.removeEventListener("click", onClick, true);
+  }, [installNow]);
 
-  const dismiss = () => {
-    setOpen(false);
-    try {
-      localStorage.setItem(DISMISSED_KEY, String(Date.now()));
-    } catch {
-      // ignore
+  const close = () => {
+    setBarVisible(false);
+    setHelp(null);
+    if (neverAgain) {
+      write(NEVER_KEY, "1");
+      return;
     }
+    write(SNOOZE_KEY, String(Date.now() + SNOOZE_MS));
+    setSnoozeCount((count) => count + 1);
   };
 
-  const install = async () => {
-    if (!deferred) return;
-    await deferred.prompt();
-    const { outcome } = await deferred.userChoice;
-    setDeferred(null); // The event can only be used once.
-    setOpen(false);
-    if (outcome === "dismissed") dismiss();
-  };
-
-  if (!open) return null;
+  if (!barVisible && !help) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-[10500] flex items-end justify-center bg-black/45 p-3 backdrop-blur-[2px] sm:items-center"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="install-app-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dismiss();
-      }}
-    >
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="flex flex-col items-center px-6 pb-5 pt-7 text-center" style={{ backgroundImage: "linear-gradient(160deg, #8a0a24, #5a0012)" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="Aarya Vysya Mahasabha" width={84} height={84} className="h-[84px] w-[84px] rounded-[22px] border-2 border-[#e7c875] shadow-lg" />
-          <h2 id="install-app-title" className="mt-4 font-serif text-xl font-bold text-[#ffe7a8]">
-            {mode === "installed" ? "App already installed" : "Install Aarya Vysya App"}
-          </h2>
-          <p className="mt-1.5 text-sm leading-5 text-white/85">
-            {mode === "installed"
-              ? "You are using the Aarya Vysya Mahasabha app."
-              : "Get the Aarya Vysya Mahasabha App on your mobile for quick and easy access!"}
-          </p>
-        </div>
-
-        <div className="px-6 pb-6 pt-5">
-          {mode === "ios" && (
-            <ol className="mb-5 space-y-3 text-sm text-gray-700">
-              <li className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#800018] text-xs font-bold text-white">1</span>
+    <div className="pointer-events-none fixed inset-x-0 bottom-[88px] z-[10500] flex flex-col items-center gap-2 px-3 sm:bottom-5">
+      {help && (
+        <div
+          role="dialog"
+          aria-labelledby="install-help-title"
+          className="pointer-events-auto w-full max-w-sm rounded-2xl border border-[#ecd9c0] bg-white p-4 shadow-[0_10px_30px_rgba(0,0,0,0.25)]"
+        >
+          <div className="mb-2 flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
+            <p id="install-help-title" className="flex-1 font-serif text-base font-bold text-[#800018]">
+              {help === "installed" ? "App already installed" : "Install Aarya Vysya App"}
+            </p>
+            <button type="button" onClick={() => setHelp(null)} aria-label="Close" className="rounded-full p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+              ✕
+            </button>
+          </div>
+          {help === "ios" && (
+            <ol className="space-y-2 text-sm text-gray-700">
+              <li className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#800018] text-xs font-bold text-white">1</span>
                 <span>
                   Tap the <b>Share</b> button
                   <svg aria-hidden="true" viewBox="0 0 24 24" className="mx-1 inline h-5 w-5 align-[-4px] text-[#007aff]" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12M7 8l5-5 5 5" strokeLinecap="round" strokeLinejoin="round" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" strokeLinecap="round" /></svg>
                   in Safari
                 </span>
               </li>
-              <li className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#800018] text-xs font-bold text-white">2</span>
+              <li className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#800018] text-xs font-bold text-white">2</span>
                 <span>Select <b>Add to Home Screen</b> ➕</span>
               </li>
-              <li className="flex items-center gap-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#800018] text-xs font-bold text-white">3</span>
+              <li className="flex items-center gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#800018] text-xs font-bold text-white">3</span>
                 <span>Tap <b>Add</b></span>
               </li>
             </ol>
           )}
-
-          {mode === "manual" && (
-            <p className="mb-5 rounded-2xl bg-[#fff7e8] p-3 text-sm leading-5 text-gray-700">
+          {help === "manual" && (
+            <p className="text-sm leading-5 text-gray-700">
               Open your browser menu <b>⋮</b> and choose <b>Install app</b> or <b>Add to Home screen</b>.
               If you don&apos;t see it, open this website in <b>Chrome</b>.
             </p>
           )}
-
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={dismiss}
-              className="flex-1 rounded-full border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
-            >
-              {mode === "native" ? "Maybe Later" : "Close"}
-            </button>
-            {mode === "native" && (
-              <button
-                type="button"
-                onClick={install}
-                className="flex-1 rounded-full px-4 py-3 text-sm font-bold text-white shadow-md transition hover:brightness-110"
-                style={{ backgroundImage: "linear-gradient(180deg, #a3162f, #6b0016)" }}
-              >
-                Install App
-              </button>
-            )}
-          </div>
+          {help === "installed" && (
+            <p className="text-sm leading-5 text-gray-700">You are using the Aarya Vysya Mahasabha app.</p>
+          )}
         </div>
-      </div>
+      )}
+
+      {barVisible && (
+        <div
+          role="region"
+          aria-label="Install Aarya Vysya app"
+          className="pointer-events-auto flex items-center gap-1 rounded-full py-1.5 pl-1.5 pr-2 text-white shadow-[0_8px_24px_rgba(0,0,0,0.3)]"
+          style={{ backgroundImage: "linear-gradient(180deg, #2b0a10, #14050a)" }}
+        >
+          <button
+            type="button"
+            onClick={() => void installNow()}
+            className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold transition hover:bg-white/10"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icons/icon-192.png" alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 text-[#ffd76a]" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 4v11M7 10l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /><path d="M5 20h14" strokeLinecap="round" /></svg>
+            Install app
+          </button>
+          <label className="flex cursor-pointer select-none items-center gap-1.5 rounded-full px-2 py-1.5 text-xs text-white/80 hover:bg-white/10">
+            <input
+              type="checkbox"
+              checked={neverAgain}
+              onChange={(event) => setNeverAgain(event.target.checked)}
+              className="h-3.5 w-3.5 accent-[#e7c875]"
+            />
+            Don&apos;t show again
+          </label>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </div>
   );
 }
