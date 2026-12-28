@@ -6,7 +6,12 @@ import { APP_MODE_SCRIPT } from "@/lib/app-mode";
 
 /** Browser / installed-app bar colour (matches the site header). */
 export const viewport: Viewport = {
-  themeColor: "#800018",
+  // Installed app: white system bars (status + Android navigation bar).
+  // Browser tab: maroon. The first matching entry wins.
+  themeColor: [
+    { media: "(display-mode: standalone)", color: "#ffffff" },
+    { color: "#800018" },
+  ],
 };
 
 export const metadata = {
