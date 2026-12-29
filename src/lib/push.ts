@@ -36,13 +36,19 @@ const supported = () =>
   "PushManager" in window &&
   "Notification" in window;
 
-let configPromise: Promise<{ enabled: boolean; publicKey: string | null }> | null = null;
+type PushConfig = { enabled: boolean; publicKey: string | null };
+const OFF: PushConfig = { enabled: false, publicKey: null };
+
+// Only an "on" answer is kept: when push is switched on later on the server,
+// the next check sees it without reloading the page.
+let configPromise: Promise<PushConfig> | null = null;
 const getConfig = () => {
-  configPromise ??= fetch(`${backend()}/push/config`)
-    .then((response) => (response.ok ? response.json() : { enabled: false, publicKey: null }))
-    .catch(() => {
-      configPromise = null;
-      return { enabled: false, publicKey: null };
+  configPromise ??= fetch(`${backend()}/push/config`, { cache: "no-store" })
+    .then((response) => (response.ok ? (response.json() as Promise<PushConfig>) : OFF))
+    .catch(() => OFF)
+    .then((config) => {
+      if (!config.enabled || !config.publicKey) configPromise = null;
+      return config;
     });
   return configPromise;
 };
