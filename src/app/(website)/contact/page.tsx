@@ -33,7 +33,8 @@ const QUICK_ACTIONS = [
     hint: "Tap to call",
     href: PHONE_LINK,
     icon: Phone,
-    tone: "bg-[#800018] text-white",
+    // Website: soft tint. App: solid (unchanged).
+    tone: "bg-[#fbeef0] text-[#800018] app:bg-[#800018]! app:text-white!",
   },
   {
     label: "WhatsApp",
@@ -41,7 +42,7 @@ const QUICK_ACTIONS = [
     hint: "Chat with us",
     href: WHATSAPP_URL,
     icon: FaWhatsapp,
-    tone: "bg-[#25D366] text-white",
+    tone: "bg-[#e7f8ee] text-[#1a9e4b] app:bg-[#25D366]! app:text-white!",
     external: true,
   },
   {
@@ -50,7 +51,7 @@ const QUICK_ACTIONS = [
     hint: "We reply soon",
     href: `mailto:${EMAIL}`,
     icon: Mail,
-    tone: "bg-[#a67816] text-white",
+    tone: "bg-[#fdf3dc] text-[#a67816] app:bg-[#a67816]! app:text-white!",
   },
 ] as const;
 
@@ -120,25 +121,20 @@ export default function ContactPage() {
 
   return (
     <main className="bg-[#fbf8f6] pb-14 app:bg-[#fbf8f8] app:pb-6">
-      {/* HERO (website) */}
-      <section
-        className="relative overflow-hidden px-5 pb-20 pt-10 text-center text-white sm:pb-24 sm:pt-14 app:hidden"
-        style={{ backgroundImage: "linear-gradient(150deg, #5a0012 0%, #800018 55%, #9b2a40 100%)" }}
-      >
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[28px] border-white/[0.06]" />
-        <div className="pointer-events-none absolute -bottom-24 -left-12 h-72 w-72 rounded-full border-[32px] border-[#e7c875]/10" />
-        <p className="relative inline-flex items-center gap-2 rounded-full border border-[#e7c875]/50 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#ffe7a8]">
+      {/* PAGE TITLE (website only; the app shows "Contact Us" in its top bar) */}
+      <header className="mx-auto max-w-6xl px-4 pt-8 text-center sm:px-6 sm:pt-12 app:hidden">
+        <p className="inline-flex items-center gap-2 rounded-full bg-[#fdf3dc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b0c]">
           We&apos;re here to help
         </p>
-        <h1 className="relative mt-4 font-serif text-3xl font-bold sm:text-4xl">Contact Us</h1>
-        <p className="relative mx-auto mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
-          Questions about matrimony registration, membership or our events? Call, WhatsApp or write to us. We are happy to help.
+        <h1 className="mt-3 font-serif text-3xl font-bold text-[#800018] sm:text-4xl">Contact Us</h1>
+        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-gray-600 sm:text-base">
+          Questions about matrimony registration, membership or our events? Call, WhatsApp or write to us.
         </p>
-      </section>
+      </header>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         {/* QUICK ACTIONS */}
-        <section className="relative -mt-12 grid grid-cols-3 gap-3 sm:-mt-14 sm:gap-5 app:mt-4!">
+        <section className="relative mt-6 grid grid-cols-3 gap-3 sm:mt-8 sm:gap-5 app:mt-4!">
           {QUICK_ACTIONS.map((action) => {
             const Icon = action.icon;
             return (
@@ -147,7 +143,7 @@ export default function ContactPage() {
                 href={action.href}
                 target={"external" in action ? "_blank" : undefined}
                 rel={"external" in action ? "noopener noreferrer" : undefined}
-                className="group flex flex-col items-center gap-2 rounded-2xl border border-[#efe4e4] bg-white px-2 py-4 text-center shadow-[0_10px_30px_rgba(90,0,18,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(90,0,18,0.14)] sm:items-start sm:gap-4 sm:p-6 sm:text-left app:shadow-none"
+                className="group flex flex-col items-center gap-2 rounded-2xl border border-[#efe4e4] bg-white px-2 py-4 text-center shadow-[0_6px_20px_rgba(90,0,18,0.06)] transition hover:-translate-y-0.5 hover:border-[#e7c875] hover:shadow-[0_12px_28px_rgba(90,0,18,0.10)] sm:items-start sm:gap-4 sm:p-6 sm:text-left app:shadow-none"
               >
                 <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl ${action.tone}`}>
                   <Icon className="h-5 w-5" />
@@ -224,8 +220,8 @@ export default function ContactPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                  style={{ backgroundImage: "linear-gradient(180deg, #a3162f, #6b0016)" }}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-md transition [--send-bg:linear-gradient(135deg,#e0a43a,#b9790f)] hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto app:[--send-bg:linear-gradient(180deg,#a3162f,#6b0016)]"
+                  style={{ backgroundImage: "var(--send-bg)" }}
                 >
                   <Send className="h-4 w-4" />
                   {submitting ? "Sending…" : "Send message"}
@@ -258,27 +254,27 @@ export default function ContactPage() {
                 href={MAP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#800018] text-sm font-bold text-[#800018] transition hover:bg-[#800018] hover:text-white"
+                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#e2c27a] bg-[#fffaf0] text-sm font-bold text-[#8a5a00] transition hover:bg-[#fdf0d2] app:border-[#800018]! app:bg-transparent! app:text-[#800018]! app:hover:bg-[#800018]! app:hover:text-white!"
               >
                 <Navigation className="h-4 w-4" /> Get directions
               </a>
             </section>
 
             <section
-              className="relative overflow-hidden rounded-3xl p-5 text-white sm:p-6 app:rounded-2xl app:p-4"
-              style={{ backgroundImage: "linear-gradient(150deg, #5a0012, #800018)" }}
+              className="relative overflow-hidden rounded-3xl border border-[#f0dfb4] p-5 text-[#3d2a00] [--meet-bg:linear-gradient(150deg,#fffaf0,#fcefcf)] sm:p-6 app:rounded-2xl app:border-0! app:p-4 app:text-white! app:[--meet-bg:linear-gradient(150deg,#5a0012,#800018)]"
+              style={{ backgroundImage: "var(--meet-bg)" }}
             >
-              <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border-[16px] border-white/[0.07]" />
+              <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border-[16px] border-[#e7c875]/20 app:border-white/[0.07]!" />
               <div className="relative flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#ffe7a8]">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#c8901f] text-white app:bg-white/15! app:text-[#ffe7a8]!">
                   <CalendarDays className="h-5 w-5" />
                 </span>
                 <div>
-                  <h2 className="text-xs font-semibold uppercase tracking-wide text-[#ffe7a8]">Meeting day</h2>
-                  <p className="mt-0.5 text-lg font-bold">Every month · First Sunday</p>
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-[#a67816] app:text-[#ffe7a8]!">Meeting day</h2>
+                  <p className="mt-0.5 text-lg font-bold text-[#800018] app:text-white!">Every month · First Sunday</p>
                 </div>
               </div>
-              <p className="relative mt-3 flex items-center gap-2 text-sm text-white/80">
+              <p className="relative mt-3 flex items-center gap-2 text-sm text-[#6b5a3a] app:text-white/80!">
                 <Clock3 className="h-4 w-4 shrink-0" /> Meet our volunteers in person at the office.
               </p>
             </section>
@@ -319,7 +315,7 @@ export default function ContactPage() {
               href={MAP_LINK}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#800018] px-4 text-sm font-bold text-white transition hover:bg-[#600012]"
+              className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#e2c27a] bg-[#fffaf0] px-4 text-sm font-bold text-[#8a5a00] transition hover:bg-[#fdf0d2] app:border-0! app:bg-[#800018]! app:text-white! app:hover:bg-[#600012]!"
             >
               <Navigation className="h-4 w-4" /> Open in Google Maps
             </a>
