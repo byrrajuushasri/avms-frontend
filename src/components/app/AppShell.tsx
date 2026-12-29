@@ -36,8 +36,8 @@ import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
 
 const APP_HOME = "/app";
-/** Light biscuit app bar with maroon text. */
-const APP_BAR_COLOR = "#f7ead3";
+/** White app bar with maroon text (same as the bottom tabs). */
+const APP_BAR_COLOR = "#ffffff";
 /** System bars (status + Android navigation bar) in the app: white. */
 const SYSTEM_BAR_COLOR = "#ffffff";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
@@ -190,7 +190,7 @@ export default function AppShell() {
     <div className="app-only">
       {/* TOP APP BAR */}
       <header
-        className="fixed inset-x-0 top-0 z-[9000] border-b border-[#ead6b4] text-[#800018]"
+        className="fixed inset-x-0 top-0 z-[9000] border-b border-gray-200 text-[#800018]"
         style={{
           backgroundColor: APP_BAR_COLOR,
           paddingTop: "env(safe-area-inset-top, 0px)",

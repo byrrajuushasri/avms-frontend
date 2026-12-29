@@ -1010,7 +1010,7 @@ export default function MatchesPage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="text-[17px] font-semibold leading-snug text-[#2a0f14]">{member.name}</h3>
+            <h3 className="text-[15px] font-bold leading-snug text-[#2a0f14]">{member.name}</h3>
             <p className="mt-1 text-[15px] text-gray-600">
               {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
             </p>
@@ -1240,7 +1240,7 @@ export default function MatchesPage() {
                 setCurrentPage((page) => Math.max(1, page - 1))
               }
               disabled={currentPage === 1}
-              className="rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-[#800018] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 rounded-lg border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Previous
             </button>
@@ -1258,8 +1258,8 @@ export default function MatchesPage() {
                 }
                 className={`h-10 min-w-10 rounded-lg border px-3 text-sm font-semibold transition ${
                   currentPage === page
-                    ? "border-[#800018] bg-[#800018] text-white"
-                    : "border-rose-200 bg-white text-[#800018] hover:bg-rose-50"
+                    ? "border-[#800018] bg-white font-bold text-[#800018] ring-1 ring-[#800018]"
+                    : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50"
                 }`}
               >
                 {page}
@@ -1274,7 +1274,7 @@ export default function MatchesPage() {
                 )
               }
               disabled={currentPage === totalPages}
-              className="rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-[#800018] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-10 rounded-lg border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Next
             </button>
