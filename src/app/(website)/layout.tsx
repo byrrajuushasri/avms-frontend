@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import TrafficTracker from "@/components/TrafficTracker";
 import InstallApp from "@/components/pwa/InstallApp";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
 import AppShell, { AppBottomSpacer } from "@/components/app/AppShell";
 
 export default function WebsiteLayout({
@@ -22,8 +23,10 @@ export default function WebsiteLayout({
       <AppBottomSpacer />
       <div className="web-only">
         <Footer />
-        <WhatsAppButton />
+        <InstallAppButton />
       </div>
+      {/* Website: "Chat with Us" pill. App: round icon above the bottom tabs. */}
+      <WhatsAppButton />
       <TrafficTracker />
       <InstallApp />
     </>
