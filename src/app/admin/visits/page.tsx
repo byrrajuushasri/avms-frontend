@@ -13,8 +13,10 @@ import {
   RefreshCw,
   Smartphone,
   Tablet,
+  UserCheck,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 
 import { ADMIN_BACKEND_URL, authHeaders } from "@/components/admin/admin-session";
 import { colorFor } from "@/components/admin/traffic/traffic-colors";
@@ -22,7 +24,7 @@ import { EmptyState, Panel, Segmented, SkeletonRows, StatCard } from "@/componen
 
 type Visit = {
   id: number;
-  kind: "landing" | "register";
+  kind: "landing" | "register" | "login";
   source: string;
   path: string;
   referrer_host: string | null;
@@ -30,6 +32,8 @@ type Visit = {
   device: string;
   ip_masked: string | null;
   created_at: string;
+  /** The logged-in matrimony member, or null for a guest. */
+  member?: { id: number; name: string | null; mobile: string | null; email: string | null } | null;
 };
 
 type RecentResponse = {
@@ -43,12 +47,13 @@ type RecentResponse = {
   sources: string[];
 };
 
-type KindFilter = "all" | "landing" | "register";
+type KindFilter = "all" | "landing" | "register" | "login";
 
 const KIND_OPTIONS: { value: KindFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "landing", label: "Website" },
   { value: "register", label: "Registration page" },
+  { value: "login", label: "Logins" },
 ];
 
 const PAGE_SIZE = 50;
@@ -96,7 +101,31 @@ function SourceBadge({ visit }: { visit: Visit }) {
   );
 }
 
+function VisitorCell({ visit }: { visit: Visit }) {
+  const member = visit.member;
+  if (!member) return <span className="text-xs text-slate-400">Guest</span>;
+  return (
+    <span className="block min-w-0">
+      <Link
+        href={`/admin/matrimony/view/${member.id}`}
+        className="block truncate font-semibold text-slate-800 hover:text-[#8B1E3F] hover:underline dark:text-slate-100"
+      >
+        {member.name || `Member #${member.id}`}
+      </Link>
+      {member.mobile && <span className="block truncate text-xs text-slate-500 dark:text-slate-400">{member.mobile}</span>}
+      {member.email && <span className="block truncate text-xs text-slate-400">{member.email}</span>}
+    </span>
+  );
+}
+
 function PageBadge({ visit }: { visit: Visit }) {
+  if (visit.kind === "login") {
+    return (
+      <span className="whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300">
+        Logged in · <span className="font-normal">{visit.path}</span>
+      </span>
+    );
+  }
   return visit.kind === "register" ? (
     <span className="whitespace-nowrap rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-[#8B1E3F] dark:bg-rose-500/10 dark:text-rose-300">
       Registration page
@@ -110,6 +139,7 @@ function PageBadge({ visit }: { visit: Visit }) {
 export default function LatestVisitsPage() {
   const [kind, setKind] = useState<KindFilter>("all");
   const [source, setSource] = useState("");
+  const [membersOnly, setMembersOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<RecentResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -128,6 +158,7 @@ export default function LatestVisitsPage() {
       const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
       if (kind !== "all") params.set("kind", kind);
       if (source) params.set("source", source);
+      if (membersOnly) params.set("members", "1");
       try {
         const response = await fetch(`${ADMIN_BACKEND_URL}/traffic/recent?${params}`, {
           headers: { Accept: "application/json", ...authHeaders() },
@@ -153,7 +184,7 @@ export default function LatestVisitsPage() {
         setRefreshing(false);
       }
     },
-    [page, kind, source],
+    [page, kind, source, membersOnly],
   );
 
   // Load on open and whenever the filters or page change.
@@ -190,7 +221,7 @@ export default function LatestVisitsPage() {
         <div>
           <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">Latest visits</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Every website visit, newest first. IP addresses are shown with the last part hidden.
+            Every website visit, newest first. Logged-in members show their name, mobile and email; IP addresses are shown with the last part hidden.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -247,6 +278,22 @@ export default function LatestVisitsPage() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented size="xs" value={kind} options={KIND_OPTIONS} onChange={changeKind} />
+            <button
+              type="button"
+              onClick={() => {
+                setMembersOnly((value) => !value);
+                setPage(1);
+              }}
+              aria-pressed={membersOnly}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                membersOnly
+                  ? "border-[#8B1E3F] bg-rose-50 text-[#8B1E3F] dark:bg-rose-500/10 dark:text-rose-300"
+                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              }`}
+              title="Show only visits by logged-in members"
+            >
+              <UserCheck className="h-3.5 w-3.5" /> Members only
+            </button>
             <select
               value={source}
               onChange={(event) => {
@@ -283,6 +330,11 @@ export default function LatestVisitsPage() {
                       : "border-slate-100 dark:border-slate-800"
                   }`}
                 >
+                  {visit.member && (
+                    <div className="mb-2 border-b border-slate-100 pb-2 dark:border-slate-800">
+                      <VisitorCell visit={visit} />
+                    </div>
+                  )}
                   <div className="flex items-start justify-between gap-3">
                     <SourceBadge visit={visit} />
                     <span className="shrink-0 text-right text-xs text-slate-500 dark:text-slate-400">
@@ -303,10 +355,11 @@ export default function LatestVisitsPage() {
 
             {/* Tablet / desktop: table */}
             <div className="hidden overflow-x-auto md:block">
-              <table className="w-full min-w-[720px] text-left text-sm">
+              <table className="w-full min-w-[880px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
                     <th className="py-2 pr-3 font-semibold">Time</th>
+                    <th className="py-2 pr-3 font-semibold">Visitor</th>
                     <th className="py-2 pr-3 font-semibold">Source</th>
                     <th className="py-2 pr-3 font-semibold">Page</th>
                     <th className="py-2 pr-3 font-semibold">Device</th>
@@ -325,7 +378,10 @@ export default function LatestVisitsPage() {
                         <span className="block text-slate-700 dark:text-slate-200">{formatTime(visit.created_at)}</span>
                         <span className="block text-xs text-slate-400">{formatAgo(visit.created_at, now)}</span>
                       </td>
-                      <td className="max-w-[260px] py-2.5 pr-3">
+                      <td className="max-w-[240px] py-2.5 pr-3">
+                        <VisitorCell visit={visit} />
+                      </td>
+                      <td className="max-w-[240px] py-2.5 pr-3">
                         <SourceBadge visit={visit} />
                       </td>
                       <td className="py-2.5 pr-3">
