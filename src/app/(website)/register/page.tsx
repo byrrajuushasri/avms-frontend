@@ -1810,20 +1810,6 @@ export default function RegisterPage() {
           </div>
 
           <div className="web-only">
-            {/* Policy: one slim strip so the form starts higher. */}
-            <div className="mb-5 grid gap-2 rounded-xl border border-[#a67816]/40 bg-[#fffaf0] px-3 py-2.5 sm:grid-cols-2 sm:gap-4">
-              {[
-                { mark: "99 days", text: REGISTRATION_POLICY.free },
-                { mark: "+180 days", text: REGISTRATION_POLICY.extension },
-              ].map((item) => (
-                <div key={item.mark} className="flex items-start gap-2.5">
-                  <span className="shrink-0 rounded-md border border-[#a67816] bg-white px-2 py-0.5 text-xs font-bold text-[#800018]">
-                    {item.mark}
-                  </span>
-                  <p className="text-xs leading-5 text-gray-700">{item.text}</p>
-                </div>
-              ))}
-            </div>
             <Stepper current={step} onJump={jumpTo} />
           </div>
 
