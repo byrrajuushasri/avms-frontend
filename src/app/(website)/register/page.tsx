@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import AdminDialog, {
   type AdminDialogOptions,
 } from "@/components/admin/AdminDialog";
-import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
 import { REGISTRATION_POLICY } from "@/lib/matrimony-registrations";
 import {
   getCountries,
@@ -724,7 +723,7 @@ function Stepper({
   onJump: (index: number) => void;
 }) {
   return (
-    <div className="mb-8">
+    <div className="mb-6">
       <div className="flex items-center justify-between gap-1">
         {steps.map((item, index) => {
           const Icon = item.icon;
@@ -1793,25 +1792,38 @@ export default function RegisterPage() {
       <FaHeart className="absolute bottom-24 right-16 text-8xl text-rose-300 opacity-20 app:hidden" />
 
       {/* ================= MAIN CARD ================= */}
-      <div className="relative z-10 flex justify-center px-4 py-10 sm:px-6 app:px-6! app:pb-10! app:pt-0!">
+      <div className="relative z-10 flex justify-center px-4 py-6 sm:px-6 sm:py-8 app:px-6! app:pb-10! app:pt-0!">
         <div
           ref={topRef}
           className="w-full max-w-4xl scroll-mt-4 rounded-3xl border border-pink-100 bg-white/95 p-5 shadow-[0_20px_60px_rgba(233,30,99,0.12)] backdrop-blur sm:p-8 lg:p-10 app:rounded-none! app:border-0! app:bg-white! app:p-0! app:shadow-none! app:backdrop-blur-none!"
         >
           {/* HEADER (website) */}
-          <div className="mb-8 text-center app:hidden">
-            <h2 className="text-2xl font-bold text-[#8B1E3F] sm:text-3xl">
+          <div className="mb-4 text-center app:hidden">
+            <h2 className="text-xl font-bold text-[#8B1E3F] sm:text-2xl">
               Matrimonial Biodata
             </h2>
 
-            <p className="mt-2 text-sm text-gray-500">
+            <p className="mt-1 text-xs text-gray-500 sm:text-sm">
               Complete your Matrimonial profile. Membership registration is
               separate.
             </p>
           </div>
 
           <div className="web-only">
-            <RegistrationPolicy compact className="mb-8" />
+            {/* Policy: one slim strip so the form starts higher. */}
+            <div className="mb-5 grid gap-2 rounded-xl border border-[#a67816]/40 bg-[#fffaf0] px-3 py-2.5 sm:grid-cols-2 sm:gap-4">
+              {[
+                { mark: "99 days", text: REGISTRATION_POLICY.free },
+                { mark: "+180 days", text: REGISTRATION_POLICY.extension },
+              ].map((item) => (
+                <div key={item.mark} className="flex items-start gap-2.5">
+                  <span className="shrink-0 rounded-md border border-[#a67816] bg-white px-2 py-0.5 text-xs font-bold text-[#800018]">
+                    {item.mark}
+                  </span>
+                  <p className="text-xs leading-5 text-gray-700">{item.text}</p>
+                </div>
+              ))}
+            </div>
             <Stepper current={step} onJump={jumpTo} />
           </div>
 
