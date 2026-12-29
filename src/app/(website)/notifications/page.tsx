@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Bell, Check, Eye, Heart, Send } from "lucide-react";
 
+import PushCard from "@/components/app/PushCard";
 import { useMemberAccount } from "@/components/app/useMemberAccount";
 import {
   acceptMemberRequest,
@@ -148,6 +149,8 @@ export default function NotificationsPage() {
             Refresh
           </button>
         </div>
+
+        <PushCard />
 
         {(error || message) && (
           <p

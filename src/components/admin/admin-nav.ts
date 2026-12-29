@@ -1,4 +1,5 @@
 import {
+  BellRing,
   Building2,
   CalendarCheck2,
   CalendarDays,
@@ -77,6 +78,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: MousePointerClick,
         roles: MANAGER_ROLES,
         keywords: ["traffic", "visitors", "website visits", "sources", "instagram", "whatsapp", "live"],
+      },
+      {
+        name: "Send Notification",
+        href: "/admin/notifications",
+        icon: BellRing,
+        roles: ["super_admin"],
+        keywords: ["push", "notification", "alert", "broadcast", "message members", "phone"],
       },
       {
         name: "Activity Logs",

@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { IconType } from "react-icons";
 
+import { stopPushOnLogout } from "@/lib/push";
+
 import {
   FaBars,
   FaChevronDown,
@@ -102,6 +104,7 @@ export default function Header() {
   }, [pathname]);
 
   const handleLogout = () => {
+    stopPushOnLogout();
     localStorage.removeItem("access_token");
     localStorage.removeItem("user");
     setProfileHref(null);

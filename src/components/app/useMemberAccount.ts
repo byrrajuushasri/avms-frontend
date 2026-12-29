@@ -2,6 +2,7 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
+import { stopPushOnLogout } from "@/lib/push";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 
 const BACKEND_URL =
@@ -62,6 +63,7 @@ export function useMemberAccount(): MemberAccount {
 }
 
 export function logoutMember() {
+  stopPushOnLogout();
   localStorage.removeItem("access_token");
   localStorage.removeItem("user");
   window.dispatchEvent(new Event(ACCOUNT_EVENT));
