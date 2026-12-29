@@ -15,11 +15,19 @@ export const SITE_KEYWORDS = [
   "Arya Vysya Free Matrimony Website",
 ];
 
-export const getSiteUrl = () =>
-  new URL(
+export const getSiteUrl = () => {
+  const url = new URL(
     process.env.NEXT_PUBLIC_SITE_URL ||
       "https://www.aaryavysyamahasabha.com"
   );
+  // The bare domain answers with a 308 redirect to www. WhatsApp does not
+  // follow it for link-preview images and shows only a blurry thumbnail, so
+  // always point canonical / og:image URLs straight at www.
+  if (url.hostname === "aaryavysyamahasabha.com") {
+    url.hostname = "www.aaryavysyamahasabha.com";
+  }
+  return url;
+};
 
 export function createPageMetadata({
   title,
