@@ -36,8 +36,8 @@ import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
 
 const APP_HOME = "/app";
-/** Maroon app bar. */
-const APP_BAR_COLOR = "#800018";
+/** Light biscuit app bar with maroon text. */
+const APP_BAR_COLOR = "#f7ead3";
 /** System bars (status + Android navigation bar) in the app: white. */
 const SYSTEM_BAR_COLOR = "#ffffff";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
@@ -190,7 +190,7 @@ export default function AppShell() {
     <div className="app-only">
       {/* TOP APP BAR */}
       <header
-        className="fixed inset-x-0 top-0 z-[9000] text-white"
+        className="fixed inset-x-0 top-0 z-[9000] border-b border-[#ead6b4] text-[#800018]"
         style={{
           backgroundColor: APP_BAR_COLOR,
           paddingTop: "env(safe-area-inset-top, 0px)",
@@ -204,13 +204,13 @@ export default function AppShell() {
               alt=""
               width={48}
               height={48}
-              className="h-12 w-12 rounded-full border-[3px] border-white bg-white"
+              className="h-12 w-12 rounded-full border-2 border-[#d9b97a] bg-white"
             />
           ) : (
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.replace(APP_HOME))}
-              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-[#800018] hover:bg-[#800018]/10"
               aria-label="Back"
             >
               <ArrowLeft className="h-6 w-6" />
@@ -222,7 +222,7 @@ export default function AppShell() {
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10"
+            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#800018] hover:bg-[#800018]/10"
             aria-label="Menu"
           >
             <Menu className="h-7 w-7" strokeWidth={2.25} />

@@ -1010,7 +1010,7 @@ export default function MatchesPage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="text-[19px] font-bold leading-tight text-[#2a0f14]">{member.name}</h3>
+            <h3 className="text-[17px] font-semibold leading-snug text-[#2a0f14]">{member.name}</h3>
             <p className="mt-1 text-[15px] text-gray-600">
               {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
             </p>
