@@ -245,7 +245,7 @@ export default function AppShell() {
             const Icon = tab.icon;
             const inner = (
               <>
-                <Icon className="h-6 w-6" strokeWidth={active ? 2.4 : 1.9} />
+                <Icon className="h-6 w-6 text-[#6b5558]" strokeWidth={active ? 2.4 : 1.9} />
                 <span className={`text-[12px] leading-none ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
               </>
             );

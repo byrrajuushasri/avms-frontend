@@ -14,9 +14,12 @@
 html[data-app] { background: #fff; }
 [data-app] body {
   background: #fff;
+  font-family: var(--font-inter), var(--font-telugu), system-ui, sans-serif;
   overscroll-behavior-y: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* One font family across the app (no serif headings). */
+[data-app] .font-serif { font-family: inherit; }
 @keyframes app-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 

@@ -1,8 +1,19 @@
 
 import type { Viewport } from "next";
+import { Inter, Noto_Sans_Telugu } from "next/font/google";
 import "./globals.css";
 import { getSiteUrl, SITE_KEYWORDS } from "@/lib/seo";
 import { APP_MODE_SCRIPT } from "@/lib/app-mode";
+
+// App fonts: Inter for English, Noto Sans Telugu for Telugu. Self-hosted by
+// next/font; used in the installed app (see globals.css), so not preloaded.
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter", preload: false });
+const notoTelugu = Noto_Sans_Telugu({
+  subsets: ["telugu"],
+  display: "swap",
+  variable: "--font-telugu",
+  preload: false,
+});
 
 /** Browser / installed-app bar colour (matches the site header). */
 export const viewport: Viewport = {
@@ -76,7 +87,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="te" suppressHydrationWarning>
+    <html lang="te" suppressHydrationWarning className={`${inter.variable} ${notoTelugu.variable}`}>
       <head>
         {/* Installed app: mark <html data-app> before the first paint. */}
         <script dangerouslySetInnerHTML={{ __html: APP_MODE_SCRIPT }} />
