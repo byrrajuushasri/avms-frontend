@@ -1022,13 +1022,7 @@ export default function MatchesPage() {
                 </Fragment>
               ))}
               <dt className="text-gray-500">Gotram</dt>
-              <dd className="min-w-0 text-[#2a0f14]">
-                <span className="block break-words">{member.fatherGotram}</span>
-                <span className="block break-words">
-                  <span className="text-gray-500">Mother: </span>
-                  {member.motherGotram}
-                </span>
-              </dd>
+              <dd className="min-w-0 break-words text-[#2a0f14]">{member.fatherGotram}</dd>
             </dl>
           </div>
         </div>
