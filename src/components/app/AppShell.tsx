@@ -6,9 +6,9 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import type { IconType } from "react-icons";
 import {
   ArrowLeft,
+  Bell,
   Ellipsis,
   LogIn,
-  LogOut,
   Menu,
   UserPlus,
   UserRound,
@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
+  FaBell,
   FaChevronRight,
   FaEnvelope,
   FaInstagram,
@@ -34,6 +35,7 @@ import { isAppMode } from "@/lib/app-mode";
 import { WHATSAPP_NUMBER, WHATSAPP_TEXT } from "@/components/WhatsAppButton";
 import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
+import { fetchMemberRequests, REQUESTS_CHANGED_EVENT } from "@/lib/member-requests";
 
 const APP_HOME = "/app";
 /** White app bar with maroon text (same as the bottom tabs). */
@@ -49,12 +51,15 @@ interface Tab {
   /** Paths (prefixes) that make this tab active. */
   match: string[];
   onClick?: () => void;
+  /** Small red count on the icon. */
+  badge?: number;
 }
 
 const TITLES: [string, string][] = [
   ["/app", "Aarya Vysya Matrimony"],
   ["/search", "Profiles"],
   ["/profile", "Profile"],
+  ["/notifications", "Notifications"],
   ["/register-success", "Registration"],
   ["/register", "Register"],
   ["/login", "Login"],
@@ -123,6 +128,30 @@ export default function AppShell() {
     }
   };
 
+  // New interest requests: count for the Notifications tab badge.
+  const [newRequests, setNewRequests] = useState(0);
+  useEffect(() => {
+    if (!account.loggedIn || !isAppMode()) return;
+    let cancelled = false;
+    const refresh = () => {
+      const token = localStorage.getItem("access_token");
+      if (!token) return;
+      fetchMemberRequests(token)
+        .then(({ received }) => {
+          if (!cancelled) setNewRequests(received.filter((request) => request.status === "Pending").length);
+        })
+        .catch(() => {
+          // The badge is optional.
+        });
+    };
+    refresh();
+    window.addEventListener(REQUESTS_CHANGED_EVENT, refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(REQUESTS_CHANGED_EVENT, refresh);
+    };
+  }, [account.loggedIn, pathname]);
+
   const logout = () => {
     logoutMember();
     setSheetOpen(false);
@@ -143,7 +172,13 @@ export default function AppShell() {
         ...(account.profileHref
           ? [{ label: "My profile", href: account.profileHref, icon: UserRound, match: [account.profileHref] }]
           : []),
-        { label: "Log out", icon: LogOut, match: [], onClick: logout },
+        {
+          label: "Notifications",
+          href: "/notifications",
+          icon: Bell,
+          match: ["/notifications"],
+          badge: newRequests,
+        },
         moreTab,
       ]
     : [
@@ -167,6 +202,7 @@ export default function AppShell() {
       ? [
           { label: "Search Profiles", icon: FaUsers, href: "/search" },
           ...(account.profileHref ? [{ label: "My Profile", icon: FaUserCircle, href: account.profileHref }] : []),
+          { label: "Notifications", icon: FaBell, href: "/notifications" },
         ]
       : [
           { label: "Free Registration", icon: FaUserPlus, href: "/register" },
@@ -217,7 +253,7 @@ export default function AppShell() {
             </button>
           )}
           <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight text-[#6b5558]">
-            {titleFor(pathname)}
+            {account.profileHref && pathname === account.profileHref ? "My profile" : titleFor(pathname)}
           </h1>
           <button
             type="button"
@@ -245,7 +281,14 @@ export default function AppShell() {
             const Icon = tab.icon;
             const inner = (
               <>
-                <Icon className="h-6 w-6 text-[#6b5558]" strokeWidth={active ? 2.4 : 1.9} />
+                <span className="relative">
+                  <Icon className="h-6 w-6 text-[#6b5558]" strokeWidth={active ? 2.4 : 1.9} />
+                  {tab.badge ? (
+                    <span className="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#d81b3c] px-1 text-[10px] font-bold leading-none text-white">
+                      {tab.badge > 9 ? "9+" : tab.badge}
+                    </span>
+                  ) : null}
+                </span>
                 <span className={`text-[12px] leading-none ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
               </>
             );

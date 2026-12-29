@@ -1524,7 +1524,7 @@ export default function MatchesPage() {
       <div className="mx-auto max-w-5xl px-5 pt-2 sm:px-6">
         {/* TABS */}
         {loggedInUser && (
-          <div role="tablist" aria-label="Profiles" className="flex justify-between gap-2 overflow-x-auto border-b border-[#e7dfe0] sm:justify-start sm:gap-8">
+          <div role="tablist" aria-label="Profiles" className="flex justify-between border-b border-[#e7dfe0] sm:justify-start sm:gap-8">
             {tabs.map((item) => {
               const active = tab === item.id;
               return (
@@ -1537,13 +1537,13 @@ export default function MatchesPage() {
                     setTab(item.id);
                     setCurrentPage(1);
                   }}
-                  className={`relative flex shrink-0 items-center gap-2 px-1 py-4 text-[16px] transition ${
+                  className={`relative flex min-w-0 items-center justify-center gap-1 whitespace-nowrap px-0.5 py-3.5 text-[13px] transition min-[380px]:text-[15px] sm:gap-2 sm:px-1 sm:text-[16px] ${
                     active ? "font-bold text-[#800018]" : "font-semibold text-gray-600"
                   }`}
                 >
                   {item.label}
                   {item.count !== undefined && (
-                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#f8e9eb] px-1.5 text-xs font-bold text-[#800018]">
+                    <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#f8e9eb] px-1 text-[10px] font-bold text-[#800018] min-[380px]:h-5 min-[380px]:min-w-5 min-[380px]:text-[11px]">
                       {item.count}
                     </span>
                   )}

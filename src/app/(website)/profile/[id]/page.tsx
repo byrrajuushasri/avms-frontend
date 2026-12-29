@@ -12,6 +12,8 @@ import { useParams, useRouter } from "next/navigation";
 
 import ProfileGallery from "@/components/ProfileGallery";
 import ProfileInfo from "@/components/ProfileInfo";
+import AppProfileDetails from "@/components/app/AppProfileDetails";
+import { Camera, Check } from "lucide-react";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 
 interface Profile {
@@ -209,6 +211,17 @@ export default function ProfilePage() {
   const [saveMessage, setSaveMessage] = useState("");
   const [selectedPhoto, setSelectedPhoto] = useState<File | null>(null);
   const [newPassword, setNewPassword] = useState("");
+  // Preview of a newly chosen photo (app edit form).
+  const selectedPhotoUrl = useMemo(
+    () => (selectedPhoto ? URL.createObjectURL(selectedPhoto) : null),
+    [selectedPhoto]
+  );
+  useEffect(
+    () => () => {
+      if (selectedPhotoUrl) URL.revokeObjectURL(selectedPhotoUrl);
+    },
+    [selectedPhotoUrl]
+  );
 
   // =========================================================
   // BACKEND URL
@@ -629,7 +642,154 @@ const response = await fetch(apiUrl, {
   // PAGE
   // =========================================================
 
-  return (
+  const onPhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    if (file && file.size > 5 * 1024 * 1024) {
+      setSaveError("Profile photo must be 5 MB or smaller.");
+      event.target.value = "";
+      setSelectedPhoto(null);
+      return;
+    }
+    setSaveError("");
+    setSelectedPhoto(file);
+  };
+
+  const cancelEditing = () => {
+    setIsEditing(false);
+    setSaveError("");
+  };
+
+  // Installed app: edit form in the app style.
+  const appInputClass =
+    "mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+
+  const appEditForm = (
+    <form onSubmit={handleProfileSave} className="app-edit-form min-h-screen bg-[#fbf8f8]">
+      <div className="mx-auto max-w-2xl space-y-4 px-5 pt-4 pb-4">
+        <section className="rounded-2xl border border-[#ece4e5] bg-white p-4">
+          <h2 className="text-[15px] font-bold text-[#6b5558]">Photo & password</h2>
+          <div className="mt-3 flex items-center gap-4 border-t border-[#efe7e8] pt-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={selectedPhotoUrl || imageUrl}
+              alt="Profile"
+              className="h-20 w-20 shrink-0 rounded-full border border-[#ece4e5] bg-[#f3eded] object-cover object-top"
+            />
+            <div className="min-w-0 flex-1">
+              <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#800018] px-4 text-[15px] font-bold text-[#800018]">
+                <Camera className="h-4 w-4" />
+                Change photo
+                <input type="file" accept="image/*" onChange={onPhotoChange} className="sr-only" />
+              </label>
+              <p className="mt-1.5 truncate text-xs text-gray-500">
+                {selectedPhoto ? `Selected: ${selectedPhoto.name}` : "JPG or PNG, up to 5 MB"}
+              </p>
+            </div>
+          </div>
+          <label className="mt-4 block text-[15px] font-semibold text-gray-800">
+            New password
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              minLength={6}
+              autoComplete="new-password"
+              placeholder="Leave empty to keep current"
+              className={`${appInputClass} h-12`}
+            />
+          </label>
+        </section>
+
+        {profileFieldGroups.map((group) => (
+          <section key={group.title} className="rounded-2xl border border-[#ece4e5] bg-white p-4">
+            <h2 className="text-[15px] font-bold text-[#6b5558]">{group.title}</h2>
+            <div className="mt-3 space-y-4 border-t border-[#efe7e8] pt-3">
+              {group.fields.map((key) => {
+                const field = editableProfileFields.find((item) => item.key === key);
+                if (!field) return null;
+                const update = (value: string) =>
+                  setEditValues((current) => ({ ...current, [field.key]: value }));
+                return (
+                  <label key={field.key} className="block text-[15px] font-semibold text-gray-800">
+                    {field.label}
+                    {field.multiline ? (
+                      <textarea
+                        value={editValues[field.key] ?? ""}
+                        onChange={(event) => update(event.target.value)}
+                        rows={3}
+                        className={`${appInputClass} resize-y py-3`}
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={editValues[field.key] ?? ""}
+                        onChange={(event) => update(event.target.value)}
+                        className={`${appInputClass} h-12`}
+                      />
+                    )}
+                  </label>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        {saveError && (
+          <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {saveError}
+          </p>
+        )}
+      </div>
+
+      {/* Save bar stays visible above the bottom tabs. */}
+      <div
+        className="sticky z-10 border-t border-[#ece4e5] bg-white/95 backdrop-blur"
+        style={{ bottom: "calc(68px + env(safe-area-inset-bottom, 0px))" }}
+      >
+        <div className="mx-auto grid max-w-2xl grid-cols-[1fr_2fr] gap-3 px-5 py-3">
+          <button
+            type="button"
+            onClick={cancelEditing}
+            disabled={saving}
+            className="h-12 rounded-lg border border-gray-300 text-[15px] font-bold text-[#6b5558] disabled:opacity-60"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#800018] text-[15px] font-bold text-white disabled:opacity-60"
+          >
+            <Check className="h-5 w-5" />
+            {saving ? "Saving…" : "Save changes"}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+
+  const appView = isEditing ? (
+    appEditForm
+  ) : (
+    <AppProfileDetails
+      profile={profile}
+      imageUrl={imageUrl}
+      canEdit={canEditProfile}
+      onEdit={startEditing}
+      ownExtras={
+        <>
+          {saveMessage && (
+            <p role="status" className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
+              {saveMessage}
+            </p>
+          )}
+          {canEditProfile && <MyRegistrationCard />}
+        </>
+      }
+    />
+  );
+
+  const webView = (
     <main className="min-h-screen bg-white">
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -873,5 +1033,12 @@ const response = await fetch(apiUrl, {
       </div>
 
     </main>
+  );
+
+  return (
+    <>
+      <div className="web-only">{webView}</div>
+      <div className="app-only">{appView}</div>
+    </>
   );
 }
