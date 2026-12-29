@@ -13,6 +13,7 @@ import { useParams, useRouter } from "next/navigation";
 import ProfileGallery from "@/components/ProfileGallery";
 import ProfileInfo from "@/components/ProfileInfo";
 import AppProfileDetails from "@/components/app/AppProfileDetails";
+import { ACCOUNT_EVENT } from "@/components/app/useMemberAccount";
 import { Camera, Check } from "lucide-react";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 
@@ -318,6 +319,16 @@ export default function ProfilePage() {
         ...currentProfile,
         ...result.data,
       }));
+      // Keep the saved login user's photo in step (app "You" tab avatar).
+      if (result.data.photo !== undefined) {
+        try {
+          const stored = JSON.parse(localStorage.getItem("user") || "{}");
+          localStorage.setItem("user", JSON.stringify({ ...stored, photo: result.data.photo }));
+          window.dispatchEvent(new Event(ACCOUNT_EVENT));
+        } catch {
+          // The avatar refreshes on the next login.
+        }
+      }
       setIsEditing(false);
       setSaveMessage("Your profile was updated successfully.");
     } catch (saveError) {
@@ -783,7 +794,7 @@ const response = await fetch(apiUrl, {
               {saveMessage}
             </p>
           )}
-          {canEditProfile && <MyRegistrationCard />}
+          {canEditProfile && <MyRegistrationCard variant="app" />}
         </>
       }
     />

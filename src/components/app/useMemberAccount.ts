@@ -2,13 +2,22 @@
 
 import { useMemo, useSyncExternalStore } from "react";
 
+import { getStorageImageUrl } from "@/lib/storage-image-url";
+
+const BACKEND_URL =
+  process.env.NEXT_PUBLIC_BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://avms-backend-production.up.railway.app";
+
 export interface MemberAccount {
   loggedIn: boolean;
   firstName: string;
   profileHref: string | null;
+  /** The member's own photo (bottom-tab avatar), if any. */
+  photoUrl: string | null;
 }
 
-const ACCOUNT_EVENT = "avms-account-change";
+export const ACCOUNT_EVENT = "avms-account-change";
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener("storage", onChange);
@@ -32,7 +41,7 @@ const snapshot = () => {
 export function useMemberAccount(): MemberAccount {
   const raw = useSyncExternalStore(subscribe, snapshot, () => "");
   return useMemo(() => {
-    if (!raw) return { loggedIn: false, firstName: "", profileHref: null };
+    if (!raw) return { loggedIn: false, firstName: "", profileHref: null, photoUrl: null };
     try {
       const user = JSON.parse(raw) as Record<string, unknown>;
       const isMember = user?.account_type === "matrimonial";
@@ -42,9 +51,12 @@ export function useMemberAccount(): MemberAccount {
         loggedIn: isMember,
         firstName: name.split(/\s+/)[0] || "",
         profileHref: isMember && id != null ? `/profile/${encodeURIComponent(String(id))}` : null,
+        photoUrl: isMember
+          ? getStorageImageUrl(typeof user?.photo === "string" ? user.photo : null, BACKEND_URL)
+          : null,
       };
     } catch {
-      return { loggedIn: false, firstName: "", profileHref: null };
+      return { loggedIn: false, firstName: "", profileHref: null, photoUrl: null };
     }
   }, [raw]);
 }

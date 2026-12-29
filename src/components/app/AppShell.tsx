@@ -53,6 +53,8 @@ interface Tab {
   onClick?: () => void;
   /** Small red count on the icon. */
   badge?: number;
+  /** Round photo instead of the icon (the member's own "You" tab). */
+  avatar?: string | null;
 }
 
 const TITLES: [string, string][] = [
@@ -170,7 +172,15 @@ export default function AppShell() {
     ? [
         profilesTab,
         ...(account.profileHref
-          ? [{ label: "My profile", href: account.profileHref, icon: UserRound, match: [account.profileHref] }]
+          ? [
+              {
+                label: "You",
+                href: account.profileHref,
+                icon: UserRound,
+                match: [account.profileHref],
+                avatar: account.photoUrl,
+              },
+            ]
           : []),
         {
           label: "Notifications",
@@ -282,7 +292,24 @@ export default function AppShell() {
             const inner = (
               <>
                 <span className="relative">
-                  <Icon className="h-6 w-6 text-[#6b5558]" strokeWidth={active ? 2.4 : 1.9} />
+                  {tab.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={tab.avatar}
+                      alt=""
+                      width={28}
+                      height={28}
+                      className={`block h-7 w-7 rounded-full bg-[#f3eded] object-cover object-top ${
+                        active ? "ring-2 ring-[#800018] ring-offset-1" : "ring-1 ring-[#d9cfd0]"
+                      }`}
+                      onError={(event) => {
+                        event.currentTarget.onerror = null;
+                        event.currentTarget.src = "/images/default-profile.jpg";
+                      }}
+                    />
+                  ) : (
+                    <Icon className="h-6 w-6 text-[#6b5558]" strokeWidth={active ? 2.4 : 1.9} />
+                  )}
                   {tab.badge ? (
                     <span className="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#d81b3c] px-1 text-[10px] font-bold leading-none text-white">
                       {tab.badge > 9 ? "9+" : tab.badge}
