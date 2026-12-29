@@ -16,7 +16,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  FaBell,
   FaChevronRight,
   FaEnvelope,
   FaInstagram,
@@ -25,9 +24,7 @@ import {
   FaShieldAlt,
   FaSignInAlt,
   FaSignOutAlt,
-  FaUserCircle,
   FaUserPlus,
-  FaUsers,
   FaWhatsapp,
 } from "react-icons/fa";
 
@@ -209,11 +206,7 @@ export default function AppShell() {
     iconStyle?: React.CSSProperties;
   }[] = [
     ...(account.loggedIn
-      ? [
-          { label: "Search Profiles", icon: FaUsers, href: "/search" },
-          ...(account.profileHref ? [{ label: "My Profile", icon: FaUserCircle, href: account.profileHref }] : []),
-          { label: "Notifications", icon: FaBell, href: "/notifications" },
-        ]
+      ? []
       : [
           { label: "Free Registration", icon: FaUserPlus, href: "/register" },
           { label: "Login", icon: FaSignInAlt, href: "/login" },

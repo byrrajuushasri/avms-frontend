@@ -3,11 +3,60 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import {
-  FaPhoneAlt,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaClock,
-} from "react-icons/fa";
+  CalendarDays,
+  CheckCircle2,
+  Clock3,
+  Mail,
+  MapPin,
+  Navigation,
+  Phone,
+  Send,
+  AlertCircle,
+} from "lucide-react";
+import { FaInstagram, FaWhatsapp } from "react-icons/fa";
+
+import { WHATSAPP_NUMBER, WHATSAPP_TEXT } from "@/components/WhatsAppButton";
+import { INSTAGRAM_URL } from "@/components/Header";
+
+const PHONE_DISPLAY = "+91 92461 19408";
+const PHONE_LINK = "tel:+919246119408";
+const EMAIL = "beldaguru@gmail.com";
+const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_TEXT)}`;
+const MAP_EMBED = "https://maps.google.com/maps?q=17.3472834,78.5177906&z=16&output=embed";
+const MAP_LINK =
+  "https://www.google.com/maps/place/17%C2%B020'50.2%22N+78%C2%B031'04.1%22E/@17.3472834,78.5152157,831m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d17.3472834!4d78.5177906";
+
+const QUICK_ACTIONS = [
+  {
+    label: "Call us",
+    value: PHONE_DISPLAY,
+    hint: "Tap to call",
+    href: PHONE_LINK,
+    icon: Phone,
+    tone: "bg-[#800018] text-white",
+  },
+  {
+    label: "WhatsApp",
+    value: PHONE_DISPLAY,
+    hint: "Chat with us",
+    href: WHATSAPP_URL,
+    icon: FaWhatsapp,
+    tone: "bg-[#25D366] text-white",
+    external: true,
+  },
+  {
+    label: "Email",
+    value: EMAIL,
+    hint: "We reply soon",
+    href: `mailto:${EMAIL}`,
+    icon: Mail,
+    tone: "bg-[#a67816] text-white",
+  },
+] as const;
+
+const inputClass =
+  "mt-1.5 w-full rounded-xl border border-[#e6dcdc] bg-[#fdfbfb] px-4 py-3 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:bg-white focus:ring-4 focus:ring-[#800018]/10";
+const labelClass = "block text-sm font-semibold text-[#4a3437]";
 
 export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
@@ -54,7 +103,7 @@ export default function ContactPage() {
       form.reset();
       setMessageStatus({
         type: "success",
-        text: "Your message has been sent to our team.",
+        text: "Thank you! Your message has been sent to our team.",
       });
     } catch (error) {
       setMessageStatus({
@@ -70,289 +119,222 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="bg-gradient-to-b from-[#fffaf0] via-white to-white ">
-
-      {/* Hero Section */}
-
-      <section className=" py-10">
-
-        <div className="max-w-7xl mx-auto px-6 text-center">
-
-          <h1 className="text-2xl font-bold text-[#800018]">
-            Contact Us
-          </h1>
-
-
-        </div>
-
+    <main className="bg-[#fbf8f6] pb-14 app:bg-[#fbf8f8] app:pb-6">
+      {/* HERO (website) */}
+      <section
+        className="relative overflow-hidden px-5 pb-20 pt-10 text-center text-white sm:pb-24 sm:pt-14 app:hidden"
+        style={{ backgroundImage: "linear-gradient(150deg, #5a0012 0%, #800018 55%, #9b2a40 100%)" }}
+      >
+        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border-[28px] border-white/[0.06]" />
+        <div className="pointer-events-none absolute -bottom-24 -left-12 h-72 w-72 rounded-full border-[32px] border-[#e7c875]/10" />
+        <p className="relative inline-flex items-center gap-2 rounded-full border border-[#e7c875]/50 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#ffe7a8]">
+          We&apos;re here to help
+        </p>
+        <h1 className="relative mt-4 font-serif text-3xl font-bold sm:text-4xl">Contact Us</h1>
+        <p className="relative mx-auto mt-3 max-w-xl text-sm leading-6 text-white/85 sm:text-base">
+          Questions about matrimony registration, membership or our events? Call, WhatsApp or write to us. We are happy to help.
+        </p>
       </section>
 
-      {/* Contact Section */}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {/* QUICK ACTIONS */}
+        <section className="relative -mt-12 grid grid-cols-3 gap-3 sm:-mt-14 sm:gap-5 app:mt-4!">
+          {QUICK_ACTIONS.map((action) => {
+            const Icon = action.icon;
+            return (
+              <a
+                key={action.label}
+                href={action.href}
+                target={"external" in action ? "_blank" : undefined}
+                rel={"external" in action ? "noopener noreferrer" : undefined}
+                className="group flex flex-col items-center gap-2 rounded-2xl border border-[#efe4e4] bg-white px-2 py-4 text-center shadow-[0_10px_30px_rgba(90,0,18,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(90,0,18,0.14)] sm:items-start sm:gap-4 sm:p-6 sm:text-left app:shadow-none"
+              >
+                <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl ${action.tone}`}>
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-bold text-[#2a0f14] sm:text-xs sm:font-semibold sm:uppercase sm:tracking-wide sm:text-[#a67816]">{action.label}</span>
+                  <span className="mt-0.5 hidden truncate text-base font-bold text-[#2a0f14] sm:block">{action.value}</span>
+                  <span className="mt-0.5 hidden text-xs text-gray-500 group-hover:text-[#800018] sm:block">{action.hint} →</span>
+                </span>
+              </a>
+            );
+          })}
+        </section>
 
-      <section className="py-5">
+        <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-5 lg:gap-8 app:mt-4">
+          {/* FORM */}
+          <section className="rounded-3xl border border-[#efe4e4] bg-white p-5 shadow-[0_10px_30px_rgba(90,0,18,0.06)] sm:p-8 lg:col-span-3 app:rounded-2xl app:p-4 app:shadow-none">
+            <div className="flex items-start gap-3">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f8e9eb] text-[#800018]">
+                <Send className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-serif text-xl font-bold text-[#800018] sm:text-2xl">Send us a message</h2>
+                <p className="mt-0.5 text-sm text-gray-500">Fill in the form and our team will get back to you.</p>
+              </div>
+            </div>
 
-        <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12">
-
-          {/* Contact Form */}
-
-          <div className="bg-white rounded-3xl shadow-xl p-8">
-
-            <h2 className="text-2xl font-bold text-[#800018] mb-8">
-              Send Us a Message
-            </h2>
-
-            <form className="space-y-5" onSubmit={handleSubmit}>
-
-              <input
-                type="text"
-                name="name"
-                placeholder="Full Name"
-                required
-                maxLength={150}
-                className="w-full border border-gray-300 rounded-xl p-4 outline-none focus:border-[#800018]"
-              />
-
-              <input
-                type="email"
-                name="email"
-                placeholder="Email Address"
-                required
-                maxLength={150}
-                className="w-full border border-gray-300 rounded-xl p-4 outline-none focus:border-[#800018]"
-              />
-
-              <input
-                type="text"
-                name="mobile"
-                placeholder="Mobile Number"
-                maxLength={30}
-                className="w-full border border-gray-300 rounded-xl p-4 outline-none focus:border-[#800018]"
-              />
-
-              <input
-                type="text"
-                name="subject"
-                placeholder="Subject"
-                required
-                maxLength={200}
-                className="w-full border border-gray-300 rounded-xl p-4 outline-none focus:border-[#800018]"
-              />
-
-              <textarea
-                rows={5}
-                name="message"
-                placeholder="Your Message"
-                required
-                maxLength={10000}
-                className="w-full border border-gray-300 rounded-xl p-4 outline-none focus:border-[#800018]"
-              />
+            <form className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+              <label className={labelClass}>
+                Full name <span className="text-[#800018]">*</span>
+                <input type="text" name="name" placeholder="Your name" required maxLength={150} className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                Mobile number
+                <input type="tel" name="mobile" placeholder="10-digit mobile" maxLength={30} className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                Email address <span className="text-[#800018]">*</span>
+                <input type="email" name="email" placeholder="you@example.com" required maxLength={150} className={inputClass} />
+              </label>
+              <label className={labelClass}>
+                Subject <span className="text-[#800018]">*</span>
+                <input type="text" name="subject" placeholder="How can we help?" required maxLength={200} className={inputClass} />
+              </label>
+              <label className={`${labelClass} sm:col-span-2`}>
+                Message <span className="text-[#800018]">*</span>
+                <textarea
+                  rows={5}
+                  name="message"
+                  placeholder="Write your message…"
+                  required
+                  maxLength={10000}
+                  className={`${inputClass} resize-y`}
+                />
+              </label>
 
               {messageStatus && (
                 <p
                   role="status"
-                  className={
-                    messageStatus.type === "success"
-                      ? "text-sm text-green-700"
-                      : "text-sm text-red-600"
-                  }
+                  className={`flex items-start gap-2 rounded-xl px-4 py-3 text-sm sm:col-span-2 ${
+                    messageStatus.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-700"
+                  }`}
                 >
+                  {messageStatus.type === "success" ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  ) : (
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  )}
                   {messageStatus.text}
                 </p>
               )}
 
-              <div className="flex justify-center">
+              <div className="sm:col-span-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="mx-auto bg-[#800018] hover:bg-[#600012] text-white px-5 py-2.5 text-sm rounded-lg font-semibold transition disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl px-8 text-[15px] font-bold text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                  style={{ backgroundImage: "linear-gradient(180deg, #a3162f, #6b0016)" }}
                 >
-                  {submitting ? "Sending..." : "Send Message"}
+                  <Send className="h-4 w-4" />
+                  {submitting ? "Sending…" : "Send message"}
                 </button>
               </div>
-
             </form>
+          </section>
 
-          </div>
-
-          {/* Contact Details */}
-
-          <div>
-
-            <h2 className="text-2xl font-bold text-[#800018] mb-8">
-              Contact Information
-            </h2>
-
-            <div className="space-y-6">
-
-              <div className="bg-white rounded-2xl shadow-lg p-6 flex gap-5">
-
-                <div className="bg-[#800018]/10 w-14 h-14 rounded-full flex items-center justify-center text-[#800018] text-xl">
-                  <FaPhoneAlt />
+          {/* OFFICE + MEETING DAY + SOCIAL */}
+          <aside className="space-y-5 lg:col-span-2 app:space-y-4">
+            <section className="rounded-3xl border border-[#efe4e4] bg-white p-5 shadow-[0_10px_30px_rgba(90,0,18,0.06)] sm:p-6 app:rounded-2xl app:p-4 app:shadow-none">
+              <div className="flex items-start gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f8e9eb] text-[#800018]">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-[#a67816]">Office</h2>
+                  <p className="mt-1 font-bold text-[#800018]">Champapet Aaryavysya Sangam</p>
+                  <p className="text-sm font-medium text-gray-700">Parichaya Vedica Vibhagam</p>
                 </div>
-
-                <div>
-
-                  <h3 className="font-bold text-lg">
-                    Phone
-                  </h3>
-
-                  <p className="text-gray-500">
-                    +91 92461 19408
-                  </p>
-
-                </div>
-
               </div>
+              <address className="mt-4 rounded-2xl bg-[#fbf8f6] p-4 text-sm not-italic leading-6 text-gray-700">
+                BVB Dhamam, 17-1-383/N/80/A/60, Brindavan Colony
+                <br />
+                Vaishali Nagar Post, Saroornagar Mandal, Ranga Reddy Dist.
+                <br />
+                <span className="font-semibold text-gray-900">Aaryavysya Mahasabha Telangana · Hyderabad – 500079</span>
+              </address>
+              <a
+                href={MAP_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#800018] text-sm font-bold text-[#800018] transition hover:bg-[#800018] hover:text-white"
+              >
+                <Navigation className="h-4 w-4" /> Get directions
+              </a>
+            </section>
 
-              <div className="bg-white rounded-2xl shadow-lg p-6 flex gap-5">
-
-                <div className="bg-[#800018]/10 w-14 h-14 rounded-full flex items-center justify-center text-[#800018] text-xl">
-                  <FaEnvelope />
-                </div>
-
+            <section
+              className="relative overflow-hidden rounded-3xl p-5 text-white sm:p-6 app:rounded-2xl app:p-4"
+              style={{ backgroundImage: "linear-gradient(150deg, #5a0012, #800018)" }}
+            >
+              <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full border-[16px] border-white/[0.07]" />
+              <div className="relative flex items-center gap-3">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#ffe7a8]">
+                  <CalendarDays className="h-5 w-5" />
+                </span>
                 <div>
-
-                  <h3 className="font-bold text-lg">
-                    Email
-                  </h3>
-
-                  <p className="text-gray-500">
-                   beldaguru@gmail.com
-                  </p>
-
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-[#ffe7a8]">Meeting day</h2>
+                  <p className="mt-0.5 text-lg font-bold">Every month · First Sunday</p>
                 </div>
-
               </div>
+              <p className="relative mt-3 flex items-center gap-2 text-sm text-white/80">
+                <Clock3 className="h-4 w-4 shrink-0" /> Meet our volunteers in person at the office.
+              </p>
+            </section>
 
-              <div className="bg-white rounded-2xl shadow-lg p-6 flex gap-5">
-
-                <div className="bg-[#800018]/10 w-14 h-14 rounded-full flex items-center justify-center text-[#800018] text-xl">
-                  <FaMapMarkerAlt />
-                </div>
-
-                <div>
-
-                  <h3 className="font-bold text-lg">
-                    Office
-                  </h3>
-
-                   <p className="font-semibold text-[#800018]">
-                  Champapet Aaryavysya Sangam
-                </p>
-
-                <p className="font-medium text-gray-700">
-                  Parichaya Vedica Vibhagam
-                </p>
-
-                <p>
-                  BVB Dhamam,
-                  17-1-383/N/80/A/60,
-                  Brindavan Colony
-                </p>
-
-                <p>
-                  Vaishali Nagar Post,
-                  Saroornagar Mandal,
-                  Ranga Reddy Dist.
-                </p>
-
-                <p className="font-medium text-gray-700">
-                  Aaryavysya Mahasabha Telangana
-                  · Hyderabad – 500079
-                </p>
-                </div>
-
+            <section className="rounded-3xl border border-[#efe4e4] bg-white p-5 shadow-[0_10px_30px_rgba(90,0,18,0.06)] sm:p-6 app:rounded-2xl app:p-4 app:shadow-none">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-[#a67816]">Stay connected</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-bold text-white transition hover:brightness-110"
+                  style={{ backgroundImage: "linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af)" }}
+                >
+                  <FaInstagram className="h-4 w-4" /> Instagram
+                </a>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-sm font-bold text-white transition hover:brightness-105"
+                >
+                  <FaWhatsapp className="h-4 w-4" /> WhatsApp
+                </a>
               </div>
-
-              <div className="bg-white rounded-2xl shadow-lg p-6 flex gap-5">
-
-                <div className="bg-[#800018]/10 w-14 h-14 rounded-full flex items-center justify-center text-[#800018] text-xl">
-                  <FaClock />
-                </div>
-
-                <div>
-
-                  <h3 className="font-bold text-lg">
-                    Working Hours
-                  </h3>
-
-                 
-                      <p className="mt-1 text-gray-500"> Every Month - First Sunday </p> </div>
-
-                 
-
-
-              </div>
-
-            </div>
-
-          </div>
-
+            </section>
+          </aside>
         </div>
 
-      </section>
-
-      {/* Google Map Location */}
-      <section className="pb-12 pt-8 sm:pb-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="mb-6 text-center">
-            <h2 className="text-2xl font-bold text-[#800018]">
-              Our Location
-            </h2>
-
-            <p className="mt-3 text-gray-600">
-              Champapet Aaryavysya Sangam – Parichaya Vedica Vibhagam
-            </p>
-          </div>
-
-          <div className="overflow-hidden rounded-3xl shadow-xl">
-            <iframe
-              src="https://maps.google.com/maps?q=17.3472834,78.5177906&z=16&output=embed"
-              width="100%"
-              height="450"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-              title="Champapet Aaryavysya Sangam Location"
-              className="border-0"
-            />
-          </div>
-
-          <div className="mt-5 text-center">
+        {/* MAP */}
+        <section className="mt-8 overflow-hidden rounded-3xl border border-[#efe4e4] bg-white shadow-[0_10px_30px_rgba(90,0,18,0.06)] lg:mt-10 app:mt-4 app:rounded-2xl app:shadow-none">
+          <div className="flex flex-wrap items-center justify-between gap-3 p-5 sm:px-6 app:p-4">
+            <div>
+              <h2 className="font-serif text-lg font-bold text-[#800018] sm:text-xl">Our location</h2>
+              <p className="text-sm text-gray-500">Champapet Aaryavysya Sangam – Parichaya Vedica Vibhagam</p>
+            </div>
             <a
-              href="https://www.google.com/maps/place/17%C2%B020'50.2%22N+78%C2%B031'04.1%22E/@17.3472834,78.5152157,831m/data=!3m2!1e3!4b1!4m4!3m3!8m2!3d17.3472834!4d78.5177906"
+              href={MAP_LINK}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-xl bg-[#800018] px-6 py-3 font-semibold text-white transition hover:bg-[#600012]"
+              className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#800018] px-4 text-sm font-bold text-white transition hover:bg-[#600012]"
             >
-              Open in Google Maps
+              <Navigation className="h-4 w-4" /> Open in Google Maps
             </a>
           </div>
-        </div>
-      </section>
-
-      {/* Google Map 
-
-      <section className="pb-20">
-
-        <div className="max-w-7xl mx-auto px-6">
-
-          <div className="rounded-3xl overflow-hidden shadow-xl">
-
-            <iframe
-              src="https://www.google.com/maps?q=Hyderabad&output=embed"
-              width="100%"
-              height="450"
-              loading="lazy"
-              className="border-0"
-            ></iframe>
-
-          </div>
-
-        </div>
-
-      </section>*/}
-
+          <iframe
+            src={MAP_EMBED}
+            width="100%"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+            title="Champapet Aaryavysya Sangam Location"
+            className="block h-[300px] w-full border-0 sm:h-[420px] app:h-[260px]!"
+          />
+        </section>
+      </div>
     </main>
   );
 }
