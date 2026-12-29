@@ -10,9 +10,20 @@ import {
 } from "react";
 
 import { getStorageImageUrl } from "@/lib/storage-image-url";
-import PageHero from "@/components/PageHero";
+import { isAppMode } from "@/lib/app-mode";
 
-import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
+import {
+  FaBirthdayCake,
+  FaBriefcase,
+  FaCalendarAlt,
+  FaChevronDown,
+  FaGraduationCap,
+  FaMapMarkerAlt,
+  FaRulerVertical,
+  FaSearch,
+  FaStar,
+  FaTimes,
+} from "react-icons/fa";
 import { Check, Clock, Eye, List, Send, SlidersHorizontal } from "lucide-react";
 
 interface Profile {
@@ -242,6 +253,8 @@ export default function MatchesPage() {
     useState<InterestRequestCounts>(EMPTY_REQUEST_COUNTS);
 
   const [tab, setTab] = useState<ProfilesTab>("all");
+  // Website: show received requests instead of matches.
+  const [showIncomingRequests, setShowIncomingRequests] = useState(false);
 
   const [requestsLoading, setRequestsLoading] = useState(false);
 
@@ -790,7 +803,7 @@ export default function MatchesPage() {
   useEffect(() => {
     if (!highlightShown) return;
     document
-      .getElementById(`profile-${highlightId}`)
+      .getElementById(`${isAppMode() ? "app-profile" : "profile"}-${highlightId}`)
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [highlightShown, highlightId]);
 
@@ -979,7 +992,7 @@ export default function MatchesPage() {
     return (
       <article
         key={`${member.id}-${incomingRequestId ?? ""}`}
-        id={`profile-${member.id}`}
+        id={`app-profile-${member.id}`}
         className={`relative rounded-2xl border bg-white ${
           highlighted
             ? "reg-glow mt-3 border-2 border-[#e7c875] shadow-[0_0_18px_rgba(231,200,117,0.6)]"
@@ -1038,9 +1051,476 @@ export default function MatchesPage() {
     );
   };
 
-  return (
+  // Website: the original design.
+  const webView = (
+    <main className="min-h-screen bg-[#fffafa] py-8 sm:py-10 app:min-h-0 app:py-3">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+
+        <div className="mb-5 flex flex-col gap-4 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm md:flex-row md:items-center md:justify-between app:mb-3 app:gap-2 app:p-3">
+          <h2 className="text-left text-lg font-bold text-gray-900 sm:text-xl app:text-base">
+            Find Your <span className="text-[#800018]">Perfect Match</span>
+          </h2>
+          {loggedInUser && (
+            <div className="flex flex-wrap items-center gap-2 md:justify-end">
+              <button type="button" onClick={() => setShowIncomingRequests(true)} className="rounded-lg bg-amber-50 px-3 py-2 text-center transition hover:bg-amber-100">
+                <p className="text-[10px] font-medium text-gray-600">Pending</p>
+                <p className="text-sm font-bold text-[#800018]">{requestCounts.requests}</p>
+              </button>
+              <button type="button" onClick={() => setShowIncomingRequests(true)} className="rounded-lg bg-green-50 px-3 py-2 text-center transition hover:bg-green-100">
+                <p className="text-[10px] font-medium text-gray-600">Accepted</p>
+                <p className="text-sm font-bold text-green-700">{requestCounts.accepted}</p>
+              </button>
+              <div className="rounded-lg bg-rose-50 px-3 py-2 text-center">
+                <p className="text-[10px] font-medium text-gray-600">Requests sent</p>
+                <p className="text-sm font-bold text-[#800018]">{requestCounts.sent}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowIncomingRequests((current) => !current)}
+                className="rounded-lg bg-[#800018] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#600012]"
+              >
+                {showIncomingRequests ? "Back to Matches" : "View Requests"}
+              </button>
+            </div>
+          )}
+        </div>
+        {(requestError || requestMessage) && !showIncomingRequests && (
+          <p
+            role={requestError ? "alert" : "status"}
+            className={`mb-4 rounded-lg px-3 py-2 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
+          >
+            {requestError || requestMessage}
+          </p>
+        )}
+
+
+        {/* SEARCH PANEL */}
+        <section className="mb-4 rounded-2xl border border-rose-100 bg-white p-3 shadow-sm sm:p-4 app:mb-3">
+          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    
+
+            {(search || age || city) && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="flex items-center gap-2 text-sm font-semibold text-[#800018] hover:text-rose-900"
+              >
+                <FaTimes />
+                Clear Filters
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 app:grid-cols-2 app:gap-2">
+
+            {/* NAME */}
+            <div className="app:col-span-2">
+              <label className="mb-1 block text-xs font-semibold text-gray-700">
+                Name / Matrimonial ID
+              </label>
+
+              <div className="relative">
+                <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-gray-400" />
+
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Enter name or Matrimonial ID"
+                  className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
+                />
+              </div>
+            </div>
+
+            {/* AGE */}
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-gray-700">
+                Age
+              </label>
+
+              <div className="relative">
+                <FaBirthdayCake className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#800018]" />
+
+                <select
+                  value={age}
+                  onChange={(event) => {
+                    setAge(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
+                >
+                  <option value="">Any Age</option>
+                  <option value="21-25">21 - 25</option>
+                  <option value="26-30">26 - 30</option>
+                  <option value="31-35">31 - 35</option>
+                  <option value="36-40">36 - 40</option>
+                  <option value="41-45">41 - 45</option>
+                  <option value="46-50">46 - 50</option>
+                </select>
+              </div>
+            </div>
+
+            {/* CITY */}
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-gray-700">
+                City
+              </label>
+
+              <div className="relative">
+                <FaMapMarkerAlt className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[#800018]" />
+
+                <select
+                  value={city}
+                  onChange={(event) => {
+                    setCity(event.target.value);
+                    setCurrentPage(1);
+                  }}
+                  className="h-10 w-full cursor-pointer appearance-none rounded-lg border border-gray-200 bg-gray-50 pl-9 pr-3 text-sm text-gray-700 outline-none transition focus:border-rose-400 focus:bg-white focus:ring-2 focus:ring-rose-100"
+                >
+                  <option value="">All Cities</option>
+
+                  {cities.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {showIncomingRequests && (
+          <section className="mb-5 rounded-2xl border border-rose-100 bg-white p-4 shadow-sm">
+            <h2 className="text-lg font-bold text-gray-900">Requests Received</h2>
+            {(requestError || requestMessage) && (
+              <p
+                role={requestError ? "alert" : "status"}
+                className={`mt-3 rounded-lg px-3 py-2 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
+              >
+                {requestError || requestMessage}
+              </p>
+            )}
+            {requestsLoading ? (
+              <p className="mt-4 text-sm text-gray-500">Loading your requests...</p>
+            ) : incomingRequests.length > 0 ? (
+              <div className="mt-4 grid gap-3">
+                {incomingRequests.map((request) => {
+                  const requester = request.profile;
+                  const requesterId = requester?.id;
+                  const requesterName = getProfileDisplayName(requester);
+
+                  return (
+                    <article key={request.id} className="flex flex-col gap-3 rounded-xl border border-rose-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="font-semibold text-gray-900">{requesterName}</p>
+                        <p className="mt-1 text-xs text-gray-500">Request status: {request.status}</p>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {request.status === "Pending" && (
+                          <button
+                            type="button"
+                            disabled={acceptingRequestId === request.id}
+                            onClick={() => acceptInterestRequest(request.id)}
+                            className="rounded-lg bg-[#800018] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {acceptingRequestId === request.id ? "Accepting..." : "Accept"}
+                          </button>
+                        )}
+                        {request.status === "Accepted" && requesterId != null && (
+                          <Link href={`/profile/${encodeURIComponent(String(requesterId))}`} className="rounded-lg border border-rose-200 px-4 py-2 text-sm font-semibold text-[#800018] transition hover:bg-rose-50">
+                            View Profile
+                          </Link>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-4 rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">You have not received any interest requests yet.</p>
+            )}
+          </section>
+        )}
+
+        {/* PROFILE RESULTS */}
+        {!showIncomingRequests && (
+          <>
+         
+            {/* HORIZONTAL PROFILE CARDS */}
+            {filteredMatches.length > 0 ? (
+              <div className="flex flex-col gap-4">
+                {paginatedMatches.map((member) => (
+                  <article
+                    key={member.id}
+                    id={`profile-${member.id}`}
+                    className={`relative flex w-full flex-col gap-3 rounded-xl bg-white p-3 transition hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4 app:flex-row app:gap-3 app:rounded-2xl app:p-3 ${
+                      member.id === highlightId
+                        ? "reg-glow mt-4 border-2 border-[#e7c875] shadow-[0_0_18px_rgba(231,200,117,0.6)]"
+                        : "border border-gray-100 shadow-[0_4px_18px_rgba(0,0,0,0.08)]"
+                    }`}
+                  >
+                    {member.id === highlightId && (
+                      <span className="absolute -top-3 left-4 rounded-full bg-[#800018] px-3 py-1 text-[11px] font-bold text-[#ffe7a8] shadow">
+                        💞 You liked this profile – send your interest
+                      </span>
+                    )}
+                    {/* LEFT PROFILE IMAGE */}
+                    <div className="flex shrink-0 flex-col items-center sm:w-[150px] app:w-[92px]">
+                      <div className="relative h-[130px] w-[130px] overflow-hidden rounded-xl border border-gray-100 bg-gray-50 app:h-[116px] app:w-[92px]">
+                        <img
+                          src={member.image}
+                          alt={`${member.name} profile`}
+                          width={130}
+                          height={130}
+                          loading="lazy"
+                          className="h-full w-full object-cover object-center"
+                          onError={(event) => {
+                            const img = event.currentTarget;
+
+                            img.onerror = null;
+                            img.src = DEFAULT_IMAGE;
+                          }}
+                        />
+
+
+                      </div>
+
+                      {/* STATUS */}
+                      <div className="mt-3 flex items-center gap-2 text-xs font-medium text-green-600 app:hidden">
+                        <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
+                        Profile Available
+                      </div>
+                    </div>
+
+                    {/* RIGHT PROFILE DETAILS */}
+                    <div className="flex min-w-0 flex-1 flex-col justify-between">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-lg font-bold text-gray-900 app:text-base app:leading-5">
+                            {member.name}
+                          </h3>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSelectedPreferences({
+                                name: member.name,
+                                requirements: member.preferredRequirements,
+                              })
+                            }
+                            className="rounded-full bg-rose-50 px-3 py-1.5 text-xs font-semibold text-[#800018] transition hover:bg-rose-100 app:px-2.5 app:py-1 app:text-[10px]"
+                          >
+                            View Preferred Requirements
+                          </button>
+                        </div>
+
+                        {/* COMPACT PROFILE DETAILS */}
+                        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs leading-4 text-gray-600 app:grid-cols-1 app:gap-y-1 app:text-[11px]">
+                          <div className="flex min-w-0 items-center gap-2" title={member.dateOfBirth}>
+                            <FaCalendarAlt className="shrink-0 text-[#a33a50]" />
+                            <span className="truncate">{member.dateOfBirth}</span>
+                          </div>
+                          <div className="flex min-w-0 items-center gap-2" title={member.height}>
+                            <FaRulerVertical className="shrink-0 text-[#a33a50]" />
+                            <span className="truncate">{member.height}</span>
+                          </div>
+                          <div className="flex min-w-0 items-center gap-2" title={member.education}>
+                            <FaGraduationCap className="shrink-0 text-[#a33a50]" />
+                            <span className="truncate">{member.education}</span>
+                          </div>
+                          <div className="flex min-w-0 items-center gap-2" title={member.profession}>
+                            <FaBriefcase className="shrink-0 text-[#a33a50]" />
+                            <span className="truncate">{member.profession}</span>
+                          </div>
+                              <div className="flex min-w-0 items-center gap-2" title={member.nakshatra || "Nakshatra not available"}>
+                            <FaStar className="shrink-0 text-[#a33a50]" />
+                            <span className="truncate">{member.nakshatra || "Nakshatra not available"}</span>
+                          </div>
+                          <div className="flex min-w-0 items-center gap-2" title={member.address}>
+                            <FaMapMarkerAlt className="mt-0.5 shrink-0 text-[#a33a50]" />
+                            <span className="line-clamp-2 whitespace-normal">{member.address}</span>
+                          </div>
+                      
+                          <div className="col-span-2 flex min-w-0 items-center gap-2" title={`Gotram (Father: ${member.fatherGotram}, Mother: ${member.motherGotram})`}>
+                            <FaStar className="shrink-0 text-[#a33a50]" />
+                            <span className="min-w-0 whitespace-normal break-words"><span className="font-semibold text-gray-700">Gotram</span> (Father: {member.fatherGotram}, Mother: {member.motherGotram})</span>
+                          </div>
+                        </div>
+
+                      </div>
+
+                      {/* BOTTOM ACTION AREA */}
+                      
+                        <div className="flex flex-wrap justify-end gap-2 app:mt-2">
+                          {acceptedProfileIds.has(member.id) ? (
+                            <Link
+                              href={`/profile/${member.id}`}
+                              className="flex h-9 items-center justify-center rounded-lg bg-orange-500 px-5 text-sm font-bold text-white transition hover:bg-orange-600"
+                            >
+                              VIEW PROFILE
+                            </Link>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                disabled={
+                                  Boolean(
+                                    sentRequestStatuses[member.id]
+                                  ) ||
+                                  requestingProfileId === member.id ||
+                                  Number(
+                                    loggedInUser?.matrimonial_id
+                                  ) === Number(member.id)
+                                }
+                                onClick={() =>
+                                  sendInterestRequest(member.id)
+                                }
+                                className={`flex h-9 items-center justify-center rounded-lg border border-[#800018] px-4 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                                  member.id === highlightId
+                                    ? "bg-[#800018] text-white hover:bg-[#650014]"
+                                    : "text-[#800018] hover:bg-rose-50"
+                                }`}
+                              >
+                                {requestingProfileId === member.id
+                                  ? "Sending..."
+                                  : sentRequestStatuses[member.id]
+                                    ? `Request ${sentRequestStatuses[member.id]}`
+                                    : "SEND  REQUEST"}
+                              </button>
+
+                            </>
+                          )}
+                        </div>
+                      
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              /* NO RESULTS */
+              <div className="rounded-2xl border border-gray-100 bg-white px-5 py-12 text-center shadow-sm">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-50">
+                  <FaSearch className="text-xl text-[#800018]" />
+                </div>
+
+                <h3 className="mt-4 text-lg font-bold text-gray-800">
+                  No Matching Profiles
+                </h3>
+
+                <p className="mt-2 text-sm text-gray-500">
+                  We could not find profiles matching your selected filters.
+                  Try changing your search criteria.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-5 rounded-lg bg-[#800018] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#600012]"
+                >
+                  Clear Filters
+                </button>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* PAGINATION */}
+        {totalPages > 1 && !showIncomingRequests && (
+          <nav
+            aria-label="Profile pages"
+            className="mt-8 flex flex-wrap items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentPage((page) => Math.max(1, page - 1))
+              }
+              disabled={currentPage === 1}
+              className="rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-[#800018] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+
+            {Array.from(
+              { length: totalPages },
+              (_, index) => index + 1
+            ).map((page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => setCurrentPage(page)}
+                aria-current={
+                  currentPage === page ? "page" : undefined
+                }
+                className={`h-10 min-w-10 rounded-lg border px-3 text-sm font-semibold transition ${
+                  currentPage === page
+                    ? "border-[#800018] bg-[#800018] text-white"
+                    : "border-rose-200 bg-white text-[#800018] hover:bg-rose-50"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() =>
+                setCurrentPage((page) =>
+                  Math.min(totalPages, page + 1)
+                )
+              }
+              disabled={currentPage === totalPages}
+              className="rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-[#800018] transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
+          </nav>
+        )}
+
+        {selectedPreferences && (
+          <div
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4"
+            onClick={() => setSelectedPreferences(null)}
+          >
+            <section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="preferred-requirements-title"
+              className="w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-6"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 id="preferred-requirements-title" className="text-lg font-bold text-gray-900">
+                    Preferred Requirements
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">{selectedPreferences.name}</p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close preferred requirements"
+                  onClick={() => setSelectedPreferences(null)}
+                  className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-gray-800"
+                >
+                  <FaTimes />
+                </button>
+              </div>
+              <p className="mt-5 whitespace-pre-wrap break-words rounded-xl bg-rose-50/70 p-4 text-sm leading-6 text-gray-700">
+                {selectedPreferences.requirements.trim() || "No preferred requirements added."}
+              </p>
+            </section>
+          </div>
+        )}
+      </div>
+    </main>
+  );
+
+  // Installed app: tabs and app-style cards.
+  const appView = (
     <main className="min-h-screen bg-[#fbf8f8] pb-10">
-      <PageHero title="Find your perfect match" width="max-w-5xl" />
       <div className="mx-auto max-w-5xl px-5 pt-2 sm:px-6">
         {/* TABS */}
         {loggedInUser && (
@@ -1317,5 +1797,12 @@ export default function MatchesPage() {
         )}
       </div>
     </main>
+  );
+
+  return (
+    <>
+      <div className="web-only">{webView}</div>
+      <div className="app-only">{appView}</div>
+    </>
   );
 }

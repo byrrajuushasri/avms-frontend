@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import AdminDialog, {
   type AdminDialogOptions,
 } from "@/components/admin/AdminDialog";
-import PageHero from "@/components/PageHero";
+import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
 import { REGISTRATION_POLICY } from "@/lib/matrimony-registrations";
 import {
   getCountries,
@@ -35,6 +35,7 @@ import {
   FaHome,
   FaClipboardCheck,
   FaArrowLeft,
+  FaArrowRight,
 } from "react-icons/fa";
 
 const preferredCountries: CountryCode[] = [
@@ -424,12 +425,12 @@ const LAST_STEP = steps.length - 1;
 ========================================================= */
 
 const inputClass =
-  "mt-2 w-full h-14 border rounded-2xl px-4 border-[#b9a3a6] bg-white text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+  "mt-2 w-full h-12 border rounded-xl px-4 border-pink-200 outline-none focus:ring-2 focus:ring-pink-300 bg-white app:h-14 app:rounded-2xl app:border-[#b9a3a6] app:text-base app:text-gray-900 app:placeholder:text-[#8f7a7d] app:focus:border-[#800018] app:focus:ring-[#800018]/15";
 
 const textareaClass =
-  "mt-2 w-full border rounded-2xl p-4 border-[#b9a3a6] bg-white text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+  "mt-2 w-full border rounded-xl p-4 border-pink-200 outline-none focus:ring-2 focus:ring-pink-300 app:rounded-2xl app:border-[#b9a3a6] app:bg-white app:text-base app:text-gray-900 app:focus:border-[#800018] app:focus:ring-[#800018]/15";
 
-const labelClass = "text-[15px] font-bold text-gray-900";
+const labelClass = "text-sm font-medium text-gray-700 app:text-[15px] app:font-bold app:text-gray-900";
 
 /* =========================================================
    REQUIRED LABEL
@@ -486,6 +487,15 @@ function Field({
 /* =========================================================
    SECTION TITLE INSIDE A STEP
 ========================================================= */
+
+function StepIntro({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <div className="md:col-span-2 app:hidden">
+      <h3 className="text-xl font-bold text-[#8B1E3F]">{title}</h3>
+      {subtitle && <p className="mt-1 text-sm text-gray-500">{subtitle}</p>}
+    </div>
+  );
+}
 
 /* =========================================================
    BROTHER / SISTER BLOCK
@@ -714,16 +724,77 @@ function Stepper({
   onJump: (index: number) => void;
 }) {
   return (
+    <div className="mb-8">
+      <div className="flex items-center justify-between gap-1">
+        {steps.map((item, index) => {
+          const Icon = item.icon;
+          const done = index < current;
+          const active = index === current;
+
+          return (
+            <div key={item.title} className="flex flex-1 items-center">
+              <button
+                type="button"
+                disabled={index > current}
+                onClick={() => onJump(index)}
+                className="flex flex-col items-center gap-2 disabled:cursor-default"
+                aria-current={active ? "step" : undefined}
+              >
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-full text-base transition ${
+                    done
+                      ? "bg-green-500 text-white"
+                      : active
+                        ? "bg-gradient-to-r from-[#d81b60] to-[#f06292] text-white shadow-lg shadow-pink-200"
+                        : "bg-pink-50 text-pink-300"
+                  }`}
+                >
+                  {done ? <FaCheckCircle /> : <Icon />}
+                </span>
+                <span
+                  className={`hidden text-center text-xs font-semibold md:block ${
+                    active ? "text-[#8B1E3F]" : "text-gray-400"
+                  }`}
+                >
+                  {item.title}
+                </span>
+              </button>
+
+              {index < steps.length - 1 && (
+                <div
+                  className={`mx-1 h-1 flex-1 rounded-full md:-mt-6 ${
+                    done ? "bg-green-400" : "bg-pink-100"
+                  }`}
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-4 text-center text-sm font-semibold text-[#8B1E3F] md:hidden">
+        Step {current + 1} of {steps.length} · {steps[current].title}
+      </p>
+    </div>
+  );
+}
+
+/** Installed app: step title, "Step 1 of 5" and slim bars. */
+function AppStepper({
+  current,
+  onJump,
+}: {
+  current: number;
+  onJump: (index: number) => void;
+}) {
+  return (
     <div className="mb-7">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-extrabold text-gray-900 sm:text-2xl">
-          {steps[current].title}
-        </h2>
+        <h2 className="text-xl font-extrabold text-gray-900">{steps[current].title}</h2>
         <p className="shrink-0 text-[15px] text-gray-600">
           Step {current + 1} of {steps.length}
         </p>
       </div>
-
       <div className="mt-4 flex gap-2">
         {steps.map((item, index) => (
           <button
@@ -1526,7 +1597,7 @@ export default function RegisterPage() {
   ========================================================= */
 
   return (
-    <section className="relative min-h-screen bg-white">
+    <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#fffaf0] via-white to-white app:bg-none! app:bg-white">
       {/* ================= CROP MODAL ================= */}
       {cropImage && (
         <div
@@ -1715,27 +1786,49 @@ export default function RegisterPage() {
         </div>
       )}
 
-      <PageHero title="Register" width="max-w-3xl" />
+      {/* ================= BACKGROUND ================= */}
+      <div className="absolute -left-56 top-20 h-[500px] w-[500px] rounded-full bg-pink-200/40 blur-[120px] app:hidden" />
+      <div className="absolute -right-56 bottom-0 h-[500px] w-[500px] rounded-full bg-rose-200/40 blur-[120px] app:hidden" />
+      <FaHeart className="absolute left-10 top-48 text-7xl text-pink-300 opacity-20 app:hidden" />
+      <FaHeart className="absolute bottom-24 right-16 text-8xl text-rose-300 opacity-20 app:hidden" />
 
       {/* ================= MAIN CARD ================= */}
-      <div className="flex justify-center px-6 pb-10 sm:py-10">
+      <div className="relative z-10 flex justify-center px-4 py-10 sm:px-6 app:px-6! app:pb-10! app:pt-0!">
         <div
           ref={topRef}
-          className="w-full max-w-3xl scroll-mt-4 bg-white sm:rounded-3xl sm:border sm:border-[#efe3e4] sm:p-8 sm:shadow-sm"
+          className="w-full max-w-4xl scroll-mt-4 rounded-3xl border border-pink-100 bg-white/95 p-5 shadow-[0_20px_60px_rgba(233,30,99,0.12)] backdrop-blur sm:p-8 lg:p-10 app:rounded-none! app:border-0! app:bg-white! app:p-0! app:shadow-none! app:backdrop-blur-none!"
         >
-          {/* POLICY */}
-          <div className="mb-6 grid grid-cols-2 border-b border-gray-200 py-5 sm:pt-0">
-            <div className="pr-4">
-              <p className="text-xl font-extrabold leading-none text-[#800018]">99 days</p>
-              <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.free}</p>
-            </div>
-            <div className="border-l border-[#e3cfd2] pl-4">
-              <p className="text-xl font-extrabold leading-none text-[#800018]">+180 days</p>
-              <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.extension}</p>
-            </div>
+          {/* HEADER (website) */}
+          <div className="mb-8 text-center app:hidden">
+            <h2 className="text-2xl font-bold text-[#8B1E3F] sm:text-3xl">
+              Matrimonial Biodata
+            </h2>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Complete your Matrimonial profile. Membership registration is
+              separate.
+            </p>
           </div>
 
-          <Stepper current={step} onJump={jumpTo} />
+          <div className="web-only">
+            <RegistrationPolicy compact className="mb-8" />
+            <Stepper current={step} onJump={jumpTo} />
+          </div>
+
+          {/* POLICY + STEPPER (installed app) */}
+          <div className="app-only">
+            <div className="mb-6 grid grid-cols-2 border-b border-gray-200 py-5">
+              <div className="pr-4">
+                <p className="text-xl font-extrabold leading-none text-[#800018]">99 days</p>
+                <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.free}</p>
+              </div>
+              <div className="border-l border-[#e3cfd2] pl-4">
+                <p className="text-xl font-extrabold leading-none text-[#800018]">+180 days</p>
+                <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.extension}</p>
+              </div>
+            </div>
+            <AppStepper current={step} onJump={jumpTo} />
+          </div>
 
           {/* FORM */}
           <form
@@ -1748,6 +1841,7 @@ export default function RegisterPage() {
             ===================================================== */}
             {step === 0 && (
               <>
+                <StepIntro title="Basic Details" />
 
                 <Field label="Full Name" error={fieldErrors.full_name}>
                   <input
@@ -2012,6 +2106,7 @@ export default function RegisterPage() {
             ===================================================== */}
             {step === 1 && (
               <>
+                <StepIntro title="Family Details" />
 
                 <Field label="Mother's Name" error={fieldErrors.mother_name}>
                   <input
@@ -2161,6 +2256,7 @@ export default function RegisterPage() {
             ===================================================== */}
             {step === 2 && (
               <>
+                <StepIntro title="Personal & Horoscope Details" />
 
                 <Field label="Nakshatram" error={fieldErrors.nakshatram}>
                   <select
@@ -2426,6 +2522,7 @@ export default function RegisterPage() {
             ===================================================== */}
             {step === 3 && (
               <>
+                <StepIntro title="Property & Preferences" />
 
                 <Field
                   label="Property Details"
@@ -2681,20 +2778,20 @@ export default function RegisterPage() {
             {/* =====================================================
                 NAVIGATION
             ===================================================== */}
-            <div className="mt-2 flex items-center gap-3 pt-2 md:col-span-2">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-pink-100 pt-6 md:col-span-2 app:mt-2! app:border-t-0! app:pt-2!">
               {step > 0 ? (
                 <button
                   key="back"
                   type="button"
                   onClick={goBack}
                   disabled={loading}
-                  className="flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-[#800018] bg-white px-5 text-base font-bold text-[#800018] transition hover:bg-[#fbf1f2] disabled:opacity-60"
+                  className="flex h-12 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-5 text-sm font-semibold text-[#8B1E3F] transition hover:bg-pink-50 disabled:opacity-60 app:h-14 app:rounded-2xl app:border-2 app:border-[#800018] app:text-base app:font-bold app:text-[#800018]"
                 >
                   <FaArrowLeft className="text-xs" />
                   Back
                 </button>
               ) : (
-                null
+                <span className="app:hidden" />
               )}
 
               {step < LAST_STEP ? (
@@ -2702,16 +2799,17 @@ export default function RegisterPage() {
                   key="next"
                   type="button"
                   onClick={goNext}
-                  className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#800018] px-8 text-lg font-bold text-white transition hover:bg-[#600012]"
+                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] px-8 text-sm font-semibold text-white shadow-md transition hover:shadow-xl app:h-14 app:flex-1 app:rounded-2xl app:text-lg app:font-bold app:shadow-none"
                 >
                   Next
+                  <FaArrowRight className="text-xs app:hidden" />
                 </button>
               ) : (
                 <button
                   key="submit"
                   type="submit"
                   disabled={loading}
-                  className="h-14 flex-1 rounded-2xl bg-[#800018] px-6 text-base font-bold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="h-12 flex-1 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] px-6 text-sm font-semibold text-white shadow-md transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:w-80 app:h-14 app:flex-1! app:w-auto! app:rounded-2xl app:text-base app:font-bold app:shadow-none"
                 >
                   {loading ? "Creating Profile..." : "Create Matrimonial Profile"}
                 </button>
