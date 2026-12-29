@@ -1010,7 +1010,7 @@ export default function MatchesPage() {
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="text-[15px] font-bold leading-snug text-[#2a0f14]">{member.name}</h3>
+            <h3 className="text-[15px] font-bold leading-snug text-[#6b5558]">{member.name}</h3>
             <p className="mt-1 text-[15px] text-gray-600">
               {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
             </p>
@@ -1029,7 +1029,7 @@ export default function MatchesPage() {
 
         <div className="grid grid-cols-2 divide-x divide-[#ece4e5] overflow-hidden rounded-b-2xl border-t border-[#ece4e5]">
           {primaryAction(member, incomingRequestId)}
-          <button type="button" onClick={() => openPreferences(member)} className={`${actionCls} text-gray-700`}>
+          <button type="button" onClick={() => openPreferences(member)} className={`${actionCls} text-[#6b5558]`}>
             <List className="h-5 w-5" />
             Preferences
           </button>

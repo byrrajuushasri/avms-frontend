@@ -210,19 +210,19 @@ export default function AppShell() {
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.replace(APP_HOME))}
-              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-900 hover:bg-gray-100"
+              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-[#6b5558] hover:bg-gray-100"
               aria-label="Back"
             >
               <ArrowLeft className="h-6 w-6" />
             </button>
           )}
-          <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight">
+          <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight text-[#6b5558]">
             {titleFor(pathname)}
           </h1>
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-900 hover:bg-gray-100"
+            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#6b5558] hover:bg-gray-100"
             aria-label="Menu"
           >
             <Menu className="h-7 w-7" strokeWidth={2.25} />
