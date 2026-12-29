@@ -12,7 +12,8 @@ import {
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 import PageHero from "@/components/PageHero";
 
-import { FaChevronDown, FaSearch, FaSlidersH, FaTimes } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
+import { Check, Clock, Eye, List, Send, SlidersHorizontal } from "lucide-react";
 
 interface Profile {
   id?: number | string;
@@ -88,6 +89,9 @@ interface MatrimonialSessionUser {
 }
 
 type InterestRequestStatus = "Pending" | "Accepted" | "Rejected";
+
+/** Tabs on the profiles page. */
+type ProfilesTab = "all" | "pending" | "accepted" | "sent";
 
 interface InterestRequest {
   id: number;
@@ -237,7 +241,7 @@ export default function MatchesPage() {
   const [requestCounts, setRequestCounts] =
     useState<InterestRequestCounts>(EMPTY_REQUEST_COUNTS);
 
-  const [showIncomingRequests, setShowIncomingRequests] = useState(false);
+  const [tab, setTab] = useState<ProfilesTab>("all");
 
   const [requestsLoading, setRequestsLoading] = useState(false);
 
@@ -803,12 +807,20 @@ export default function MatchesPage() {
     return Array.from(citySet).sort();
   }, [displayProfiles]);
 
+  // PROFILES IN THE SELECTED TAB (search and filters still apply)
+  const tabMatches =
+    tab === "accepted"
+      ? filteredMatches.filter((member) => acceptedProfileIds.has(member.id))
+      : tab === "sent"
+        ? filteredMatches.filter((member) => Boolean(sentRequestStatuses[member.id]))
+        : filteredMatches;
+
   // PAGINATION
   const totalPages = Math.ceil(
-    filteredMatches.length / PROFILES_PER_PAGE
+    (tab === "pending" ? 0 : tabMatches.length) / PROFILES_PER_PAGE
   );
 
-  const paginatedMatches = filteredMatches.slice(
+  const paginatedMatches = tabMatches.slice(
     (currentPage - 1) * PROFILES_PER_PAGE,
     currentPage * PROFILES_PER_PAGE
   );
@@ -890,33 +902,185 @@ export default function MatchesPage() {
 
   // MAIN PAGE
   const selectCls =
-    "h-12 w-full cursor-pointer appearance-none rounded-2xl border border-[#d9c9cb] bg-white pl-4 pr-10 text-base text-gray-900 outline-none transition focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+    "h-12 w-full cursor-pointer appearance-none rounded-lg border border-gray-300 bg-white pl-4 pr-10 text-base text-gray-900 outline-none transition focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
   const activeFilters = (age ? 1 : 0) + (city ? 1 : 0);
   const known = (value: string) => value && !/not available/i.test(value);
 
-  return (
-    <main className="min-h-screen bg-white pb-10 app:min-h-0">
-      <PageHero title="Find your perfect match" width="max-w-5xl" />
-      <div className="mx-auto max-w-5xl px-6 pt-1">
+  const tabs: { id: ProfilesTab; label: string; count?: number }[] = [
+    { id: "all", label: "All" },
+    { id: "pending", label: "Pending", count: requestCounts.requests },
+    { id: "accepted", label: "Accepted", count: requestCounts.accepted },
+    { id: "sent", label: "Sent", count: requestCounts.sent },
+  ];
 
-        {loggedInUser && (
-          <button
-            type="button"
-            onClick={() => setShowIncomingRequests((current) => !current)}
-            className="mt-4 flex w-full items-center justify-between gap-3 rounded-2xl bg-[#fbf3f4] px-4 py-3 text-left text-[14px] text-gray-700 sm:max-w-xl"
-          >
-            <span className="min-w-0">
-              <b className="text-[#800018]">{requestCounts.requests}</b> pending ·{" "}
-              <b className="text-[#800018]">{requestCounts.accepted}</b> accepted ·{" "}
-              <b className="text-[#800018]">{requestCounts.sent}</b> sent
-            </span>
-            <span className="shrink-0 font-bold text-[#800018]">
-              {showIncomingRequests ? "Back to matches" : "View requests ›"}
-            </span>
-          </button>
+  const pendingRequests = incomingRequests.filter((request) => request.status === "Pending");
+
+  const openPreferences = (member: MatchProfile) =>
+    setSelectedPreferences({ name: member.name, requirements: member.preferredRequirements });
+
+  const actionCls =
+    "flex h-14 items-center justify-center gap-2.5 text-[16px] font-bold transition hover:bg-[#fbf6f6] disabled:cursor-not-allowed disabled:opacity-60";
+
+  /** Left button of a card: depends on the request state with this profile. */
+  const primaryAction = (member: MatchProfile, incomingRequestId?: number) => {
+    if (incomingRequestId != null) {
+      return (
+        <button
+          type="button"
+          disabled={acceptingRequestId === incomingRequestId}
+          onClick={() => acceptInterestRequest(incomingRequestId)}
+          className={`${actionCls} text-[#800018]`}
+        >
+          <Check className="h-5 w-5" />
+          {acceptingRequestId === incomingRequestId ? "Accepting..." : "Accept"}
+        </button>
+      );
+    }
+    if (acceptedProfileIds.has(member.id)) {
+      return (
+        <Link href={`/profile/${member.id}`} className={`${actionCls} text-[#800018]`}>
+          <Eye className="h-5 w-5" />
+          View profile
+        </Link>
+      );
+    }
+    const sentStatus = sentRequestStatuses[member.id];
+    return (
+      <button
+        type="button"
+        disabled={
+          Boolean(sentStatus) ||
+          requestingProfileId === member.id ||
+          Number(loggedInUser?.matrimonial_id) === Number(member.id)
+        }
+        onClick={() => sendInterestRequest(member.id)}
+        className={`${actionCls} text-[#800018]`}
+      >
+        {sentStatus ? <Clock className="h-5 w-5" /> : <Send className="h-5 w-5" />}
+        {requestingProfileId === member.id
+          ? "Sending..."
+          : sentStatus
+            ? `Request ${sentStatus.toLowerCase()}`
+            : "Send request"}
+      </button>
+    );
+  };
+
+  const renderCard = (member: MatchProfile, incomingRequestId?: number) => {
+    const highlighted = member.id === highlightId && tab === "all";
+    const ageText = member.age !== null ? `${member.age} years` : member.dateOfBirth;
+    const facts = [
+      ["Studied", member.education],
+      ["Work", member.profession],
+      ["Star", member.nakshatra],
+      ["City", member.city],
+    ].filter(([, value]) => known(value));
+
+    return (
+      <article
+        key={`${member.id}-${incomingRequestId ?? ""}`}
+        id={`profile-${member.id}`}
+        className={`relative rounded-2xl border bg-white ${
+          highlighted
+            ? "reg-glow mt-3 border-2 border-[#e7c875] shadow-[0_0_18px_rgba(231,200,117,0.6)]"
+            : "border-[#ece4e5]"
+        }`}
+      >
+        {highlighted && (
+          <span className="absolute -top-3 left-4 z-10 rounded-full bg-[#800018] px-3 py-1 text-[11px] font-bold text-[#ffe7a8] shadow">
+            💞 You liked this profile – send your interest
+          </span>
         )}
 
-        {(requestError || requestMessage) && !showIncomingRequests && (
+        <div className="flex gap-4 p-4">
+          <div className="h-[180px] w-[110px] shrink-0 overflow-hidden rounded-xl bg-[#f3eded] sm:w-[130px]">
+            <img
+              src={member.image}
+              alt={`${member.name} profile`}
+              width={130}
+              height={180}
+              loading="lazy"
+              className="h-full w-full object-cover object-top"
+              onError={(event) => {
+                const img = event.currentTarget;
+                img.onerror = null;
+                img.src = DEFAULT_IMAGE;
+              }}
+            />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[19px] font-bold leading-tight text-[#2a0f14]">{member.name}</h3>
+            <p className="mt-1 text-[15px] text-gray-600">
+              {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
+            </p>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-[#efe7e8] pt-3 text-[15px]">
+              {facts.map(([label, value]) => (
+                <Fragment key={label}>
+                  <dt className="text-gray-500">{label}</dt>
+                  <dd className="min-w-0 truncate text-[#2a0f14]">{value}</dd>
+                </Fragment>
+              ))}
+              <dt className="text-gray-500">Gotram</dt>
+              <dd className="min-w-0 text-[#2a0f14]">
+                <span className="block break-words">{member.fatherGotram}</span>
+                <span className="block break-words">
+                  <span className="text-gray-500">Mother: </span>
+                  {member.motherGotram}
+                </span>
+              </dd>
+            </dl>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 divide-x divide-[#ece4e5] overflow-hidden rounded-b-2xl border-t border-[#ece4e5]">
+          {primaryAction(member, incomingRequestId)}
+          <button type="button" onClick={() => openPreferences(member)} className={`${actionCls} text-gray-700`}>
+            <List className="h-5 w-5" />
+            Preferences
+          </button>
+        </div>
+      </article>
+    );
+  };
+
+  return (
+    <main className="min-h-screen bg-[#fbf8f8] pb-10">
+      <PageHero title="Find your perfect match" width="max-w-5xl" />
+      <div className="mx-auto max-w-5xl px-5 pt-2 sm:px-6">
+        {/* TABS */}
+        {loggedInUser && (
+          <div role="tablist" aria-label="Profiles" className="flex justify-between gap-2 overflow-x-auto border-b border-[#e7dfe0] sm:justify-start sm:gap-8">
+            {tabs.map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setTab(item.id);
+                    setCurrentPage(1);
+                  }}
+                  className={`relative flex shrink-0 items-center gap-2 px-1 py-4 text-[16px] transition ${
+                    active ? "font-bold text-[#800018]" : "font-semibold text-gray-600"
+                  }`}
+                >
+                  {item.label}
+                  {item.count !== undefined && (
+                    <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#f8e9eb] px-1.5 text-xs font-bold text-[#800018]">
+                      {item.count}
+                    </span>
+                  )}
+                  {active && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#800018]" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {(requestError || requestMessage) && (
           <p
             role={requestError ? "alert" : "status"}
             className={`mt-4 rounded-xl px-4 py-3 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
@@ -926,34 +1090,29 @@ export default function MatchesPage() {
         )}
 
         {/* SEARCH + FILTERS */}
-        <section className="mt-4 border-b border-gray-200 pb-4">
+        <section className="mt-4">
           <div className="flex gap-3">
-            <div className="relative min-w-0 flex-1">
-              <FaSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-gray-400" />
-              <input
-                type="search"
-                aria-label="Search by name or matrimonial ID"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setCurrentPage(1);
-                }}
-                placeholder="Search name or ID"
-                className="h-12 w-full rounded-2xl border border-[#d9c9cb] bg-white pl-11 pr-4 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15"
-              />
-            </div>
+            <input
+              type="search"
+              aria-label="Search by name or matrimonial ID"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setCurrentPage(1);
+              }}
+              placeholder="Search name or ID"
+              className="h-12 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-gray-500 focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15"
+            />
             <button
               type="button"
               onClick={() => setShowFilters((current) => !current)}
               aria-expanded={showFilters}
               aria-label="Filters"
-              className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border transition ${
-                showFilters || activeFilters > 0
-                  ? "border-[#800018] bg-[#fbf1f2] text-[#800018]"
-                  : "border-[#d9c9cb] bg-white text-gray-700"
+              className={`relative flex h-12 w-14 shrink-0 items-center justify-center rounded-lg border bg-white transition ${
+                showFilters || activeFilters > 0 ? "border-[#800018] text-[#800018]" : "border-gray-300 text-[#800018]"
               }`}
             >
-              <FaSlidersH />
+              <SlidersHorizontal className="h-5 w-5" />
               {activeFilters > 0 && (
                 <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#800018] px-1 text-[11px] font-bold text-white">
                   {activeFilters}
@@ -1018,199 +1177,65 @@ export default function MatchesPage() {
           )}
         </section>
 
-        {showIncomingRequests && (
-          <section className="py-6">
-            <h2 className="text-xl font-extrabold text-gray-900">Requests received</h2>
-            {(requestError || requestMessage) && (
-              <p
-                role={requestError ? "alert" : "status"}
-                className={`mt-3 rounded-xl px-4 py-3 text-sm ${requestError ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}
-              >
-                {requestError || requestMessage}
-              </p>
-            )}
-            {requestsLoading ? (
-              <p className="mt-4 text-[15px] text-gray-500">Loading your requests...</p>
-            ) : incomingRequests.length > 0 ? (
-              <ul className="mt-2 divide-y divide-gray-200">
-                {incomingRequests.map((request) => {
-                  const requester = request.profile;
-                  const requesterId = requester?.id;
-                  const requesterName = getProfileDisplayName(requester);
-
+        {/* LISTS */}
+        <div className="mt-4">
+          {tab === "pending" ? (
+            requestsLoading ? (
+              <p className="py-10 text-center text-[15px] text-gray-500">Loading your requests...</p>
+            ) : pendingRequests.length > 0 ? (
+              <div className="grid gap-4 lg:grid-cols-2">
+                {pendingRequests.map((request) => {
+                  const member = displayProfiles.find((item) => item.id === String(request.profile?.id));
+                  if (member) return renderCard(member, request.id);
                   return (
-                    <li key={request.id} className="flex items-center justify-between gap-4 py-4">
-                      <div className="min-w-0">
-                        <p className="truncate text-[17px] font-bold text-gray-900">{requesterName}</p>
-                        <p className="mt-0.5 text-[15px] text-gray-500">{request.status}</p>
-                      </div>
-                      {request.status === "Pending" && (
-                        <button
-                          type="button"
-                          disabled={acceptingRequestId === request.id}
-                          onClick={() => acceptInterestRequest(request.id)}
-                          className="h-12 shrink-0 rounded-2xl bg-[#800018] px-6 text-[15px] font-bold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {acceptingRequestId === request.id ? "Accepting..." : "Accept"}
-                        </button>
-                      )}
-                      {request.status === "Accepted" && requesterId != null && (
-                        <Link
-                          href={`/profile/${encodeURIComponent(String(requesterId))}`}
-                          className="flex h-12 shrink-0 items-center rounded-2xl border-2 border-[#800018] px-5 text-[15px] font-bold text-[#800018] transition hover:bg-[#fbf1f2]"
-                        >
-                          View profile
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="mt-4 rounded-2xl bg-gray-50 px-4 py-6 text-center text-[15px] text-gray-500">
-                You have not received any interest requests yet.
-              </p>
-            )}
-          </section>
-        )}
-
-        {/* PROFILE RESULTS */}
-        {!showIncomingRequests && (
-          <>
-            {filteredMatches.length > 0 ? (
-              <div className="grid divide-y divide-gray-200 lg:grid-cols-2 lg:gap-x-10 lg:divide-y-0">
-                {paginatedMatches.map((member) => {
-                  const highlighted = member.id === highlightId;
-                  const ageText = member.age !== null ? `${member.age} years` : member.dateOfBirth;
-                  const facts = [
-                    ["Studied", member.education],
-                    ["Work", member.profession],
-                    ["Star", member.nakshatra],
-                    ["Lives in", member.address],
-                  ].filter(([, value]) => known(value));
-                  const ownProfile = Number(loggedInUser?.matrimonial_id) === Number(member.id);
-
-                  return (
-                    <article
-                      key={member.id}
-                      id={`profile-${member.id}`}
-                      className={`relative py-6 lg:border-b lg:border-gray-200 ${
-                        highlighted
-                          ? "reg-glow my-4 rounded-2xl border-2 border-[#e7c875] px-4 shadow-[0_0_18px_rgba(231,200,117,0.6)]"
-                          : ""
-                      }`}
-                    >
-                      {highlighted && (
-                        <span className="absolute -top-3 left-4 rounded-full bg-[#800018] px-3 py-1 text-[11px] font-bold text-[#ffe7a8] shadow">
-                          💞 You liked this profile – send your interest
-                        </span>
-                      )}
-
-                      <div className="flex gap-5">
-                        <div className="h-[150px] w-[112px] shrink-0 overflow-hidden rounded-2xl bg-[#f8ecee] sm:h-[170px] sm:w-[130px]">
-                          <img
-                            src={member.image}
-                            alt={`${member.name} profile`}
-                            width={130}
-                            height={170}
-                            loading="lazy"
-                            className="h-full w-full object-cover object-top"
-                            onError={(event) => {
-                              const img = event.currentTarget;
-                              img.onerror = null;
-                              img.src = DEFAULT_IMAGE;
-                            }}
-                          />
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-xl font-extrabold leading-tight text-gray-900">{member.name}</h3>
-                          <p className="mt-1 text-[15px] text-gray-600">
-                            {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
-                          </p>
-                          <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[15px]">
-                            {facts.map(([label, value]) => (
-                              <Fragment key={label}>
-                                <dt className="text-gray-500">{label}</dt>
-                                <dd className="min-w-0 break-words text-gray-900 line-clamp-2">{value}</dd>
-                              </Fragment>
-                            ))}
-                          </dl>
-                        </div>
-                      </div>
-
-                      <p className="mt-4 text-[15px] text-gray-600">
-                        Gotram:{" "}
-                        <span className="text-gray-900">
-                          father {member.fatherGotram}, mother {member.motherGotram}
-                        </span>
+                    <article key={request.id} className="flex items-center justify-between gap-4 rounded-2xl border border-[#ece4e5] bg-white p-4">
+                      <p className="min-w-0 truncate text-[17px] font-bold text-[#2a0f14]">
+                        {getProfileDisplayName(request.profile)}
                       </p>
-
-                      <div className="mt-4 grid grid-cols-2 gap-3">
-                        {acceptedProfileIds.has(member.id) ? (
-                          <Link
-                            href={`/profile/${member.id}`}
-                            className="flex h-14 items-center justify-center rounded-2xl bg-[#800018] px-3 text-[16px] font-bold text-white transition hover:bg-[#600012]"
-                          >
-                            View profile
-                          </Link>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={
-                              Boolean(sentRequestStatuses[member.id]) ||
-                              requestingProfileId === member.id ||
-                              ownProfile
-                            }
-                            onClick={() => sendInterestRequest(member.id)}
-                            className="flex h-14 items-center justify-center rounded-2xl bg-[#800018] px-3 text-[16px] font-bold text-white transition hover:bg-[#600012] disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {requestingProfileId === member.id
-                              ? "Sending..."
-                              : sentRequestStatuses[member.id]
-                                ? `Request ${sentRequestStatuses[member.id].toLowerCase()}`
-                                : "Send request"}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setSelectedPreferences({
-                              name: member.name,
-                              requirements: member.preferredRequirements,
-                            })
-                          }
-                          className="flex h-14 items-center justify-center rounded-2xl border border-[#d9c3c6] bg-white px-2 text-[15px] font-bold text-[#800018] transition hover:bg-[#fbf1f2]"
-                        >
-                          Partner preferences
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        disabled={acceptingRequestId === request.id}
+                        onClick={() => acceptInterestRequest(request.id)}
+                        className="flex h-11 shrink-0 items-center gap-2 rounded-lg border border-[#800018] px-4 text-[15px] font-bold text-[#800018] disabled:opacity-60"
+                      >
+                        <Check className="h-4 w-4" />
+                        {acceptingRequestId === request.id ? "Accepting..." : "Accept"}
+                      </button>
                     </article>
                   );
                 })}
               </div>
             ) : (
-              /* NO RESULTS */
-              <div className="py-12 text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbeef0]">
-                  <FaSearch className="text-xl text-[#800018]" />
-                </div>
-                <h3 className="mt-4 text-lg font-bold text-gray-900">No matching profiles</h3>
-                <p className="mt-2 text-[15px] text-gray-500">Try changing your search filters.</p>
+              <p className="rounded-2xl border border-[#ece4e5] bg-white px-4 py-10 text-center text-[15px] text-gray-500">
+                No pending requests.
+              </p>
+            )
+          ) : paginatedMatches.length > 0 ? (
+            <div className="grid gap-4 lg:grid-cols-2">{paginatedMatches.map((member) => renderCard(member))}</div>
+          ) : (
+            /* NO RESULTS */
+            <div className="rounded-2xl border border-[#ece4e5] bg-white px-5 py-12 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#fbeef0]">
+                <FaSearch className="text-xl text-[#800018]" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-gray-900">
+                {tab === "all" ? "No matching profiles" : tab === "accepted" ? "No accepted requests yet" : "No requests sent yet"}
+              </h3>
+              {(search || age || city) && (
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="mt-5 h-12 rounded-2xl bg-[#800018] px-6 text-[15px] font-bold text-white transition hover:bg-[#600012]"
+                  className="mt-5 h-12 rounded-lg bg-[#800018] px-6 text-[15px] font-bold text-white transition hover:bg-[#600012]"
                 >
                   Clear filters
                 </button>
-              </div>
-            )}
-          </>
-        )}
+              )}
+            </div>
+          )}
+        </div>
 
         {/* PAGINATION */}
-        {totalPages > 1 && !showIncomingRequests && (
+        {totalPages > 1 && (
           <nav
             aria-label="Profile pages"
             className="mt-8 flex flex-wrap items-center justify-center gap-2"
