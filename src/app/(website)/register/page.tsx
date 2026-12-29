@@ -14,7 +14,6 @@ import { useRouter } from "next/navigation";
 import AdminDialog, {
   type AdminDialogOptions,
 } from "@/components/admin/AdminDialog";
-import { REGISTRATION_POLICY } from "@/lib/matrimony-registrations";
 import {
   getCountries,
   getCountryCallingCode,
@@ -1813,18 +1812,8 @@ export default function RegisterPage() {
             <Stepper current={step} onJump={jumpTo} />
           </div>
 
-          {/* POLICY + STEPPER (installed app) */}
-          <div className="app-only">
-            <div className="mb-6 grid grid-cols-2 border-b border-gray-200 py-5">
-              <div className="pr-4">
-                <p className="text-xl font-extrabold leading-none text-[#800018]">99 days</p>
-                <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.free}</p>
-              </div>
-              <div className="border-l border-[#e3cfd2] pl-4">
-                <p className="text-xl font-extrabold leading-none text-[#800018]">+180 days</p>
-                <p className="mt-1.5 text-[13px] leading-snug text-gray-600">{REGISTRATION_POLICY.extension}</p>
-              </div>
-            </div>
+          {/* STEPPER (installed app) */}
+          <div className="app-only pt-4">
             <AppStepper current={step} onJump={jumpTo} />
           </div>
 

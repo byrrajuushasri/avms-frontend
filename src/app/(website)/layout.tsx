@@ -1,6 +1,7 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import InstagramButton from "@/components/InstagramButton";
 import TrafficTracker from "@/components/TrafficTracker";
 import InstallApp from "@/components/pwa/InstallApp";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
@@ -27,6 +28,8 @@ export default function WebsiteLayout({
       </div>
       {/* Website: "Chat with Us" pill. App: round icon above the bottom tabs. */}
       <WhatsAppButton />
+      {/* App only: Instagram (follow) above WhatsApp. */}
+      <InstagramButton />
       <TrafficTracker />
       <InstallApp />
     </>
