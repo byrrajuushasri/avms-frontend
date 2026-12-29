@@ -135,6 +135,27 @@ function PageBadge({ visit }: { visit: Visit }) {
   );
 }
 
+/**
+ * Page numbers to show: always the first and last page, the current page
+ * with one neighbour on each side, and "…" for the gaps.
+ */
+function pageNumbers(current: number, total: number): (number | "gap")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+  const wanted = new Set([1, total, current - 1, current, current + 1]);
+  if (current <= 3) [2, 3, 4].forEach((value) => wanted.add(value));
+  if (current >= total - 2) [total - 3, total - 2, total - 1].forEach((value) => wanted.add(value));
+  const sorted = [...wanted].filter((value) => value >= 1 && value <= total).sort((a, b) => a - b);
+  const result: (number | "gap")[] = [];
+  sorted.forEach((value, index) => {
+    if (index > 0 && value - sorted[index - 1] > 1) result.push("gap");
+    result.push(value);
+  });
+  return result;
+}
+
+const pagerButton =
+  "inline-flex h-8 min-w-7 items-center justify-center gap-1 rounded-lg border border-slate-200 px-1.5 text-sm sm:h-9 sm:min-w-9 sm:rounded-xl sm:px-2.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800";
+
 /** Admin: every website visit, newest first, refreshed automatically. */
 export default function LatestVisitsPage() {
   const [kind, setKind] = useState<KindFilter>("all");
@@ -401,27 +422,52 @@ export default function LatestVisitsPage() {
 
             {/* Pagination */}
             {pages > 1 && (
-              <div className="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4 text-sm dark:border-slate-800">
+              <nav
+                aria-label="Pages"
+                className="mt-4 flex flex-wrap items-center justify-center gap-1 border-t sm:gap-1.5 border-slate-100 pt-4 dark:border-slate-800"
+              >
                 <button
                   type="button"
                   onClick={() => setPage((value) => Math.max(1, value - 1))}
                   disabled={page <= 1}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className={pagerButton}
+                  aria-label="Previous page (newer visits)"
                 >
-                  <ChevronLeft className="h-4 w-4" /> Newer
+                  <ChevronLeft className="h-4 w-4" />
+                  <span className="hidden sm:inline">Newer</span>
                 </button>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Page {page} of {pages}
-                </span>
+                {pageNumbers(page, pages).map((value, index) =>
+                  value === "gap" ? (
+                    <span key={`gap-${index}`} className="px-0.5 text-sm text-slate-400 sm:px-1">
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setPage(value)}
+                      aria-current={value === page ? "page" : undefined}
+                      className={
+                        value === page
+                          ? "inline-flex h-8 min-w-7 items-center justify-center rounded-lg border border-[#8B1E3F] bg-[#8B1E3F] px-1.5 text-sm sm:h-9 sm:min-w-9 sm:rounded-xl sm:px-2.5 font-semibold text-white"
+                          : pagerButton
+                      }
+                    >
+                      {value}
+                    </button>
+                  ),
+                )}
                 <button
                   type="button"
                   onClick={() => setPage((value) => Math.min(pages, value + 1))}
                   disabled={page >= pages}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className={pagerButton}
+                  aria-label="Next page (older visits)"
                 >
-                  Older <ChevronRight className="h-4 w-4" />
+                  <span className="hidden sm:inline">Older</span>
+                  <ChevronRight className="h-4 w-4" />
                 </button>
-              </div>
+              </nav>
             )}
           </>
         )}
