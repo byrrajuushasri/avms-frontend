@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   ClipboardList,
   Globe2,
   Lightbulb,
@@ -12,7 +13,10 @@ import {
   Users,
 } from "lucide-react";
 
+import Link from "next/link";
+
 import { ADMIN_BACKEND_URL, authHeaders } from "@/components/admin/admin-session";
+import { colorFor } from "@/components/admin/traffic/traffic-colors";
 import {
   EmptyState,
   LineChart,
@@ -59,30 +63,15 @@ const PERIODS: { value: Period; label: string }[] = [
   { value: "90", label: "90 days" },
 ];
 
-const SOURCE_COLORS: Record<string, string> = {
-  Instagram: "#d62976",
-  WhatsApp: "#25d366",
-  "Direct / WhatsApp": "#64748b",
-  Google: "#4285f4",
-  Facebook: "#1877f2",
-  "QR Poster": "#a67816",
-  YouTube: "#ff0000",
-  Email: "#8b5cf6",
-  "X (Twitter)": "#111827",
-  "Other search": "#0ea5e9",
-  "Other website": "#94a3b8",
+
+const formatAgo = (value: string) => {
+  const minutes = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 60000));
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hr ago`;
+  return `${Math.round(hours / 24)} days ago`;
 };
-
-const colorFor = (source: string) => SOURCE_COLORS[source] || "#94a3b8";
-
-const formatTime = (value: string) =>
-  new Date(value).toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Kolkata",
-  });
 
 const formatDay = (value: string) =>
   new Date(`${value}T00:00:00`).toLocaleDateString("en-IN", {
@@ -218,54 +207,25 @@ export default function TrafficSourcesSection({ reloadKey = 0 }: { reloadKey?: n
         </Panel>
       </div>
 
-      <Panel title="Latest visits" subtitle="Most recent 50 · IP addresses are shown with the last part hidden" icon={MousePointerClick}>
-        {loading ? (
-          <SkeletonRows rows={6} />
-        ) : !data?.recent.length ? (
-          <EmptyState message="No visits recorded yet." />
-        ) : (
-          <div className="max-h-[420px] overflow-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead className="sticky top-0 bg-white dark:bg-slate-900">
-                <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                  <th className="py-2 pr-3 font-semibold">Time</th>
-                  <th className="py-2 pr-3 font-semibold">Source</th>
-                  <th className="py-2 pr-3 font-semibold">Page</th>
-                  <th className="py-2 pr-3 font-semibold">Device</th>
-                  <th className="py-2 font-semibold">IP</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.recent.map((visit) => (
-                  <tr key={visit.id} className="border-b border-slate-100 last:border-0 dark:border-slate-800/70">
-                    <td className="whitespace-nowrap py-2 pr-3 text-slate-600 dark:text-slate-300">{formatTime(visit.created_at)}</td>
-                    <td className="py-2 pr-3">
-                      <span className="inline-flex items-center gap-2 font-medium text-slate-800 dark:text-slate-100">
-                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: colorFor(visit.source) }} />
-                        {visit.source}
-                      </span>
-                      {visit.referrer_host && (
-                        <span className="block text-xs text-slate-400">{visit.referrer_host}</span>
-                      )}
-                    </td>
-                    <td className="py-2 pr-3">
-                      {visit.kind === "register" ? (
-                        <span className="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-[#8B1E3F] dark:bg-rose-500/10 dark:text-rose-300">
-                          Registration page
-                        </span>
-                      ) : (
-                        <span className="text-slate-700 dark:text-slate-200">{visit.path}</span>
-                      )}
-                    </td>
-                    <td className="py-2 pr-3 capitalize text-slate-600 dark:text-slate-300">{visit.device}</td>
-                    <td className="py-2 font-mono text-xs text-slate-500 dark:text-slate-400">{visit.ip_masked || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Panel>
+      <Link
+        href="/admin/visits"
+        className="group flex items-center justify-between gap-3 rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm transition hover:border-[#8B1E3F]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
+      >
+        <span className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-[#8B1E3F] dark:bg-rose-500/10 dark:text-rose-300">
+            <MousePointerClick className="h-4 w-4" />
+          </span>
+          <span>
+            <span className="block text-sm font-semibold text-slate-900 dark:text-white">Latest visits</span>
+            <span className="block text-xs text-slate-500 dark:text-slate-400">
+              {data?.recent.length ? `Last visit ${formatAgo(data.recent[0].created_at)}` : "Every visit, newest first, with live refresh"}
+            </span>
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#8B1E3F] dark:text-rose-300">
+          Open <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+        </span>
+      </Link>
 
       <p className="flex items-start gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-5 text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />

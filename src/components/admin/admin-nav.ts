@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   Mail,
   MailOpen,
+  MousePointerClick,
   Newspaper,
   Settings,
   UserPlus,
@@ -69,6 +70,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: LayoutDashboard,
         roles: MANAGER_ROLES,
         keywords: ["home", "overview", "statistics", "analytics", "matrimony analytics"],
+      },
+      {
+        name: "Latest Visits",
+        href: "/admin/visits",
+        icon: MousePointerClick,
+        roles: MANAGER_ROLES,
+        keywords: ["traffic", "visitors", "website visits", "sources", "instagram", "whatsapp", "live"],
       },
       {
         name: "Activity Logs",
