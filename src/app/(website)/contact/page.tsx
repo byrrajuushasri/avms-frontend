@@ -122,19 +122,38 @@ export default function ContactPage() {
   return (
     <main className="bg-[#fbf8f6] pb-14 app:bg-[#fbf8f8] app:pb-6">
       {/* PAGE TITLE (website only; the app shows "Contact Us" in its top bar) */}
-      <header className="mx-auto max-w-6xl px-4 pt-8 text-center sm:px-6 sm:pt-12 app:hidden">
-        <p className="inline-flex items-center gap-2 rounded-full bg-[#fdf3dc] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#9a6b0c]">
-          We&apos;re here to help
-        </p>
-        <h1 className="mt-3 font-serif text-3xl font-bold text-[#800018] sm:text-4xl">Contact Us</h1>
-        <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-gray-600 sm:text-base">
-          Questions about matrimony registration, membership or our events? Call, WhatsApp or write to us.
-        </p>
+      <header className="mx-auto max-w-6xl px-4 pt-5 text-center sm:px-6 sm:pt-7 app:hidden">
+        <h1 className="font-serif text-2xl font-bold text-[#800018] sm:text-3xl">Contact Us</h1>
+        <p className="mt-1 text-sm text-gray-600">Call, WhatsApp or write to us. We are happy to help.</p>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        {/* QUICK ACTIONS */}
-        <section className="relative mt-6 grid grid-cols-3 gap-3 sm:mt-8 sm:gap-5 app:mt-4!">
+        {/* QUICK ACTIONS (website): compact, so the form starts higher */}
+        <section className="mt-4 grid grid-cols-3 gap-2 sm:gap-3 app:hidden">
+          {QUICK_ACTIONS.map((action) => {
+            const Icon = action.icon;
+            return (
+              <a
+                key={action.label}
+                href={action.href}
+                target={"external" in action ? "_blank" : undefined}
+                rel={"external" in action ? "noopener noreferrer" : undefined}
+                className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl border border-[#efe4e4] bg-white px-2 py-2.5 text-center transition hover:border-[#e7c875] hover:shadow-sm sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left"
+              >
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${action.tone}`}>
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold text-[#2a0f14] sm:text-[11px] sm:font-semibold sm:uppercase sm:tracking-wide sm:text-[#a67816]">{action.label}</span>
+                  <span className="hidden truncate text-sm font-bold text-[#2a0f14] sm:block">{action.value}</span>
+                </span>
+              </a>
+            );
+          })}
+        </section>
+
+        {/* QUICK ACTIONS (app, unchanged) */}
+        <section className="relative mt-6 hidden grid-cols-3 gap-3 sm:mt-8 sm:gap-5 app:mt-4! app:grid!">
           {QUICK_ACTIONS.map((action) => {
             const Icon = action.icon;
             return (
@@ -158,9 +177,9 @@ export default function ContactPage() {
           })}
         </section>
 
-        <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-5 lg:gap-8 app:mt-4">
+        <div className="mt-4 grid gap-6 sm:mt-5 lg:grid-cols-5 lg:gap-8 app:mt-4!">
           {/* FORM */}
-          <section className="rounded-3xl border border-[#efe4e4] bg-white p-5 shadow-[0_10px_30px_rgba(90,0,18,0.06)] sm:p-8 lg:col-span-3 app:rounded-2xl app:p-4 app:shadow-none">
+          <section className="rounded-3xl border border-[#efe4e4] bg-white p-5 shadow-[0_10px_30px_rgba(90,0,18,0.06)] sm:p-6 lg:col-span-3 app:rounded-2xl app:p-4 app:shadow-none">
             <div className="flex items-start gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f8e9eb] text-[#800018]">
                 <Send className="h-5 w-5" />
