@@ -190,7 +190,7 @@ export default function AppShell() {
     <div className="app-only">
       {/* TOP APP BAR */}
       <header
-        className="fixed inset-x-0 top-0 z-[9000] border-b border-gray-200 text-[#800018]"
+        className="fixed inset-x-0 top-0 z-[9000] border-b border-gray-200 text-gray-900"
         style={{
           backgroundColor: APP_BAR_COLOR,
           paddingTop: "env(safe-area-inset-top, 0px)",
@@ -210,7 +210,7 @@ export default function AppShell() {
             <button
               type="button"
               onClick={() => (window.history.length > 1 ? router.back() : router.replace(APP_HOME))}
-              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-[#800018] hover:bg-[#800018]/10"
+              className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-900 hover:bg-gray-100"
               aria-label="Back"
             >
               <ArrowLeft className="h-6 w-6" />
@@ -222,7 +222,7 @@ export default function AppShell() {
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#800018] hover:bg-[#800018]/10"
+            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-gray-900 hover:bg-gray-100"
             aria-label="Menu"
           >
             <Menu className="h-7 w-7" strokeWidth={2.25} />
