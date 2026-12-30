@@ -258,6 +258,25 @@ export default function AppShell() {
           <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight text-[#6b5558]">
             {account.profileHref && pathname === account.profileHref ? "My profile" : titleFor(pathname)}
           </h1>
+          {/* Instagram: small icon in the header (replaces the floating button). */}
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Follow us on Instagram"
+            title="Follow us on Instagram"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-gray-100"
+          >
+            <span
+              className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
+              }}
+            >
+              <FaInstagram className="h-5 w-5" aria-hidden="true" />
+            </span>
+          </a>
           <button
             type="button"
             onClick={() => setSheetOpen(true)}

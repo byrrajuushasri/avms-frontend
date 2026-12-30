@@ -21,8 +21,7 @@ html[data-app] { background: #fff; }
 /* One font family across the app (no serif headings). */
 [data-app] .font-serif { font-family: inherit; }
 /* App edit-profile form: its Save bar sits where the WhatsApp button is. */
-[data-app] body:has(.app-edit-form) .wa-fab,
-[data-app] body:has(.app-edit-form) .ig-fab { display: none !important; }
+[data-app] body:has(.app-edit-form) .wa-fab { display: none !important; }
 @keyframes app-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
