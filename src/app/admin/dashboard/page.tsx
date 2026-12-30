@@ -43,6 +43,7 @@ import {
   makeBuckets,
   percentChange,
   previousRange,
+  isTestProfile,
   profileState,
   registeredTime,
   resolveRange,
@@ -114,9 +115,16 @@ function useMatrimonyData() {
       loadProfileViews(),
     ]);
     const nextErrors: string[] = [];
-    if (profileResult.status === "fulfilled") setProfiles(profileResult.value);
+    // Test (sandbox) profiles are left out of every dashboard number.
+    const testIds = new Set(
+      profileResult.status === "fulfilled" ? profileResult.value.filter(isTestProfile).map((profile) => profile.id) : [],
+    );
+    if (profileResult.status === "fulfilled") setProfiles(profileResult.value.filter((profile) => !isTestProfile(profile)));
     else nextErrors.push(`Profiles: ${profileResult.reason?.message ?? profileResult.reason}`);
-    if (invitationResult.status === "fulfilled") setInvitations(invitationResult.value);
+    if (invitationResult.status === "fulfilled")
+      setInvitations(
+        invitationResult.value.filter((item) => !testIds.has(item.sender.id) && !testIds.has(item.receiver.id)),
+      );
     else nextErrors.push(`Invitations: ${invitationResult.reason?.message ?? invitationResult.reason}`);
     setViews(viewResult.status === "fulfilled" ? viewResult.value : null);
     setErrors(nextErrors);

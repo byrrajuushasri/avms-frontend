@@ -30,6 +30,8 @@ export interface MatrimonyProfile {
   expiry_date?: string | null;
   created_at?: string | null;
   registered_at?: string | null;
+  /** Test (sandbox) profile: hidden from real members. */
+  is_test?: boolean | number | null;
   [key: string]: unknown;
 }
 
@@ -70,6 +72,9 @@ export interface RequestCounts {
 }
 
 /* ---------------- text & people ---------------- */
+
+/** True for a test (sandbox) profile. */
+export const isTestProfile = (profile: Pick<MatrimonyProfile, "is_test">) => !!Number(profile.is_test ?? 0);
 
 export const clean = (value: unknown) => String(value ?? "").trim();
 export const lower = (value: unknown) => clean(value).toLowerCase();

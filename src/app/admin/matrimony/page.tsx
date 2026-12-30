@@ -26,6 +26,7 @@ import {
   Phone,
   Plus,
   Power,
+  FlaskConical,
   RefreshCw,
   Search,
   Send,
@@ -54,6 +55,7 @@ import {
   registeredTime,
   STATE_LABEL,
   type MatrimonyProfile,
+  isTestProfile,
   type ProfileState,
   type RequestCounts,
 } from "@/components/admin/matrimony/data";
@@ -373,6 +375,20 @@ export default function MatrimonyProfilesPage() {
     }
   };
 
+  const toggleTest = async (profile: Profile) => {
+    setBusyId(profile.id);
+    try {
+      const next = !isTestProfile(profile);
+      const data = await request(`${profile.id}/test`, "PUT", { is_test: next });
+      updateLocal(profile.id, { is_test: data?.data?.is_test ?? next });
+      setDialog({ title: next ? "Test profile" : "Real profile", message: data?.message || "Saved.", tone: "success" });
+    } catch (err) {
+      setDialog({ title: "Unable to update", message: err instanceof Error ? err.message : "Please try again.", tone: "error" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const sendReminder = async (profile: Profile) => {
     setBusyId(profile.id);
     try {
@@ -429,6 +445,11 @@ export default function MatrimonyProfilesPage() {
         onClick: () => void setProfileStatus(profile, "Approved"),
       });
     }
+    actions.push({
+      label: isTestProfile(profile) ? "Mark as real profile" : "Mark as test profile",
+      icon: FlaskConical,
+      onClick: () => void toggleTest(profile),
+    });
     if (profile.email) actions.push({ label: "Send reminder email", icon: Send, onClick: () => void sendReminder(profile) });
     actions.push({ label: "Delete", icon: Trash2, tone: "danger", onClick: () => confirmDelete(profile) });
     return actions;
@@ -684,6 +705,17 @@ function FilterField({ label, children }: { label: string; children: React.React
   );
 }
 
+function TestPill() {
+  return (
+    <span
+      title="Test profile: hidden from real members"
+      className="inline-flex items-center gap-1 rounded-full bg-violet-600 px-2 py-0.5 font-sans text-[11px] font-bold tracking-wide text-white ring-1 ring-white/30"
+    >
+      <FlaskConical className="h-3 w-3" /> TEST
+    </span>
+  );
+}
+
 function StatePill({ state }: { state: ProfileState }) {
   const meta = STATE_META[state];
   return (
@@ -737,7 +769,10 @@ function ProfileCard({ profile, busy, actions }: { profile: Profile; busy: boole
         <Photo profile={profile} className="h-full w-full object-[center_22%] text-4xl transition duration-500 group-hover:scale-105" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
         <div className="absolute inset-x-3 top-3 flex items-start justify-between">
-          <StatePill state={profile.state} />
+          <span className="flex items-center gap-1.5">
+            <StatePill state={profile.state} />
+            {isTestProfile(profile) && <TestPill />}
+          </span>
           <span className="rounded-full bg-black/45 px-2.5 py-0.5 font-mono text-[11px] font-medium text-white ring-1 ring-white/20 backdrop-blur-md">
             {formatProfileId(profile.id)}
           </span>
@@ -873,7 +908,10 @@ function ProfileTable({
                     <Photo profile={profile} className="h-10 w-10 shrink-0 rounded-full text-xs" />
                     <span className="min-w-0">
                       <span className="block max-w-48 truncate font-medium text-slate-900 hover:underline dark:text-white">{profileName(profile)}</span>
-                      <span className="block font-mono text-xs text-slate-400">{formatProfileId(profile.id)}</span>
+                      <span className="flex items-center gap-1.5 font-mono text-xs text-slate-400">
+                        {formatProfileId(profile.id)}
+                        {isTestProfile(profile) && <TestPill />}
+                      </span>
                     </span>
                   </Link>
                 </td>
