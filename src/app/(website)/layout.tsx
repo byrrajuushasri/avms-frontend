@@ -5,6 +5,7 @@ import InstagramButton from "@/components/InstagramButton";
 import TrafficTracker from "@/components/TrafficTracker";
 import InstallApp from "@/components/pwa/InstallApp";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
+import PushPrompt from "@/components/pwa/PushPrompt";
 import AppShell, { AppBottomSpacer } from "@/components/app/AppShell";
 
 export default function WebsiteLayout({
@@ -32,6 +33,8 @@ export default function WebsiteLayout({
       <InstagramButton />
       <TrafficTracker />
       <InstallApp />
+      {/* Logged-in members: "Get alerts on your phone?" (one tap to allow). */}
+      <PushPrompt />
     </>
   );
 }
