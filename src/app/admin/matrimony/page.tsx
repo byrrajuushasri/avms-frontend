@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -1017,7 +1018,10 @@ function ActionMenu({ actions, disabled }: { actions: MenuAction[]; disabled?: b
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
-      {position && (
+      {/* Portal: a hovered card is transformed, which would otherwise pin
+          this fixed menu to the card and clip it. */}
+      {position &&
+        createPortal(
         <div
           ref={menuRef}
           role="menu"
@@ -1044,8 +1048,9 @@ function ActionMenu({ actions, disabled }: { actions: MenuAction[]; disabled?: b
               </button>
             ),
           )}
-        </div>
-      )}
+        </div>,
+        document.body,
+        )}
     </>
   );
 }
