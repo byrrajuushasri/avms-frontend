@@ -10,11 +10,9 @@ import {
 } from "react";
 import { useParams, useRouter } from "next/navigation";
 
-import ProfileGallery from "@/components/ProfileGallery";
-import ProfileInfo from "@/components/ProfileInfo";
 import AppProfileDetails from "@/components/app/AppProfileDetails";
 import { ACCOUNT_EVENT } from "@/components/app/useMemberAccount";
-import { Camera, Check } from "lucide-react";
+import { ArrowLeft, Camera, Check } from "lucide-react";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 
 interface Profile {
@@ -800,7 +798,36 @@ const response = await fetch(apiUrl, {
     />
   );
 
-  const webView = (
+  // Website view details: the app layout, wide on large screens.
+  const webDetails = (
+    <AppProfileDetails
+      profile={profile}
+      imageUrl={imageUrl}
+      canEdit={canEditProfile}
+      onEdit={startEditing}
+      topBar={
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#800018] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back to profiles
+        </button>
+      }
+      ownExtras={
+        <>
+          {saveMessage && (
+            <p role="status" className="rounded-xl bg-green-50 px-4 py-3 text-sm text-green-700">
+              {saveMessage}
+            </p>
+          )}
+          {canEditProfile && <MyRegistrationCard variant="app" />}
+        </>
+      }
+    />
+  );
+
+  const webView = !isEditing ? webDetails : (
     <main className="min-h-screen bg-white">
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -812,7 +839,7 @@ const response = await fetch(apiUrl, {
             onClick={() => router.back()}
             className="text-xs font-medium text-rose-600 hover:text-rose-700"
           >
-            ? Back to Profiles
+            ← Back to Profiles
           </button>
 
           {canEditProfile && (
@@ -1032,16 +1059,7 @@ const response = await fetch(apiUrl, {
               </div>
             </div>
           </form>
-        ) : (
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-            <div>
-              <ProfileGallery images={photo ? [photo] : []} />
-            </div>
-            <div>
-              <ProfileInfo profile={profile} />
-            </div>
-          </div>
-        )}
+        ) : null}
 
       </div>
 

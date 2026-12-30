@@ -33,7 +33,7 @@ function Section({ title, rows }: { title: string; rows: [string, string][] }) {
   const visible = rows.filter(([, value]) => value);
   if (!visible.length) return null;
   return (
-    <section className="rounded-2xl border border-[#ece4e5] bg-white p-4">
+    <section className="rounded-2xl border border-[#ece4e5] bg-white p-4 lg:p-5">
       <h2 className="text-[15px] font-bold text-[#6b5558]">{title}</h2>
       <dl className="mt-3 grid grid-cols-[minmax(96px,auto)_1fr] gap-x-4 gap-y-2.5 border-t border-[#efe7e8] pt-3 text-[15px]">
         {visible.map(([label, value]) => (
@@ -50,7 +50,7 @@ function Section({ title, rows }: { title: string; rows: [string, string][] }) {
 function TextSection({ title, value, icon: Icon }: { title: string; value: string; icon?: typeof List }) {
   if (!value) return null;
   return (
-    <section className="rounded-2xl border border-[#ece4e5] bg-white p-4">
+    <section className="rounded-2xl border border-[#ece4e5] bg-white p-4 lg:col-span-2 lg:p-5">
       <h2 className="flex items-center gap-2 text-[15px] font-bold text-[#6b5558]">
         {Icon && <Icon className="h-4 w-4" />}
         {title}
@@ -62,13 +62,18 @@ function TextSection({ title, value, icon: Icon }: { title: string; value: strin
   );
 }
 
-/** View details page in the installed app (same look as the Profiles cards). */
+/**
+ * View details page (installed app and website). Phones: one column.
+ * Large screens: photo, name and contact in a sticky left column, the
+ * details in a two-column grid on the right.
+ */
 export default function AppProfileDetails({
   profile,
   imageUrl,
   canEdit,
   onEdit,
   ownExtras,
+  topBar,
 }: {
   profile: ProfileRecord;
   imageUrl: string;
@@ -76,6 +81,8 @@ export default function AppProfileDetails({
   onEdit: () => void;
   /** Shown on your own profile (registration validity). */
   ownExtras?: React.ReactNode;
+  /** Optional row above the page (the website's back link). */
+  topBar?: React.ReactNode;
 }) {
   const get = (...keys: string[]) => keys.map((key) => text(profile[key])).find(Boolean) || "";
 
@@ -95,11 +102,14 @@ export default function AppProfileDetails({
   const marital = get("marital_status");
 
   return (
-    <main className="min-h-screen bg-[#fbf8f8] pb-8">
-      <div className="mx-auto max-w-2xl space-y-4 px-5 pt-4">
+    <main className="min-h-screen bg-[#fbf8f8] pb-8 lg:pb-14">
+      <div className="mx-auto max-w-2xl px-5 pt-4 lg:max-w-6xl lg:px-8 lg:pt-6">
+        {topBar}
+        <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-6">
+        <aside className="space-y-4">
         {/* PHOTO + NAME */}
         <section className="overflow-hidden rounded-2xl border border-[#ece4e5] bg-white">
-          <div className="relative aspect-[4/5] max-h-[460px] w-full bg-[#f3eded]">
+          <div className="relative aspect-[4/5] max-h-[460px] w-full bg-[#f3eded] lg:max-h-[400px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={imageUrl}
@@ -170,6 +180,9 @@ export default function AppProfileDetails({
             </p>
           )}
         </section>
+        </aside>
+
+        <div className="grid items-start gap-4 lg:grid-cols-2">
 
         <Section
           title="Basic details"
@@ -222,6 +235,8 @@ export default function AppProfileDetails({
 
         <TextSection title="Partner preferences" value={get("preferred_requirements")} icon={List} />
         <TextSection title="More about me" value={get("additional_details", "about_me", "about", "description")} />
+        </div>
+        </div>
       </div>
     </main>
   );
