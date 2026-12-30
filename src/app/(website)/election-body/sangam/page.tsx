@@ -396,13 +396,13 @@ export default function SangamBodyPage() {
 
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-x-4 gap-y-6 md:grid-cols-3">
 
             {/* DISTRICT */}
 
-            <div>
+            <div className="of">
 
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label className="of-label">
                 Select District
               </label>
 
@@ -447,9 +447,9 @@ export default function SangamBodyPage() {
 
             {/* MANDAL */}
 
-            <div>
+            <div className="of">
 
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label className="of-label">
                 Select Mandal
               </label>
 
@@ -503,9 +503,9 @@ export default function SangamBodyPage() {
 
             {/* SEARCH */}
 
-            <div>
+            <div className="of">
 
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label className="of-label">
                 Search
               </label>
 

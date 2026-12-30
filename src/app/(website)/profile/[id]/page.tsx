@@ -672,7 +672,7 @@ const response = await fetch(apiUrl, {
 
   // Installed app: edit form in the app style.
   const appInputClass =
-    "mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+    "w-full rounded-lg border border-gray-300 bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
 
   const appEditForm = (
     <form onSubmit={handleProfileSave} className="app-edit-form min-h-screen bg-[#fbf8f8]">
@@ -697,8 +697,8 @@ const response = await fetch(apiUrl, {
               </p>
             </div>
           </div>
-          <label className="mt-4 block text-[15px] font-semibold text-gray-800">
-            New password
+          <label className="of mt-6 block">
+            <span className="of-label">New password</span>
             <input
               type="password"
               value={newPassword}
@@ -714,15 +714,15 @@ const response = await fetch(apiUrl, {
         {profileFieldGroups.map((group) => (
           <section key={group.title} className="rounded-2xl border border-[#ece4e5] bg-white p-4">
             <h2 className="text-[15px] font-bold text-[#6b5558]">{group.title}</h2>
-            <div className="mt-3 space-y-4 border-t border-[#efe7e8] pt-3">
+            <div className="mt-3 space-y-5 border-t border-[#efe7e8] pt-5">
               {group.fields.map((key) => {
                 const field = editableProfileFields.find((item) => item.key === key);
                 if (!field) return null;
                 const update = (value: string) =>
                   setEditValues((current) => ({ ...current, [field.key]: value }));
                 return (
-                  <label key={field.key} className="block text-[15px] font-semibold text-gray-800">
-                    {field.label}
+                  <label key={field.key} className="of block">
+                    <span className="of-label">{field.label}</span>
                     {field.multiline ? (
                       <textarea
                         value={editValues[field.key] ?? ""}
@@ -914,8 +914,9 @@ const response = await fetch(apiUrl, {
                     </label>
                   </div>
 
-                  <label className="rounded-xl bg-white p-4 text-sm font-medium text-gray-700">
-                    Change password
+                  <label className="rounded-xl bg-white p-4 pt-5 text-sm font-medium text-gray-700">
+                    <span className="of block">
+                    <span className="of-label">Change password</span>
                     <input
                       type="password"
                       value={newPassword}
@@ -923,8 +924,9 @@ const response = await fetch(apiUrl, {
                       minLength={6}
                       autoComplete="new-password"
                       placeholder="Leave empty to keep current password"
-                      className="mt-2 h-11 w-full rounded-lg border border-gray-200 px-3 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
+                      className="h-11 w-full rounded-lg border border-gray-200 px-3 outline-none transition focus:border-rose-400 focus:ring-2 focus:ring-rose-100"
                     />
+                    </span>
                     <span className="mt-2 block text-xs font-normal text-gray-500">
                       Use at least 6 characters. Your password is kept private.
                     </span>
@@ -946,7 +948,7 @@ const response = await fetch(apiUrl, {
                     </p>
                   </div>
 
-                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+                  <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
                     {group.fields.map((key) => {
                       const field = editableProfileFields.find(
                         (item) => item.key === key
@@ -957,16 +959,16 @@ const response = await fetch(apiUrl, {
                       }
 
                       const inputClass =
-                        "mt-2 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-100";
+                        "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-rose-400 focus:ring-2 focus:ring-rose-100";
 
                       return (
                         <label
                           key={field.key}
-                          className={`block text-sm font-medium text-gray-700 ${
+                          className={`of block ${
                             field.multiline ? "sm:col-span-2" : ""
                           }`}
                         >
-                          {field.label}
+                          <span className="of-label">{field.label}</span>
                           {field.multiline ? (
                             <textarea
                               value={editValues[field.key] ?? ""}

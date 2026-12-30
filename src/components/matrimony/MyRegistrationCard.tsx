@@ -132,7 +132,8 @@ export default function MyRegistrationCard({ variant = "web" }: { variant?: "web
         </p>
       ) : showForm ? (
         <div className="rounded-xl border border-gray-200 bg-white p-4">
-          <label htmlFor="extension-note" className="text-sm font-medium text-gray-700">
+          <div className="of mt-2">
+          <label htmlFor="extension-note" className="of-label">
             Message to the AVMS administration (optional)
           </label>
           <textarea
@@ -142,8 +143,9 @@ export default function MyRegistrationCard({ variant = "web" }: { variant?: "web
             value={note}
             onChange={(event) => setNote(event.target.value)}
             placeholder="For example: best time to call, or how you would like to contribute."
-            className="mt-2 w-full rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[#800018] focus:ring-2 focus:ring-rose-100"
+            className="w-full rounded-xl border border-gray-200 p-3 pt-4 text-sm outline-none focus:border-[#800018] focus:ring-2 focus:ring-rose-100"
           />
+          </div>
           <div className="mt-3 flex flex-wrap gap-3">
             <button
               type="button"

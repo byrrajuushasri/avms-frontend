@@ -64,7 +64,8 @@ export default function ForgotPasswordPage() {
 
         {!submitted ? (
           <form onSubmit={handleSubmit} className="mt-8">
-            <label htmlFor="reset-email" className="mb-2 block text-sm font-semibold text-gray-700">
+            <div className="of">
+            <label htmlFor="reset-email" className="of-label">
               Email Address
             </label>
             <div className="relative">
@@ -79,6 +80,7 @@ export default function ForgotPasswordPage() {
                 required
                 className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 pl-11 pr-4 text-sm text-gray-700 outline-none transition focus:border-[#8B1E3F] focus:bg-white focus:ring-4 focus:ring-rose-100"
               />
+            </div>
             </div>
 
             {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}

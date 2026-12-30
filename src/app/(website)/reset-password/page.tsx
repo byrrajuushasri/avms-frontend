@@ -99,9 +99,9 @@ export default function ResetPasswordPage() {
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
-            <div>
-              <label htmlFor="new-password" className="mb-2 block text-sm font-semibold text-gray-700">New Password</label>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <div className="of">
+              <label htmlFor="new-password" className="of-label">New Password</label>
               <input
                 id="new-password"
                 type="password"
@@ -113,8 +113,8 @@ export default function ResetPasswordPage() {
                 className="h-12 w-full rounded-xl border border-gray-200 bg-gray-50 px-4 text-sm outline-none transition focus:border-[#8B1E3F] focus:bg-white focus:ring-4 focus:ring-rose-100"
               />
             </div>
-            <div>
-              <label htmlFor="confirm-password" className="mb-2 block text-sm font-semibold text-gray-700">Confirm Password</label>
+            <div className="of">
+              <label htmlFor="confirm-password" className="of-label">Confirm Password</label>
               <input
                 id="confirm-password"
                 type="password"

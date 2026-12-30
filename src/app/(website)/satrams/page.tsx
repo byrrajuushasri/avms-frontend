@@ -967,9 +967,9 @@ function FilterSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <div>
+    <div className="of">
 
-      <label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-slate-500">
+      <label className="of-label">
         {label}
       </label>
 

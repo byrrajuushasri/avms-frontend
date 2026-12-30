@@ -423,12 +423,13 @@ const LAST_STEP = steps.length - 1;
 ========================================================= */
 
 const inputClass =
-  "mt-2 w-full h-12 border rounded-xl px-4 border-pink-200 outline-none focus:ring-2 focus:ring-pink-300 bg-white app:h-14 app:rounded-2xl app:border-[#b9a3a6] app:text-base app:text-gray-900 app:placeholder:text-[#8f7a7d] app:focus:border-[#800018] app:focus:ring-[#800018]/15";
+  "w-full h-12 border rounded-xl px-4 border-pink-200 outline-none focus:ring-2 focus:ring-pink-300 bg-white app:h-14 app:rounded-2xl app:border-[#b9a3a6] app:text-base app:text-gray-900 app:placeholder:text-[#8f7a7d] app:focus:border-[#800018] app:focus:ring-[#800018]/15";
 
 const textareaClass =
-  "mt-2 w-full border rounded-xl p-4 border-pink-200 outline-none focus:ring-2 focus:ring-pink-300 app:rounded-2xl app:border-[#b9a3a6] app:bg-white app:text-base app:text-gray-900 app:focus:border-[#800018] app:focus:ring-[#800018]/15";
+  "w-full border rounded-xl p-4 border-pink-200 outline-none focus:ring-2 focus:ring-pink-300 app:rounded-2xl app:border-[#b9a3a6] app:bg-white app:text-base app:text-gray-900 app:focus:border-[#800018] app:focus:ring-[#800018]/15";
 
-const labelClass = "text-sm font-medium text-gray-700 app:text-[15px] app:font-bold app:text-gray-900";
+/** Sits on the input's top border (see .of in globals.css). */
+const labelClass = "of-label";
 
 /* =========================================================
    REQUIRED LABEL
@@ -469,7 +470,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <div className={className}>
+    <div className={`of ${className}`}>
       <FieldLabel required={required}>{label}</FieldLabel>
       {children}
       {hint}
@@ -517,11 +518,11 @@ function SiblingBlock({
   onMarried: (e: ChangeEvent<HTMLSelectElement>) => void;
 }) {
   return (
-    <div className="md:col-span-2 rounded-2xl border border-pink-200 bg-pink-50/50 p-5">
+    <div className="md:col-span-2 rounded-2xl border border-pink-200 bg-pink-50/50 p-5 [--of-bg:#fef9fc]">
       <h3 className="mb-4 text-lg font-bold text-[#8B1E3F]">{title}</h3>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div>
+      <div className="grid gap-5 md:grid-cols-2">
+        <div className="of">
           <FieldLabel>Number of {noun}</FieldLabel>
           <select
             value={count}
@@ -539,7 +540,7 @@ function SiblingBlock({
         </div>
 
         {count > 0 && (
-          <div>
+          <div className="of">
             <FieldLabel>Married {noun}</FieldLabel>
             <select
               value={married}
@@ -648,7 +649,7 @@ function GotramSelect({
   };
 
   return (
-    <div className="relative" ref={wrapperRef}>
+    <div className="of" ref={wrapperRef}>
       <FieldLabel required={required}>{label}</FieldLabel>
 
       <div className="relative">
@@ -1889,7 +1890,7 @@ export default function RegisterPage() {
                     </>
                   }
                 >
-                  <div className="mt-1 flex w-full min-w-0 items-stretch gap-2">
+                  <div className="flex w-full min-w-0 items-stretch gap-2">
                     <div className="w-[125px] shrink-0 sm:w-[150px]">
                       <select
                         value={selectedCountry}
@@ -2420,7 +2421,7 @@ export default function RegisterPage() {
 
                 {(formData.marital_status === "Divorced" ||
                   formData.marital_status === "Awaiting Divorce") && (
-                  <div className="md:col-span-2 rounded-2xl border border-pink-200 bg-pink-50/60 p-5 sm:p-6">
+                  <div className="md:col-span-2 rounded-2xl border border-pink-200 bg-pink-50/60 p-5 sm:p-6 [--of-bg:#fef7fb]">
                     <h3 className="text-lg font-bold text-[#8B1E3F]">
                       Previous Marriage Details
                     </h3>

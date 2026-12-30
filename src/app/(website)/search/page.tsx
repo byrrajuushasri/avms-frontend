@@ -1111,11 +1111,11 @@ export default function MatchesPage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 app:grid-cols-2 app:gap-2">
+          <div className="grid grid-cols-1 gap-x-3 gap-y-5 sm:grid-cols-2 lg:grid-cols-3 app:grid-cols-2 app:gap-2">
 
             {/* NAME */}
-            <div className="app:col-span-2">
-              <label className="mb-1 block text-xs font-semibold text-gray-700">
+            <div className="of app:col-span-2">
+              <label className="of-label">
                 Name / Matrimonial ID
               </label>
 
@@ -1136,8 +1136,8 @@ export default function MatchesPage() {
             </div>
 
             {/* AGE */}
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">
+            <div className="of">
+              <label className="of-label">
                 Age
               </label>
 
@@ -1164,8 +1164,8 @@ export default function MatchesPage() {
             </div>
 
             {/* CITY */}
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-gray-700">
+            <div className="of">
+              <label className="of-label">
                 City
               </label>
 

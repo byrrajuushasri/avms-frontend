@@ -337,14 +337,14 @@ export default function MandalBodyPage() {
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-6 md:grid-cols-3">
 
             {/* =================================================
                 DISTRICT
             ================================================= */}
 
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <div className="of">
+              <label className="of-label">
                 Select District
               </label>
 
@@ -398,8 +398,8 @@ export default function MandalBodyPage() {
                 MANDAL
             ================================================= */}
 
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <div className="of">
+              <label className="of-label">
                 Select Mandal
               </label>
 
@@ -458,8 +458,8 @@ export default function MandalBodyPage() {
                 SEARCH
             ================================================= */}
 
-            <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+            <div className="of">
+              <label className="of-label">
                 Search
               </label>
 

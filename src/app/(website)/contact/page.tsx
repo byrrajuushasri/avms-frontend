@@ -56,8 +56,9 @@ const QUICK_ACTIONS = [
 ] as const;
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-[#e6dcdc] bg-[#fdfbfb] px-4 py-3 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:bg-white focus:ring-4 focus:ring-[#800018]/10";
-const labelClass = "block text-sm font-semibold text-[#4a3437]";
+  "w-full rounded-xl border border-[#e6dcdc] bg-[#fdfbfb] px-4 py-3 text-[15px] text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-[#800018] focus:bg-white focus:ring-4 focus:ring-[#800018]/10";
+/** Outlined field: the label text sits on the input's top border (.of in globals.css). */
+const labelClass = "of block";
 
 export default function ContactPage() {
   const [submitting, setSubmitting] = useState(false);
@@ -190,25 +191,25 @@ export default function ContactPage() {
               </div>
             </div>
 
-            <form className="mt-6 grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit}>
+            <form className="mt-6 grid gap-5 sm:grid-cols-2" onSubmit={handleSubmit}>
               <label className={labelClass}>
-                Full name <span className="text-[#800018]">*</span>
+                <span className="of-label">Full name <span className="text-[#800018]">*</span></span>
                 <input type="text" name="name" placeholder="Your name" required maxLength={150} className={inputClass} />
               </label>
               <label className={labelClass}>
-                Mobile number
+                <span className="of-label">Mobile number</span>
                 <input type="tel" name="mobile" placeholder="10-digit mobile" maxLength={30} className={inputClass} />
               </label>
               <label className={labelClass}>
-                Email address <span className="text-[#800018]">*</span>
+                <span className="of-label">Email address <span className="text-[#800018]">*</span></span>
                 <input type="email" name="email" placeholder="you@example.com" required maxLength={150} className={inputClass} />
               </label>
               <label className={labelClass}>
-                Subject <span className="text-[#800018]">*</span>
+                <span className="of-label">Subject <span className="text-[#800018]">*</span></span>
                 <input type="text" name="subject" placeholder="How can we help?" required maxLength={200} className={inputClass} />
               </label>
               <label className={`${labelClass} sm:col-span-2`}>
-                Message <span className="text-[#800018]">*</span>
+                <span className="of-label">Message <span className="text-[#800018]">*</span></span>
                 <textarea
                   rows={5}
                   name="message"

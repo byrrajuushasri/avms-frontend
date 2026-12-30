@@ -125,7 +125,7 @@ export default function LoginPage() {
   };
 
   const inputCls =
-    "mt-2 h-14 w-full rounded-2xl border border-[#b9a3a6] bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
+    "h-14 w-full rounded-2xl border border-[#b9a3a6] bg-white px-4 text-base text-gray-900 outline-none transition placeholder:text-[#8f7a7d] focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15";
 
   // Website: the original design.
   const webView = (
@@ -167,13 +167,13 @@ export default function LoginPage() {
 
             {/* Email */}
 
-            <div>
+            <div className="of">
 
-              <label className="text-sm font-medium text-gray-600">
+              <label className="of-label">
                 Email Address
               </label>
 
-              <div className="mt-2 flex items-center h-12 px-4 rounded-xl border border-[#f2d9df] bg-white focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
+              <div className="flex items-center h-12 px-4 rounded-xl border border-[#f2d9df] bg-white focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
 
                 <FaEnvelope className="text-[#800018] mr-3" />
 
@@ -195,20 +195,11 @@ export default function LoginPage() {
 
             <div>
 
-              <div className="flex justify-between mb-2">
+              <div className="of">
 
-                <label className="text-sm font-medium text-gray-600">
+                <label className="of-label">
                   Password
                 </label>
-
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-[#800018] hover:underline"
-                >
-                  Forgot Password?
-                </Link>
-
-              </div>
 
               <div className="flex items-center h-12 px-4 rounded-xl border border-[#f2d9df] bg-white focus-within:border-rose-500 focus-within:ring-2 focus-within:ring-pink-100 transition-all">
 
@@ -224,6 +215,17 @@ export default function LoginPage() {
                   className="w-full outline-none text-sm"
                 />
 
+              </div>
+
+              </div>
+
+              <div className="mt-2 text-right">
+                <Link
+                  href="/forgot-password"
+                  className="text-sm text-[#800018] hover:underline"
+                >
+                  Forgot Password?
+                </Link>
               </div>
 
             </div>
@@ -243,17 +245,19 @@ export default function LoginPage() {
                   </p>
                 ) : (
                   <>
-                    <label htmlFor="extension-note" className="block text-sm font-medium text-gray-700">
-                      Message to the AVMS administration (optional)
-                    </label>
-                    <textarea
-                      id="extension-note"
-                      rows={2}
-                      maxLength={1000}
-                      value={extensionNote}
-                      onChange={(event) => setExtensionNote(event.target.value)}
-                      className="w-full rounded-xl border border-[#f2d9df] bg-white p-3 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-pink-100"
-                    />
+                    <div className="of pt-2 [--of-bg:#fffaf0]">
+                      <label htmlFor="extension-note" className="of-label top-2!">
+                        Message to the AVMS administration (optional)
+                      </label>
+                      <textarea
+                        id="extension-note"
+                        rows={2}
+                        maxLength={1000}
+                        value={extensionNote}
+                        onChange={(event) => setExtensionNote(event.target.value)}
+                        className="w-full rounded-xl border border-[#f2d9df] bg-white p-3 pt-4 text-sm outline-none focus:border-rose-500 focus:ring-2 focus:ring-pink-100"
+                      />
+                    </div>
                     {extensionError && (
                       <p role="alert" className="text-sm text-[#800018]">{extensionError}</p>
                     )}
@@ -326,8 +330,8 @@ export default function LoginPage() {
     <section className="min-h-[70vh] bg-white">
       <div className="mx-auto max-w-md px-6 pb-10 pt-8">
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label htmlFor="login-email" className="text-[15px] font-bold text-gray-900">
+          <div className="of">
+            <label htmlFor="login-email" className="of-label">
               Email
             </label>
             <input
@@ -342,8 +346,8 @@ export default function LoginPage() {
             />
           </div>
 
-          <div>
-            <label htmlFor="login-password" className="text-[15px] font-bold text-gray-900">
+          <div className="of">
+            <label htmlFor="login-password" className="of-label">
               Password
             </label>
             <div className="relative">
@@ -360,7 +364,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-1 top-2 flex h-14 items-center px-4 text-[15px] font-bold text-[#800018]"
+                className="absolute right-1 top-0 flex h-11 items-center px-4 text-sm font-bold text-[#800018]"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? "Hide" : "Show"}
@@ -393,17 +397,19 @@ export default function LoginPage() {
                 </p>
               ) : (
                 <>
-                  <label htmlFor="app-extension-note" className="block text-sm font-medium text-gray-700">
-                    Message to the AVMS administration (optional)
-                  </label>
-                  <textarea
-                    id="app-extension-note"
-                    rows={2}
-                    maxLength={1000}
-                    value={extensionNote}
-                    onChange={(event) => setExtensionNote(event.target.value)}
-                    className="w-full rounded-xl border border-[#b9a3a6] bg-white p-3 text-sm outline-none focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15"
-                  />
+                  <div className="of pt-2 [--of-bg:#fffaf0]">
+                    <label htmlFor="app-extension-note" className="of-label top-2!">
+                      Message to the AVMS administration (optional)
+                    </label>
+                    <textarea
+                      id="app-extension-note"
+                      rows={2}
+                      maxLength={1000}
+                      value={extensionNote}
+                      onChange={(event) => setExtensionNote(event.target.value)}
+                      className="w-full rounded-xl border border-[#b9a3a6] bg-white p-3 pt-4 text-sm outline-none focus:border-[#800018] focus:ring-2 focus:ring-[#800018]/15"
+                    />
+                  </div>
                   {extensionError && (
                     <p role="alert" className="text-sm text-[#800018]">{extensionError}</p>
                   )}

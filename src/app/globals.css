@@ -338,3 +338,57 @@ body {
     animation: none;
   }
 }
+
+/* =========================================================
+   OUTLINED FIELD (website + app forms)
+   The label sits on the input's top border:
+     <div class="of"><label class="of-label">Name</label><input …></div>
+   Set --of-bg on a parent when the card behind the field is not white.
+========================================================= */
+.of {
+  position: relative;
+}
+.of > .of-label {
+  position: absolute;
+  top: 0;
+  left: 0.75rem;
+  z-index: 2;
+  max-width: calc(100% - 1.5rem);
+  transform: translateY(-50%);
+  overflow: hidden;
+  padding: 0 0.375rem;
+  background: var(--of-bg, #fff);
+  color: #6b5558;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.of:focus-within > .of-label {
+  color: #800018;
+}
+/* App: the same compact fields as the website's Membership form
+   (44px high, 14px text, light grey border, 12px rounded corners). */
+[data-app] .of :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+  border-color: #e5e7eb;
+  border-radius: 0.75rem;
+  color: #374151;
+  font-size: 0.875rem;
+}
+[data-app] .of :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select) {
+  height: 2.75rem;
+}
+[data-app] .of :is(input, textarea)::placeholder {
+  color: #9ca3af;
+}
+[data-app] .of :is(input, select, textarea):focus {
+  border-color: #800018;
+}
+/* iPhone zooms the page into any field with text under 16px: keep 16px there. */
+@supports (-webkit-touch-callout: none) {
+  [data-app] .of :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+    font-size: 1rem;
+  }
+}

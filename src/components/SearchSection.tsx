@@ -11,11 +11,11 @@ export default function SearchSection() {
             Search Your Perfect Match
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-x-4 gap-y-5 items-end">
 
             {/* Looking For */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-2">
+            <div className="of">
+              <label className="of-label">
                 Looking For
               </label>
 
@@ -26,8 +26,8 @@ export default function SearchSection() {
             </div>
 
             {/* Age From */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-2">
+            <div className="of">
+              <label className="of-label">
                 Age From
               </label>
 
@@ -39,8 +39,8 @@ export default function SearchSection() {
             </div>
 
             {/* Age To */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-2">
+            <div className="of">
+              <label className="of-label">
                 Age To
               </label>
 
@@ -52,8 +52,8 @@ export default function SearchSection() {
             </div>
 
             {/* Religion */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-2">
+            <div className="of">
+              <label className="of-label">
                 Religion
               </label>
 
@@ -66,8 +66,8 @@ export default function SearchSection() {
             </div>
 
             {/* Location */}
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-2">
+            <div className="of">
+              <label className="of-label">
                 Location
               </label>
 

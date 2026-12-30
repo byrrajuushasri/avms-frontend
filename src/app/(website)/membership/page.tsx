@@ -321,8 +321,8 @@ const initialFormData: FormData = {
 const inputClass =
   "w-full h-11 px-4 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 placeholder:text-gray-400 outline-none transition focus:border-rose-400 focus:ring-4 focus:ring-rose-50";
 
-const labelClass =
-  "mb-2 block text-sm font-medium text-gray-700";
+/** Sits on the input's top border (.of in globals.css). */
+const labelClass = "of-label";
 
 /* =========================================================
    HELPERS
@@ -1942,7 +1942,7 @@ setMobileNational("");
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 
                   {/* FULL NAME */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Full Name *
                     </label>
@@ -1964,7 +1964,7 @@ setMobileNational("");
 
 
                   {/* SURNAME */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Surname *
                     </label>
@@ -1985,7 +1985,7 @@ setMobileNational("");
 
 
                   {/* FATHER NAME */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Father Name *
                     </label>
@@ -2006,12 +2006,12 @@ setMobileNational("");
 
 
 {/* INTERNATIONAL MOBILE */}
-<div className="w-full min-w-0">
+<div className="of w-full min-w-0">
   <label className={labelClass}>
     Mobile Number *
   </label>
 
-  <div className="mt-1 flex w-full min-w-0 items-stretch gap-2">
+  <div className="flex w-full min-w-0 items-stretch gap-2">
     {/* Country Code */}
     <div className="w-[125px] shrink-0 sm:w-[150px]">
       <select
@@ -2094,7 +2094,7 @@ setMobileNational("");
 
 
                   {/* GENDER */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Gender *
                     </label>
@@ -2133,7 +2133,7 @@ setMobileNational("");
                   </div>
 
                   {/* EMAIL */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Email Address *
                     </label>
@@ -2159,7 +2159,7 @@ setMobileNational("");
                   {/* =================================================
                       SIMPLE DATE PICKER
                   ================================================== */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Date of Birth *
                     </label>
@@ -2193,7 +2193,7 @@ setMobileNational("");
 
 
                   {/* OCCUPATION */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Occupation *
                     </label>
@@ -2217,7 +2217,7 @@ setMobileNational("");
                       SEARCHABLE GOTRAM
                   ================================================== */}
             {/* SEARCHABLE GOTRAM */}
-                  <div className="relative">
+                  <div className="of relative">
                     <label className={labelClass}>
                       Gotram *
                     </label>
@@ -2259,7 +2259,7 @@ setMobileNational("");
 
 
                   {/* LOCATION */}
-                  <div>
+                  <div className="of">
                     <label className={labelClass}>
                       Location *
                     </label>
@@ -2281,7 +2281,7 @@ setMobileNational("");
 
 
                   {/* PHOTO */}
-                  <div>
+                  <div className="of">
 
                     <label className={labelClass}>
                       Member Photo *
@@ -2322,7 +2322,7 @@ setMobileNational("");
 
 
                   {/* EXISTING MAHASHABA MEMBER */}
-                  <div>
+                  <div className="of">
 
                     <label className={labelClass}>
                       Are you an existing Mahashaba member? *
@@ -2359,7 +2359,7 @@ setMobileNational("");
 
 
                   {/* EXISTING SANGAM MEMBER */}
-                  <div>
+                  <div className="of">
 
                     <label className={labelClass}>
                       Are you an existing Sangam member? *
@@ -2394,7 +2394,7 @@ setMobileNational("");
 
                   </div>
  {/* DESIGNATION */}
-                  <div>
+                  <div className="of">
 
                     <label className={labelClass}>
                       Position Details *
@@ -2457,7 +2457,7 @@ setMobileNational("");
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
 
                   {/* STATE BODY */}
-                  <div>
+                  <div className="of">
 
                     <label className={labelClass}>
                       State Body
@@ -2474,7 +2474,7 @@ setMobileNational("");
 
 
                   {/* EXECUTIVE BODY */}
-                  <div>
+                  <div className="of">
 
                     <label className={labelClass}>
                       Executive Body *
@@ -2520,7 +2520,7 @@ setMobileNational("");
                   ].includes(
                     formData.executive_body
                   ) && (
-                    <div>
+                    <div className="of">
 
                       <label className={labelClass}>
                         District *
@@ -2573,7 +2573,7 @@ setMobileNational("");
                   ].includes(
                     formData.executive_body
                   ) && (
-                    <div>
+                    <div className="of">
 
                       <label className={labelClass}>
                         Mandal *
@@ -2628,7 +2628,7 @@ setMobileNational("");
                   {/* SANGHAM */}
                   {formData.executive_body ===
                     "Sangham Body" && (
-                    <div>
+                    <div className="of">
 
                       <label className={labelClass}>
                         Sangham *

@@ -277,12 +277,12 @@ export default function DistrictBodyPage() {
 
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-x-4 gap-y-6 md:grid-cols-2">
 
             {/* DISTRICT */}
 
-            <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-gray-500">
+            <div className="of">
+              <label className="of-label">
                 Select District
               </label>
 
@@ -320,8 +320,8 @@ export default function DistrictBodyPage() {
 
             {/* SEARCH */}
 
-            <div>
-              <label className="mb-2 block text-xs font-bold uppercase tracking-wide text-gray-500">
+            <div className="of">
+              <label className="of-label">
                 Search
               </label>
 
