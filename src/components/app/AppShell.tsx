@@ -13,10 +13,10 @@ import {
   UserPlus,
   UserRound,
   Users,
+  X,
   type LucideIcon,
 } from "lucide-react";
 import {
-  FaChevronRight,
   FaEnvelope,
   FaInstagram,
   FaQuestionCircle,
@@ -197,32 +197,46 @@ export default function AppShell() {
 
   const isTabRoot = tabs.some((tab) => tab.href && isActive(pathname, tab.match)) || pathname === "/" || pathname === APP_HOME;
 
-  const sheetItems: {
+  type SheetItem = {
     label: string;
     icon: IconType;
     href?: string;
     external?: boolean;
     onClick?: () => void;
-    iconStyle?: React.CSSProperties;
-  }[] = [
+    danger?: boolean;
+  };
+  // "More" sheet: titled sections of icon tiles (4 per row).
+  const sheetSections: { title: string; items: SheetItem[] }[] = [
     ...(account.loggedIn
       ? []
       : [
-          { label: "Free Registration", icon: FaUserPlus, href: "/register" },
-          { label: "Login", icon: FaSignInAlt, href: "/login" },
+          {
+            title: "Get started",
+            items: [
+              { label: "Register", icon: FaUserPlus, href: "/register" },
+              { label: "Login", icon: FaSignInAlt, href: "/login" },
+            ],
+          },
         ]),
     {
-      label: "Follow on Instagram",
-      icon: FaInstagram,
-      href: INSTAGRAM_URL,
-      external: true,
+      title: "Stay connected",
+      items: [
+        { label: "Instagram", icon: FaInstagram, href: INSTAGRAM_URL, external: true },
+        { label: "WhatsApp", icon: FaWhatsapp, href: WHATSAPP_URL, external: true },
+        { label: "Share App", icon: FaShareAlt, onClick: share },
+      ],
     },
-    { label: "Share App", icon: FaShareAlt, onClick: share },
-    { label: "Chat on WhatsApp", icon: FaWhatsapp, href: WHATSAPP_URL, external: true },
-    { label: "FAQs", icon: FaQuestionCircle, href: "/faq" },
-    { label: "Contact Us", icon: FaEnvelope, href: "/contact" },
-    { label: "Privacy Policy", icon: FaShieldAlt, href: "/privacy-policy" },
-    ...(account.loggedIn ? [{ label: "Logout", icon: FaSignOutAlt, onClick: logout }] : []),
+    {
+      title: "Help and information",
+      items: [
+        { label: "FAQs", icon: FaQuestionCircle, href: "/faq" },
+        { label: "Contact Us", icon: FaEnvelope, href: "/contact" },
+        { label: "Privacy Policy", icon: FaShieldAlt, href: "/privacy-policy" },
+      ],
+    },
+    ...(account.loggedIn
+      ? [{ title: "Account", items: [{ label: "Logout", icon: FaSignOutAlt, onClick: logout, danger: true }] }]
+      : []),
   ];
 
   return (
@@ -362,54 +376,69 @@ export default function AppShell() {
           }}
         >
           <div
-            className="w-full rounded-t-3xl bg-white pb-3 shadow-2xl"
-            style={{ animation: "app-sheet-up 220ms ease-out", paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))" }}
+            className="max-h-[85vh] w-full overflow-y-auto rounded-t-[28px] bg-white shadow-2xl"
+            style={{ animation: "app-sheet-up 220ms ease-out", paddingBottom: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
           >
-            <div className="mx-auto mb-2 mt-3 h-1.5 w-10 rounded-full bg-gray-300" />
-            <div className="flex items-center gap-3 px-5 pb-3 pt-1">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
+            <div className="flex items-center justify-between px-6 pb-1 pt-6">
               <div className="min-w-0">
-                <p className="font-serif text-base font-bold text-[#690015]">Aarya Vysya Matrimony</p>
+                <h2 className="text-[22px] font-bold text-gray-900">More</h2>
                 <p className="truncate text-xs text-gray-500">
                   {account.loggedIn ? `Logged in${account.firstName ? ` as ${account.firstName}` : ""}` : "Free registration for our community"}
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setSheetOpen(false)}
+                className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-gray-800 active:bg-gray-100"
+                aria-label="Close menu"
+              >
+                <X className="h-6 w-6" />
+              </button>
             </div>
-            <ul className="border-t border-gray-100">
-              {sheetItems.map((item) => {
-                const Icon = item.icon;
-                const body = (
-                  <>
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#f8f1ea] text-[#8a3a4a]" style={item.iconStyle}>
-                      <Icon />
-                    </span>
-                    <span className="flex-1 text-left text-[15px] font-medium text-gray-800">{item.label}</span>
-                    <FaChevronRight className="h-3 w-3 text-gray-300" />
-                  </>
-                );
-                const cls = "flex w-full items-center gap-4 px-5 py-3 active:bg-gray-50";
-                return (
-                  <li key={item.label}>
-                    {item.href ? (
-                      item.external ? (
-                        <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
-                          {body}
-                        </a>
-                      ) : (
-                        <Link href={item.href} className={cls} onClick={() => setSheetOpen(false)}>
-                          {body}
-                        </Link>
-                      )
-                    ) : (
-                      <button type="button" onClick={item.onClick} className={cls}>
-                        {body}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            {sheetSections.map((section) => (
+              <section key={section.title} className="px-4 pt-4">
+                <h3 className="px-2 pb-3 text-[15px] font-semibold text-[#6b5558]">{section.title}</h3>
+                <ul className="grid grid-cols-4 gap-y-4">
+                  {section.items.map((item) => {
+                    const Icon = item.icon;
+                    const body = (
+                      <>
+                        <span
+                          className={`flex h-14 w-14 items-center justify-center rounded-2xl text-[22px] ${
+                            item.danger ? "bg-red-50 text-red-600" : "bg-[#f6ecdf] text-[#7a2a3a]"
+                          }`}
+                        >
+                          <Icon />
+                        </span>
+                        <span className={`text-center text-[13px] leading-tight ${item.danger ? "text-red-600" : "text-gray-800"}`}>
+                          {item.label}
+                        </span>
+                      </>
+                    );
+                    const cls = "flex w-full flex-col items-center gap-2 rounded-2xl px-1 py-1 active:bg-gray-50";
+                    return (
+                      <li key={item.label}>
+                        {item.href ? (
+                          item.external ? (
+                            <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls}>
+                              {body}
+                            </a>
+                          ) : (
+                            <Link href={item.href} className={cls} onClick={() => setSheetOpen(false)}>
+                              {body}
+                            </Link>
+                          )
+                        ) : (
+                          <button type="button" onClick={item.onClick} className={cls}>
+                            {body}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
           </div>
         </div>
       )}
