@@ -198,8 +198,8 @@ export default function SendNotificationPage() {
           : device === "off"
             ? "Push is switched off on the server."
             : testReady
-              ? "Test messages come to this device."
-              : "Turn on to get test messages on this device.";
+              ? "New registration alerts and test messages come to this device."
+              : "Turn on to get new registration alerts and test messages on this device.";
 
   return (
     <div className="space-y-6">
@@ -305,7 +305,7 @@ export default function SendNotificationPage() {
                 type="button"
                 onClick={sendTest}
                 disabled={!valid || !testReady || busy !== ""}
-                title={testReady ? "Sends only to your own devices" : "Turn on test alerts on this device first"}
+                title={testReady ? "Sends only to your own devices" : "Turn on alerts on this device first"}
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 {busy === "test" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />}
@@ -347,7 +347,7 @@ export default function SendNotificationPage() {
             </div>
           </Panel>
 
-          <Panel title="Test device" subtitle={deviceNote} icon={testReady ? BellRing : BellOff}>
+          <Panel title="Admin alerts on this device" subtitle={deviceNote} icon={testReady ? BellRing : BellOff}>
             <button
               type="button"
               onClick={toggleDevice}
@@ -355,7 +355,7 @@ export default function SendNotificationPage() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               {busy === "device" && <Loader2 className="h-4 w-4 animate-spin" />}
-              {testReady ? "Turn off test alerts on this device" : "Turn on test alerts on this device"}
+              {testReady ? "Turn off alerts on this device" : "Turn on alerts on this device"}
             </button>
           </Panel>
         </div>
