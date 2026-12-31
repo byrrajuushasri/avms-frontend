@@ -399,3 +399,93 @@ body {
     font-size: 1rem;
   }
 }
+
+/* =========================================================
+   APP LOGIN / REGISTER SCREENS (.auth-app on the page root)
+   Soft peach-pink backdrop, no top bar / bottom tabs / floating
+   WhatsApp, taller rounded fields. Website untouched ([data-app] only).
+========================================================= */
+[data-app] body:has(.auth-app) :is(.app-chrome, .wa-fab) {
+  display: none !important;
+}
+[data-app] .auth-app {
+  min-height: 100dvh;
+  padding-top: env(safe-area-inset-top, 0px);
+  background:
+    radial-gradient(520px 520px at 0% 0%, #fde1c2 0%, rgba(253, 225, 194, 0) 70%),
+    radial-gradient(520px 520px at 100% 0%, #f3c3ca 0%, rgba(243, 195, 202, 0) 70%),
+    #fffaf7 !important;
+}
+[data-app] .auth-app .of :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea) {
+  border-color: #b9a3a6;
+  border-radius: 1rem;
+  background-color: #fff;
+  color: #2b1b1e;
+  font-size: 1rem;
+}
+[data-app] .auth-app .of :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select) {
+  height: 3.25rem;
+  padding-left: 1.25rem;
+}
+[data-app] .auth-app .of input.pl-10 {
+  padding-left: 2.75rem;
+}
+[data-app] .auth-app .of :is(input, textarea)::placeholder {
+  color: #8f7a7d;
+}
+[data-app] .auth-app .of :is(input, select, textarea):focus {
+  border-color: #800018;
+}
+[data-app] .auth-app .of .border-red-500 {
+  border-color: #ef4444;
+}
+/* Label on the border: the page shows above the line, the white field below it. */
+[data-app] .auth-app .of > .of-label {
+  left: 1rem;
+  background: linear-gradient(to bottom, transparent 50%, #fff 50%);
+  color: #7a2a3a;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+/* Mobile number: country code and number in one rounded box. */
+/* Member photo: the file picker inside the same rounded box. */
+[data-app] .auth-app .of input[type="file"] {
+  padding: 0.75rem 1rem;
+  border-color: #b9a3a6;
+  border-radius: 1rem;
+  height: auto;
+}
+[data-app] .auth-app .auth-phone input {
+  padding-left: 0.875rem;
+}
+[data-app] .auth-app .auth-phone input::placeholder {
+  font-size: 0.875rem;
+}
+[data-app] .auth-app .auth-phone {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid #b9a3a6;
+  border-radius: 1rem;
+  background: #fff;
+}
+[data-app] .auth-app .auth-phone:focus-within {
+  border-color: #800018;
+}
+[data-app] .auth-app .auth-phone :is(select, input) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+[data-app] .auth-app .auth-phone > div:first-child {
+  position: relative;
+  width: 7.5rem;
+}
+[data-app] .auth-app .auth-phone > div:first-child::after {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  right: 0;
+  bottom: 0.8rem;
+  width: 1px;
+  background: #e3d4d6;
+}

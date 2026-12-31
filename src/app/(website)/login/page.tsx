@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { FaEnvelope, FaLock, FaHeart } from "react-icons/fa";
 import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
+import { AuthLogo, AuthSocialLinks } from "@/components/app/AuthApp";
 import { requestExtensionWithCredentials } from "@/lib/matrimony-registrations";
 
 export default function LoginPage() {
@@ -356,11 +357,16 @@ export default function LoginPage() {
     </section>
   );
 
-  // Installed app: simple app-style form.
+  // Installed app: full-screen login (no top bar or bottom tabs).
   const appView = (
-    <section className="min-h-[70vh] bg-white">
-      <div className="mx-auto max-w-md px-6 pb-10 pt-8">
-        <form onSubmit={handleSubmit} className="space-y-5">
+    <section className="auth-app">
+      <div className="mx-auto flex max-w-md flex-col px-6 pb-10 pt-14">
+        <div className="flex flex-col items-center text-center">
+          <AuthLogo size={104} />
+          <h1 className="mt-6 text-[28px] font-bold tracking-tight text-[#2b1416]">Welcome back</h1>
+        </div>
+
+        <form onSubmit={handleSubmit} className="mt-8 space-y-6">
           <div className="of">
             <label htmlFor="login-email" className="of-label">
               Email
@@ -395,7 +401,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((value) => !value)}
-                className="absolute right-1 top-0 flex h-11 items-center px-4 text-sm font-bold text-[#800018]"
+                className="absolute right-1 top-0 flex h-[3.25rem] items-center px-4 text-[15px] font-bold text-[#800018]"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? "Hide" : "Show"}
@@ -405,7 +411,7 @@ export default function LoginPage() {
 
           <div className="flex items-center justify-between gap-3">
             <label className="flex items-center gap-3 text-[15px] text-gray-800">
-              <input type="checkbox" className="h-5 w-5 accent-[#800018]" />
+              <input type="checkbox" className="h-5 w-5 rounded accent-[#800018]" />
               Remember me
             </label>
             <Link href="/forgot-password" className="text-[15px] font-bold text-[#800018] hover:underline">
@@ -460,22 +466,28 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="h-14 w-full rounded-2xl bg-[#800018] text-lg font-bold text-white transition hover:bg-[#600012] disabled:opacity-60"
+            className="h-[3.25rem] w-full rounded-full bg-[#800018] text-lg font-bold text-white shadow-[0_8px_20px_rgba(128,0,24,0.22)] transition hover:bg-[#600012] active:scale-[0.99] disabled:opacity-60"
           >
             {loading ? "Logging in..." : "Log in"}
           </button>
 
-          <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} error={googleError} />
+          <GoogleSignInButton
+            onCredential={handleGoogleCredential}
+            disabled={loading}
+            error={googleError}
+            text="signin_with"
+          />
         </form>
 
-        <div className="mt-8 flex items-center justify-between gap-4 border-t border-gray-200 pt-7">
-          <p className="text-[17px] font-bold text-gray-900">New here?</p>
-          <Link
-            href="/register"
-            className="flex h-12 items-center rounded-2xl border-2 border-[#800018] px-6 text-[17px] font-bold text-[#800018] transition hover:bg-[#fbf1f2]"
-          >
+        <p className="mt-7 text-center text-[17px] text-[#6b5558]">
+          New here?
+          <Link href="/register" className="ml-2 font-bold text-[#800018] hover:underline">
             Register free
           </Link>
+        </p>
+
+        <div className="mt-6">
+          <AuthSocialLinks />
         </div>
       </div>
     </section>

@@ -78,7 +78,7 @@ const isActive = (path: string, prefixes: string[]) =>
 /** Space after the page so the last content is not hidden behind the bottom tabs. */
 export function AppBottomSpacer() {
   return (
-    <div className="app-only" aria-hidden="true">
+    <div className="app-only app-chrome" aria-hidden="true">
       <div style={{ height: "calc(72px + env(safe-area-inset-bottom, 0px))" }} />
     </div>
   );
@@ -243,7 +243,7 @@ export default function AppShell() {
     <div className="app-only">
       {/* TOP APP BAR */}
       <header
-        className="fixed inset-x-0 top-0 z-[9000] border-b border-gray-200 text-gray-900"
+        className="app-chrome fixed inset-x-0 top-0 z-[9000] border-b border-gray-200 text-gray-900"
         style={{
           backgroundColor: APP_BAR_COLOR,
           paddingTop: "env(safe-area-inset-top, 0px)",
@@ -303,12 +303,12 @@ export default function AppShell() {
       </header>
 
       {/* Space so page content starts below the fixed top bar. */}
-      <div aria-hidden="true" style={{ height: "calc(72px + env(safe-area-inset-top, 0px))" }} />
+      <div className="app-chrome" aria-hidden="true" style={{ height: "calc(72px + env(safe-area-inset-top, 0px))" }} />
 
       {/* BOTTOM TABS */}
       <nav
         aria-label="App"
-        className="fixed inset-x-0 bottom-0 z-[9000] border-t border-gray-200 bg-white"
+        className="app-chrome fixed inset-x-0 bottom-0 z-[9000] border-t border-gray-200 bg-white"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <ul className="mx-auto flex h-[68px] max-w-lg items-stretch">

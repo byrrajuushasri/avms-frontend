@@ -54,10 +54,13 @@ export default function GoogleSignInButton({
   onCredential,
   disabled,
   error,
+  text = "continue_with",
 }: {
   onCredential: (credential: string) => void;
   disabled?: boolean;
   error?: string;
+  /** Google's button wording: "Continue with Google" or "Sign in with Google". */
+  text?: "continue_with" | "signin_with";
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -92,7 +95,7 @@ export default function GoogleSignInButton({
           theme: "outline",
           size: "large",
           shape: "pill",
-          text: "continue_with",
+          text,
           logo_alignment: "center",
           width: Math.min(400, Math.max(240, Math.floor(element.getBoundingClientRect().width) || 320)),
         });
@@ -103,7 +106,7 @@ export default function GoogleSignInButton({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [text]);
 
   if (!GOOGLE_CLIENT_ID || failed) return null;
 

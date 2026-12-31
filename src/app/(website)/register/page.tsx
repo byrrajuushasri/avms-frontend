@@ -10,7 +10,9 @@ import {
 } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AuthLogo, AuthSocialLinks } from "@/components/app/AuthApp";
 import AdminDialog, {
   type AdminDialogOptions,
 } from "@/components/admin/AdminDialog";
@@ -653,7 +655,7 @@ function GotramSelect({
       <FieldLabel required={required}>{label}</FieldLabel>
 
       <div className="relative">
-        <FaSearch className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-gray-400" />
+        <FaSearch className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-sm text-gray-400 app:text-base app:text-[#800018]" />
 
         <input
           type="text"
@@ -787,14 +789,17 @@ function AppStepper({
   onJump: (index: number) => void;
 }) {
   return (
-    <div className="mb-7">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-xl font-extrabold text-gray-900">{steps[current].title}</h2>
-        <p className="shrink-0 text-[15px] text-gray-600">
-          Step {current + 1} of {steps.length}
-        </p>
+    <div className="mb-8">
+      <div className="flex items-center gap-4">
+        <AuthLogo size={76} />
+        <div className="min-w-0">
+          <h2 className="text-[26px] font-bold leading-tight tracking-tight text-[#2b1416]">{steps[current].title}</h2>
+          <p className="mt-0.5 text-[16px] text-[#6b5558]">
+            Step {current + 1} of {steps.length}
+          </p>
+        </div>
       </div>
-      <div className="mt-4 flex gap-2">
+      <div className="mt-5 flex gap-2">
         {steps.map((item, index) => (
           <button
             key={item.title}
@@ -803,8 +808,8 @@ function AppStepper({
             onClick={() => onJump(index)}
             aria-label={`Step ${index + 1}: ${item.title}`}
             aria-current={index === current ? "step" : undefined}
-            className={`h-2 flex-1 rounded-full transition disabled:cursor-default ${
-              index <= current ? "bg-[#800018]" : "bg-[#f0d9dc]"
+            className={`h-1.5 flex-1 rounded-full transition disabled:cursor-default ${
+              index <= current ? "bg-[#800018]" : "bg-[#e9c6cb]"
             }`}
           />
         ))}
@@ -1596,7 +1601,7 @@ export default function RegisterPage() {
   ========================================================= */
 
   return (
-    <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#fffaf0] via-white to-white app:bg-none! app:bg-white">
+    <section className="auth-app relative min-h-screen overflow-hidden bg-gradient-to-b from-[#fffaf0] via-white to-white">
       {/* ================= CROP MODAL ================= */}
       {cropImage && (
         <div
@@ -1792,10 +1797,10 @@ export default function RegisterPage() {
       <FaHeart className="absolute bottom-24 right-16 text-8xl text-rose-300 opacity-20 app:hidden" />
 
       {/* ================= MAIN CARD ================= */}
-      <div className="relative z-10 flex justify-center px-4 py-6 sm:px-6 sm:py-8 app:px-6! app:pb-10! app:pt-0!">
+      <div className="relative z-10 flex justify-center px-4 py-6 sm:px-6 sm:py-8 app:px-6! app:pb-10! app:pt-6!">
         <div
           ref={topRef}
-          className="w-full max-w-4xl scroll-mt-4 rounded-3xl border border-pink-100 bg-white/95 p-5 shadow-[0_20px_60px_rgba(233,30,99,0.12)] backdrop-blur sm:p-8 lg:p-10 app:rounded-none! app:border-0! app:bg-white! app:p-0! app:shadow-none! app:backdrop-blur-none!"
+          className="w-full max-w-4xl scroll-mt-4 rounded-3xl border border-pink-100 bg-white/95 p-5 shadow-[0_20px_60px_rgba(233,30,99,0.12)] backdrop-blur sm:p-8 lg:p-10 app:rounded-none! app:border-0! app:bg-transparent! app:p-0! app:shadow-none! app:backdrop-blur-none!"
         >
           {/* HEADER (website) */}
           <div className="mb-4 text-center app:hidden">
@@ -1814,7 +1819,7 @@ export default function RegisterPage() {
           </div>
 
           {/* STEPPER (installed app) */}
-          <div className="app-only pt-4">
+          <div className="app-only">
             <AppStepper current={step} onJump={jumpTo} />
           </div>
 
@@ -1822,7 +1827,7 @@ export default function RegisterPage() {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="grid gap-5 md:grid-cols-2"
+            className="grid gap-5 md:grid-cols-2 app:grid-cols-2 app:gap-x-3 app:gap-y-6 app:*:col-span-2"
           >
             {/* =====================================================
                 STEP 1 — BASIC DETAILS
@@ -1831,7 +1836,7 @@ export default function RegisterPage() {
               <>
                 <StepIntro title="Basic Details" />
 
-                <Field label="Full Name" error={fieldErrors.full_name}>
+                <Field label="Full Name" error={fieldErrors.full_name} className="app:-order-1">
                   <input
                     type="text"
                     name="full_name"
@@ -1843,7 +1848,7 @@ export default function RegisterPage() {
                   />
                 </Field>
 
-                <Field label="Surname" error={fieldErrors.surname}>
+                <Field label="Surname" error={fieldErrors.surname} className="app:-order-1">
                   <input
                     type="text"
                     name="surname"
@@ -1855,7 +1860,7 @@ export default function RegisterPage() {
                   />
                 </Field>
 
-                <Field label="Gender" error={fieldErrors.gender}>
+                <Field label="Gender" error={fieldErrors.gender} className="app:col-span-1! app:-order-1">
                   <select
                     name="gender"
                     value={formData.gender}
@@ -1878,7 +1883,7 @@ export default function RegisterPage() {
                   error={fieldErrors.mobile}
                   hint={
                     <>
-                      <p className="mt-1 text-xs text-gray-500">
+                      <p className="mt-1 text-xs text-gray-500 app:hidden">
                         Calling code: +{getCountryCallingCode(selectedCountry)}
                       </p>
                       {formData.gender === "Female" && (
@@ -1890,7 +1895,7 @@ export default function RegisterPage() {
                     </>
                   }
                 >
-                  <div className="flex w-full min-w-0 items-stretch gap-2">
+                  <div className="auth-phone flex w-full min-w-0 items-stretch gap-2">
                     <div className="w-[125px] shrink-0 sm:w-[150px]">
                       <select
                         value={selectedCountry}
@@ -1955,7 +1960,7 @@ export default function RegisterPage() {
                   />
                 </Field>
 
-                <Field label="Date of Birth" error={fieldErrors.date_of_birth}>
+                <Field label="Date of Birth" error={fieldErrors.date_of_birth} className="app:col-span-1! app:-order-1">
                   <input
                     type="date"
                     name="date_of_birth"
@@ -2773,7 +2778,7 @@ export default function RegisterPage() {
                   type="button"
                   onClick={goBack}
                   disabled={loading}
-                  className="flex h-12 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-5 text-sm font-semibold text-[#8B1E3F] transition hover:bg-pink-50 disabled:opacity-60 app:h-14 app:rounded-2xl app:border-2 app:border-[#800018] app:text-base app:font-bold app:text-[#800018]"
+                  className="flex h-12 items-center justify-center gap-2 rounded-xl border border-pink-200 bg-white px-5 text-sm font-semibold text-[#8B1E3F] transition hover:bg-pink-50 disabled:opacity-60 app:h-[3.25rem] app:rounded-full app:border-2 app:border-[#800018] app:bg-white/80 app:text-base app:font-bold app:text-[#800018]"
                 >
                   <FaArrowLeft className="text-xs" />
                   Back
@@ -2787,9 +2792,10 @@ export default function RegisterPage() {
                   key="next"
                   type="button"
                   onClick={goNext}
-                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] px-8 text-sm font-semibold text-white shadow-md transition hover:shadow-xl app:h-14 app:flex-1 app:rounded-2xl app:text-lg app:font-bold app:shadow-none"
+                  className="flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] px-8 text-sm font-semibold text-white shadow-md transition hover:shadow-xl app:h-[3.25rem] app:flex-1 app:rounded-full app:bg-none! app:bg-[#800018] app:text-lg app:font-bold app:shadow-[0_8px_20px_rgba(128,0,24,0.22)]"
                 >
-                  Next
+                  <span className="app:hidden">Next</span>
+                  <span className="hidden app:inline">Continue</span>
                   <FaArrowRight className="text-xs app:hidden" />
                 </button>
               ) : (
@@ -2797,13 +2803,26 @@ export default function RegisterPage() {
                   key="submit"
                   type="submit"
                   disabled={loading}
-                  className="h-12 flex-1 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] px-6 text-sm font-semibold text-white shadow-md transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:w-80 app:h-14 app:flex-1! app:w-auto! app:rounded-2xl app:text-base app:font-bold app:shadow-none"
+                  className="h-12 flex-1 rounded-xl bg-gradient-to-r from-[#d81b60] via-[#e91e63] to-[#f06292] px-6 text-sm font-semibold text-white shadow-md transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none sm:w-80 app:h-[3.25rem] app:flex-1! app:w-auto! app:rounded-full app:bg-none! app:bg-[#800018] app:text-base app:font-bold app:shadow-[0_8px_20px_rgba(128,0,24,0.22)]"
                 >
                   {loading ? "Creating Profile..." : "Create Matrimonial Profile"}
                 </button>
               )}
             </div>
           </form>
+
+          {/* Installed app: log in link + Instagram / WhatsApp */}
+          <div className="app-only">
+            <p className="mt-7 text-center text-[17px] text-[#6b5558]">
+              Already registered?
+              <Link href="/login" className="ml-2 font-bold text-[#800018] hover:underline">
+                Log in
+              </Link>
+            </p>
+            <div className="mt-6">
+              <AuthSocialLinks />
+            </div>
+          </div>
         </div>
       </div>
 
