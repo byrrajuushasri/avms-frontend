@@ -5,6 +5,7 @@ import TrafficTracker from "@/components/TrafficTracker";
 import InstallApp from "@/components/pwa/InstallApp";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import PushPrompt from "@/components/pwa/PushPrompt";
+import NewYearGreeting from "@/components/NewYearGreeting";
 import AppShell, { AppBottomSpacer } from "@/components/app/AppShell";
 
 export default function WebsiteLayout({
@@ -32,6 +33,8 @@ export default function WebsiteLayout({
       <InstallApp />
       {/* Logged-in members: "Get alerts on your phone?" (one tap to allow). */}
       <PushPrompt />
+      {/* "Happy New Year 2027" pill; stops by itself after 1 January. */}
+      <NewYearGreeting />
     </>
   );
 }
