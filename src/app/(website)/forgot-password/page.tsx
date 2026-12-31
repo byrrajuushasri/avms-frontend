@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { AuthLogo, AuthSocialLinks } from "@/components/app/AuthApp";
 import { FaArrowLeft, FaCheckCircle, FaEnvelope, FaLock, FaPaperPlane } from "react-icons/fa";
 
 const API_BASE_URL = (
@@ -48,7 +49,8 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  return (
+  // Website: the original design.
+  const webView = (
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-rose-50 via-white to-pink-50 px-4 py-8 sm:py-12">
       <section className="w-full max-w-md rounded-3xl border border-pink-100 bg-white p-6 shadow-xl sm:p-9">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-2xl text-[#8B1E3F] shadow-sm">
@@ -111,5 +113,82 @@ export default function ForgotPasswordPage() {
         </div>
       </section>
     </main>
+  );
+
+  // Installed app: full-screen, same look as the app Login screen.
+  const appView = (
+    <section className="auth-app">
+      <div className="mx-auto flex max-w-md flex-col px-6 pb-10 pt-14">
+        <div className="flex flex-col items-center text-center">
+          <AuthLogo size={104} />
+          <h1 className="mt-6 text-[28px] font-bold tracking-tight text-[#2b1416]">Forgot password?</h1>
+          <p className="mt-2 max-w-xs text-[16px] leading-6 text-[#6b5558]">
+            Enter your registered email. We&apos;ll send you a link to set a new password.
+          </p>
+        </div>
+
+        {!submitted ? (
+          <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+            <div className="of">
+              <label htmlFor="app-reset-email" className="of-label">
+                Email
+              </label>
+              <input
+                id="app-reset-email"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="name@example.com"
+                autoComplete="email"
+                required
+                className="w-full border outline-none"
+              />
+            </div>
+
+            {error && (
+              <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-[#800018]">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="h-[3.25rem] w-full rounded-full bg-[#800018] text-lg font-bold text-white shadow-[0_8px_20px_rgba(128,0,24,0.22)] transition hover:bg-[#600012] active:scale-[0.99] disabled:cursor-wait disabled:opacity-60"
+            >
+              {loading ? "Sending..." : "Send reset link"}
+            </button>
+          </form>
+        ) : (
+          <div role="status" className="mt-8 rounded-2xl border border-green-200 bg-white/90 p-5 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-xl text-green-600">
+              <FaCheckCircle />
+            </div>
+            <h2 className="mt-4 text-lg font-bold text-gray-900">Check your email</h2>
+            <p className="mt-2 break-all text-[15px] leading-6 text-gray-600">
+              If an account exists for <strong>{email}</strong>, you&apos;ll receive a password reset link.
+            </p>
+          </div>
+        )}
+
+        <p className="mt-7 text-center text-[17px] text-[#6b5558]">
+          Remembered it?
+          <Link href="/login" className="ml-2 font-bold text-[#800018] hover:underline">
+            Log in
+          </Link>
+        </p>
+
+        <div className="mt-6">
+          <AuthSocialLinks />
+        </div>
+      </div>
+    </section>
+  );
+
+  return (
+    <>
+      <div className="web-only">{webView}</div>
+      <div className="app-only">{appView}</div>
+    </>
   );
 }
