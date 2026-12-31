@@ -730,8 +730,7 @@ export default function EditMatrimonialMemberPage() {
 
         const profileToken =
           localStorage.getItem("adminToken") ||
-          localStorage.getItem("token") ||
-          localStorage.getItem("access_token");
+          localStorage.getItem("token");
 
         const response = await fetch(
           `${BACKEND_URL}/matrimonial-users/${id}`,
@@ -1783,8 +1782,7 @@ export default function EditMatrimonialMemberPage() {
 
       const adminToken =
         localStorage.getItem("adminToken") ||
-        localStorage.getItem("token") ||
-        localStorage.getItem("access_token");
+        localStorage.getItem("token");
 
       const response = await fetch(
         `${BACKEND_URL}/matrimonial-users/${id}`,

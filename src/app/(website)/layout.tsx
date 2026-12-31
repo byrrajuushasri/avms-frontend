@@ -6,6 +6,7 @@ import InstallApp from "@/components/pwa/InstallApp";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import PushPrompt from "@/components/pwa/PushPrompt";
 import NewYearGreeting from "@/components/NewYearGreeting";
+import SessionCleanup from "@/components/SessionCleanup";
 import AppShell, { AppBottomSpacer } from "@/components/app/AppShell";
 
 export default function WebsiteLayout({
@@ -15,6 +16,8 @@ export default function WebsiteLayout({
 }) {
   return (
     <>
+      {/* First: drop an old admin login stored in the member keys. */}
+      <SessionCleanup />
       {/* Website chrome (hidden in the installed app) */}
       <div className="web-only">
         <Header />

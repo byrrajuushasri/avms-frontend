@@ -131,10 +131,6 @@ export default function LoginPage() {
       ===================================================== */
 
       localStorage.removeItem(
-        "access_token"
-      );
-
-      localStorage.removeItem(
         "adminToken"
       );
 
@@ -146,23 +142,15 @@ export default function LoginPage() {
         "admin"
       );
 
-      localStorage.removeItem(
-        "user"
-      );
-
       /* =====================================================
          SAVE NEW TOKEN
 
          IMPORTANT:
-         All admin pages use access_token
+         Admin pages use adminToken
       ===================================================== */
 
-      localStorage.setItem(
-        "access_token",
-        accessToken
-      );
-
-      /* Compatibility */
+      /* Admin keys only: the website's member login uses
+         "access_token" / "user", so the two never replace each other. */
 
       localStorage.setItem(
         "adminToken",
@@ -179,11 +167,6 @@ export default function LoginPage() {
       ===================================================== */
 
       localStorage.setItem(
-        "user",
-        JSON.stringify(loggedInUser)
-      );
-
-      localStorage.setItem(
         "admin",
         JSON.stringify(loggedInUser)
       );
@@ -193,15 +176,15 @@ export default function LoginPage() {
       ===================================================== */
 
       console.log(
-        "ACCESS TOKEN SAVED:",
+        "ADMIN TOKEN SAVED:",
         !!localStorage.getItem(
-          "access_token"
+          "adminToken"
         )
       );
 
       console.log(
         "LOCAL STORAGE USER:",
-        localStorage.getItem("user")
+        localStorage.getItem("admin")
       );
 
       /* =====================================================
@@ -249,10 +232,6 @@ export default function LoginPage() {
       );
 
       localStorage.removeItem(
-        "access_token"
-      );
-
-      localStorage.removeItem(
         "adminToken"
       );
 
@@ -262,10 +241,6 @@ export default function LoginPage() {
 
       localStorage.removeItem(
         "admin"
-      );
-
-      localStorage.removeItem(
-        "user"
       );
     } catch (err: unknown) {
       console.error(

@@ -108,7 +108,7 @@ export default function MembershipPage() {
 
   const getLoggedInUser = () => {
     try {
-      const userData = localStorage.getItem("user");
+      const userData = localStorage.getItem("admin");
       return userData ? JSON.parse(userData) : null;
     } catch {
       return null;

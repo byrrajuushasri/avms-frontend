@@ -3,8 +3,10 @@ import { recordAdminLogout } from "@/lib/admin-logs";
 /* =========================================================
    ADMIN SESSION HELPERS
 
-   The admin login stores the same token under three keys and
-   the user under two (kept for compatibility with older pages).
+   The admin session uses its own keys ("adminToken", "token",
+   "admin"). The website's member login uses "access_token" and
+   "user", so both can be signed in at the same time without
+   replacing each other.
 ========================================================= */
 
 export interface AdminUser {
@@ -32,15 +34,33 @@ export function getAdminToken(): string | null {
   if (typeof window === "undefined") return null;
   return (
     localStorage.getItem("adminToken") ||
-    localStorage.getItem("token") ||
-    localStorage.getItem("access_token")
+    localStorage.getItem("token")
   );
+}
+
+/**
+ * Older admin logins also wrote their token into the member keys. Removes
+ * those copies (once), so the website no longer treats the admin as a
+ * logged-in member. A real member login is left alone.
+ */
+export function separateLegacySessions(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const adminToken = localStorage.getItem("adminToken") || localStorage.getItem("token");
+    const memberToken = localStorage.getItem("access_token");
+    if (!adminToken || !memberToken || memberToken !== adminToken) return false;
+    localStorage.removeItem("access_token");
+    if (localStorage.getItem("user") === localStorage.getItem("admin")) localStorage.removeItem("user");
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function readAdminUser(): AdminUser | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem("admin") || localStorage.getItem("user");
+    const raw = localStorage.getItem("admin");
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return (parsed?.user ?? parsed) as AdminUser;
@@ -50,7 +70,7 @@ export function readAdminUser(): AdminUser | null {
 }
 
 export function clearAdminSession() {
-  ["adminToken", "token", "access_token", "admin", "user"].forEach((key) =>
+  ["adminToken", "token", "admin"].forEach((key) =>
     localStorage.removeItem(key),
   );
 }

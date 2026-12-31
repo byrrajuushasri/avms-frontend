@@ -45,8 +45,7 @@ export default function ReplyMessagePage() {
 
         const token =
           localStorage.getItem("adminToken") ||
-          localStorage.getItem("token") ||
-          localStorage.getItem("access_token");
+          localStorage.getItem("token");
         if (!token) {
           throw new Error("Admin session not found. Please sign in again.");
         }
@@ -95,8 +94,7 @@ export default function ReplyMessagePage() {
       setError("");
       const token =
         localStorage.getItem("adminToken") ||
-        localStorage.getItem("token") ||
-        localStorage.getItem("access_token");
+        localStorage.getItem("token");
       if (!token) {
         throw new Error("Admin session not found. Please sign in again.");
       }

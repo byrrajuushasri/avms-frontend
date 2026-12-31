@@ -147,7 +147,7 @@ export default function SettingsPage() {
         =================================================== */
 
         const storedUser =
-          localStorage.getItem("user");
+          localStorage.getItem("admin");
 
         const token =
           localStorage.getItem(

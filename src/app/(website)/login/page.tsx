@@ -99,9 +99,8 @@ export default function LoginPage() {
         );
       }
 
-      localStorage.removeItem("adminToken");
-      localStorage.removeItem("token");
-      localStorage.removeItem("admin");
+      // The admin session (adminToken / admin) is kept: member and admin
+      // logins use separate keys.
       localStorage.setItem("access_token", data.access_token);
       localStorage.setItem("user", JSON.stringify(data.user));
 
