@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FaEnvelope, FaLock, FaHeart } from "react-icons/fa";
 import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { requestExtensionWithCredentials } from "@/lib/matrimony-registrations";
 
 export default function LoginPage() {
@@ -13,6 +14,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [googleError, setGoogleError] = useState("");
   const [loading, setLoading] = useState(false);
   // Set when the registration has expired: the user can ask for an extension.
   const [expired, setExpired] = useState(false);
@@ -57,6 +59,7 @@ export default function LoginPage() {
   ) => {
     event.preventDefault();
     setError("");
+    setGoogleError("");
     setExpired(false);
 
     if (!login.trim() || !password) {
@@ -79,6 +82,44 @@ export default function LoginPage() {
         }),
       });
 
+      await finishLogin(response, "Use your Matrimony account email and password to log in here.");
+    } catch (loginError) {
+      setError(
+        loginError instanceof Error
+          ? loginError.message
+          : "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Sign in with Google: the backend checks Google's token and finds the
+  // Matrimony registration with that Gmail address.
+  const handleGoogleCredential = async (credential: string) => {
+    setError("");
+    setGoogleError("");
+    setExpired(false);
+    try {
+      setLoading(true);
+      const response = await fetch(`${backendUrl}/auth/google`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ credential }),
+      });
+      await finishLogin(response, "Use the Gmail address of your Matrimony registration.");
+    } catch (loginError) {
+      setGoogleError(
+        loginError instanceof Error
+          ? loginError.message
+          : "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const finishLogin = async (response: Response, wrongAccountMessage: string) => {
       const data = await response.json();
 
       if (!response.ok) {
@@ -94,9 +135,7 @@ export default function LoginPage() {
       }
 
       if (data.user.account_type !== "matrimonial") {
-        throw new Error(
-          "Use your Matrimony account email and password to log in here."
-        );
+        throw new Error(wrongAccountMessage);
       }
 
       // The admin session (adminToken / admin) is kept: member and admin
@@ -112,15 +151,6 @@ export default function LoginPage() {
           ? next
           : "/search";
       router.replace(safeNext);
-    } catch (loginError) {
-      setError(
-        loginError instanceof Error
-          ? loginError.message
-          : "Unable to connect to the server. Please try again."
-      );
-    } finally {
-      setLoading(false);
-    }
   };
 
   const inputCls =
@@ -300,6 +330,8 @@ export default function LoginPage() {
               {loading ? "Logging in..." : "Login"}
             </button>
 
+            <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} error={googleError} />
+
             {/* Register */}
 
             <p className="text-center text-sm text-gray-600">
@@ -432,6 +464,8 @@ export default function LoginPage() {
           >
             {loading ? "Logging in..." : "Log in"}
           </button>
+
+          <GoogleSignInButton onCredential={handleGoogleCredential} disabled={loading} error={googleError} />
         </form>
 
         <div className="mt-8 flex items-center justify-between gap-4 border-t border-gray-200 pt-7">

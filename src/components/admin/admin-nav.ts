@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   Mail,
   MailOpen,
+  MessageCircle,
   MousePointerClick,
   Newspaper,
   Settings,
@@ -85,6 +86,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         icon: BellRing,
         roles: ["super_admin"],
         keywords: ["push", "notification", "alert", "broadcast", "message members", "phone"],
+      },
+      {
+        name: "WhatsApp Invite",
+        href: "/admin/whatsapp",
+        icon: MessageCircle,
+        roles: ["super_admin"],
+        keywords: ["whatsapp", "invite", "message", "install app", "forgot password", "members"],
       },
       {
         name: "Activity Logs",
