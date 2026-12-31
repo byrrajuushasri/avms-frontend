@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import FooterGate from "@/components/FooterGate";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import TrafficTracker from "@/components/TrafficTracker";
 import InstallApp from "@/components/pwa/InstallApp";
@@ -27,7 +28,10 @@ export default function WebsiteLayout({
       {children}
       <AppBottomSpacer />
       <div className="web-only">
-        <Footer />
+        {/* No footer on the login and register pages. */}
+        <FooterGate>
+          <Footer />
+        </FooterGate>
         <InstallAppButton />
       </div>
       {/* Website: "Chat with Us" pill. App: round icon above the bottom tabs. */}
