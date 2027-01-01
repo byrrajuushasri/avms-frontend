@@ -3,6 +3,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import AdminLayout from "@/components/admin/AdminLayout";
+import AdminAppShell from "@/components/admin/app/AdminAppShell";
+import { ADMIN_APP_HOME, isAdminApp, useAdminApp } from "@/components/admin/app/admin-app";
 import {
   clearAdminSession,
   getAdminToken,
@@ -10,6 +12,8 @@ import {
 import { Toaster } from "react-hot-toast";
 
 const LOGIN_PATH = "/admin/login";
+/** In the admin app these open the phone Profiles screen instead. */
+const APP_HOME_REDIRECTS = ["/admin", "/admin/dashboard", "/admin/matrimony"];
 
 /** True when the token is missing, malformed or past its JWT expiry. */
 function isSessionInvalid(token: string | null) {
@@ -44,6 +48,8 @@ export default function Layout({
     () => !isSessionInvalid(getAdminToken()),
     () => false
   );
+  // Super admin in the installed app: phone screens instead of the admin panel.
+  const adminApp = useAdminApp();
 
   useEffect(() => {
     // Re-check storage directly: on the first (hydration) pass "allowed" is
@@ -53,12 +59,27 @@ export default function Layout({
     router.replace(LOGIN_PATH);
   }, [isLoginPage, allowed, pathname, router]);
 
+  useEffect(() => {
+    if (isLoginPage || !allowed || !pathname) return;
+    const inApp = pathname === ADMIN_APP_HOME || pathname.startsWith(`${ADMIN_APP_HOME}/`);
+    if (isAdminApp()) {
+      if (APP_HOME_REDIRECTS.includes(pathname.replace(/\/+$/, "") || "/admin")) router.replace(ADMIN_APP_HOME);
+    } else if (inApp) {
+      // The phone screens are for the installed app; elsewhere use the full panel.
+      router.replace("/admin/matrimony");
+    }
+  }, [isLoginPage, allowed, pathname, router, adminApp]);
+
   return (
     <>
       {isLoginPage ? (
         children
       ) : allowed ? (
-        <AdminLayout>{children}</AdminLayout>
+        adminApp ? (
+          <AdminAppShell>{children}</AdminAppShell>
+        ) : (
+          <AdminLayout>{children}</AdminLayout>
+        )
       ) : (
         <div className="flex min-h-screen items-center justify-center text-sm text-gray-500">
           Redirecting to login…

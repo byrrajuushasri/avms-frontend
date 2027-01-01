@@ -22,6 +22,7 @@ import {
   FaQuestionCircle,
   FaShareAlt,
   FaShieldAlt,
+  FaUserShield,
   FaSignInAlt,
   FaSignOutAlt,
   FaUserPlus,
@@ -232,6 +233,8 @@ export default function AppShell() {
         { label: "FAQs", icon: FaQuestionCircle, href: "/faq" },
         { label: "Contact Us", icon: FaEnvelope, href: "/contact" },
         { label: "Privacy Policy", icon: FaShieldAlt, href: "/privacy-policy" },
+        // Admins sign in here; a super admin then gets the admin app screens.
+        { label: "Admin login", icon: FaUserShield, href: "/admin/login" },
       ],
     },
     ...(account.loggedIn
