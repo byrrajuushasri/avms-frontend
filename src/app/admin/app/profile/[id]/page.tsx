@@ -216,19 +216,19 @@ export default function AdminAppProfilePage() {
       {/* DETAILS CARD */}
       <div className="relative -mt-10 rounded-t-[32px] bg-white px-6 pt-8">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="min-w-0 text-[30px] font-bold leading-tight tracking-tight text-[#1f1416]">
+          <h1 className="min-w-0 text-[21px] font-bold leading-snug tracking-tight text-[#1f1416]">
             {profileName(profile)}
             {age ? `, ${age}` : ""}
           </h1>
           <span
-            className={`mt-1 shrink-0 rounded-full px-4 py-1.5 text-[15px] font-semibold ${
+            className={`mt-0.5 shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${
               STATE_CHIP[state] ?? "bg-[#e3f4e8] text-[#17663a]"
             }`}
           >
             {STATE_LABEL[state]}
           </span>
         </div>
-        <p className="mt-1 text-[17px] text-[#6b5558]">
+        <p className="mt-1 text-[15px] text-[#6b5558]">
           {[text(profile.occupation), place.split(",")[0]?.trim()].filter(Boolean).join(", ") || `#${profile.id}`}
           {isTestProfile(profile) ? " · Test profile" : ""}
         </p>
@@ -252,7 +252,7 @@ export default function AdminAppProfilePage() {
               role="tab"
               aria-selected={tab === item.key}
               onClick={() => setTab(item.key)}
-              className={`h-12 flex-1 rounded-full text-[16px] font-medium transition ${
+              className={`h-11 flex-1 rounded-full text-[14px] font-medium transition ${
                 tab === item.key ? "bg-white font-semibold text-[#800018] shadow-sm" : "text-[#4a3a3d]"
               }`}
             >
@@ -266,9 +266,9 @@ export default function AdminAppProfilePage() {
             <p className="py-6 text-center text-[15px] text-[#6b5558]">Not filled in.</p>
           ) : (
             rows.map((row) => (
-              <div key={row.label} className="flex items-start justify-between gap-6 border-b border-[#efe9ea] py-4">
-                <dt className="shrink-0 text-[17px] text-[#6b5558]">{row.label}</dt>
-                <dd className="min-w-0 break-words text-right text-[17px] text-[#1f1416]">
+              <div key={row.label} className="flex items-start justify-between gap-6 border-b border-[#efe9ea] py-3.5">
+                <dt className="shrink-0 text-[15px] text-[#6b5558]">{row.label}</dt>
+                <dd className="min-w-0 break-words text-right text-[15px] text-[#1f1416]">
                   {row.href ? (
                     <a href={row.href} className="font-medium text-[#800018]">
                       {text(row.value)}
@@ -293,7 +293,7 @@ export default function AdminAppProfilePage() {
             type="button"
             disabled={busy}
             onClick={() => setConfirm("Approved")}
-            className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[18px] font-bold text-white active:scale-[0.99] disabled:opacity-60"
+            className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-60"
           >
             {busy && <Loader2 className="h-5 w-5 animate-spin" />}
             {state === "pending" ? "Approve profile" : "Approve again"}

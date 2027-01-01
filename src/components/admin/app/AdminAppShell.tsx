@@ -88,7 +88,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
           >
             <ArrowLeft className="h-6 w-6" />
           </button>
-          <h1 className="truncate text-[19px] font-bold text-[#2b1416]">{title}</h1>
+          <h1 className="truncate text-[17px] font-bold text-[#2b1416]">{title}</h1>
         </header>
       )}
 
@@ -110,7 +110,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
             const inner = (
               <>
                 <Icon className="h-6 w-6" strokeWidth={active ? 2.3 : 1.8} />
-                <span className={`text-[13px] leading-none ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
+                <span className={`text-[12px] leading-none ${active ? "font-bold" : "font-medium"}`}>{tab.label}</span>
               </>
             );
             return (

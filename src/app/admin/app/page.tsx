@@ -92,7 +92,7 @@ export default function AdminAppProfilesPage() {
     <div className="px-5 pt-5">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[34px] font-bold leading-tight tracking-tight text-[#1f1416]">Profiles</h1>
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#1f1416]">Profiles</h1>
           {profiles && (
             <p className="text-[14px] text-[#6b5558]">
               {profiles.length} total{pendingCount ? ` · ${pendingCount} waiting for approval` : ""}
@@ -117,7 +117,7 @@ export default function AdminAppProfilesPage() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search name or ID"
             aria-label="Search name or ID"
-            className="min-w-0 flex-1 bg-transparent text-[17px] text-[#1f1416] outline-none placeholder:text-[#7d6d70]"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-[#1f1416] outline-none placeholder:text-[#7d6d70]"
           />
           {query && (
             <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="text-[#6b5558]">
@@ -184,16 +184,16 @@ export default function AdminAppProfilesPage() {
                   href={`${ADMIN_APP_HOME}/profile/${profile.id}`}
                   className="flex items-center gap-5 py-3 active:bg-[#faf6f6]"
                 >
-                  <ProfilePhoto profile={profile} className="h-[70px] w-[70px] shrink-0 rounded-[20px]" />
+                  <ProfilePhoto profile={profile} className="h-[62px] w-[62px] shrink-0 rounded-[18px]" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[19px] font-medium text-[#1f1416]">{profileName(profile)}</span>
-                    <span className="mt-0.5 block truncate text-[16px] text-[#6b5558]">
+                    <span className="block truncate text-[17px] font-medium text-[#1f1416]">{profileName(profile)}</span>
+                    <span className="mt-0.5 block truncate text-[14px] text-[#6b5558]">
                       {subtitle || `#${profile.id}`}
                       {isTestProfile(profile) ? " · Test" : ""}
                     </span>
                   </span>
                   {STATE_CHIP[state] && (
-                    <span className={`shrink-0 rounded-full px-3.5 py-1.5 text-[14px] font-semibold ${STATE_CHIP[state]}`}>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-semibold ${STATE_CHIP[state]}`}>
                       {STATE_LABEL[state]}
                     </span>
                   )}

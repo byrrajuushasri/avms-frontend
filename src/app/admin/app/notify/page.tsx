@@ -100,16 +100,16 @@ export default function AdminAppNotifyPage() {
   return (
     <div className="flex min-h-[calc(100dvh-76px)] flex-col px-5 pt-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[34px] font-bold leading-tight tracking-tight text-[#1f1416]">Notify</h1>
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#1f1416]">Notify</h1>
         {stats && (
-          <span className="rounded-full bg-[#fbe4e7] px-4 py-2 text-[15px] font-medium text-[#800018]">
+          <span className="rounded-full bg-[#fbe4e7] px-3.5 py-1.5 text-[13px] font-medium text-[#800018]">
             {left} left today
           </span>
         )}
       </div>
 
       <div className="mt-3 flex items-baseline justify-between">
-        <label htmlFor="notify-title" className="text-[17px] font-semibold text-[#1f1416]">
+        <label htmlFor="notify-title" className="text-[15px] font-semibold text-[#1f1416]">
           Title
         </label>
         <span className={`text-[14px] ${length(title) > titleMax ? "text-red-600" : "text-[#6b5558]"}`}>
@@ -121,11 +121,11 @@ export default function AdminAppNotifyPage() {
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         placeholder="5 new profiles this week"
-        className="mt-2 h-14 w-full rounded-[20px] bg-[#f4f1f1] px-5 text-[17px] text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
+        className="mt-2 h-14 w-full rounded-[20px] bg-[#f4f1f1] px-5 text-[16px] text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
       />
 
       <div className="mt-5 flex items-baseline justify-between">
-        <label htmlFor="notify-body" className="text-[17px] font-semibold text-[#1f1416]">
+        <label htmlFor="notify-body" className="text-[15px] font-semibold text-[#1f1416]">
           Message
         </label>
         <span className={`text-[14px] ${length(body) > bodyMax ? "text-red-600" : "text-[#6b5558]"}`}>
@@ -138,10 +138,10 @@ export default function AdminAppNotifyPage() {
         onChange={(event) => setBody(event.target.value)}
         rows={3}
         placeholder="New brides and grooms joined. Tap to see the latest profiles."
-        className="mt-2 w-full resize-none rounded-[20px] bg-[#f4f1f1] px-5 py-4 text-[17px] leading-relaxed text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
+        className="mt-2 w-full resize-none rounded-[20px] bg-[#f4f1f1] px-5 py-4 text-[16px] leading-relaxed text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
       />
 
-      <p className="mt-5 text-[17px] font-semibold text-[#1f1416]">Send to</p>
+      <p className="mt-5 text-[15px] font-semibold text-[#1f1416]">Send to</p>
       <div className="mt-2 flex rounded-full bg-[#f4f1f1] p-1.5" role="radiogroup" aria-label="Send to">
         {audiences.map((item) => (
           <button
@@ -150,7 +150,7 @@ export default function AdminAppNotifyPage() {
             role="radio"
             aria-checked={audience === item.value}
             onClick={() => setAudience(item.value)}
-            className={`h-12 flex-1 rounded-full text-[16px] transition ${
+            className={`h-11 flex-1 rounded-full text-[15px] transition ${
               audience === item.value ? "bg-white font-semibold text-[#800018] shadow-sm" : "font-medium text-[#4a3a3d]"
             }`}
           >
@@ -159,14 +159,14 @@ export default function AdminAppNotifyPage() {
         ))}
       </div>
 
-      <p className="mt-5 text-[17px] font-semibold text-[#1f1416]">Preview</p>
+      <p className="mt-5 text-[15px] font-semibold text-[#1f1416]">Preview</p>
       <div className="mt-2 flex gap-4 rounded-[20px] border border-[#e9e2e3] p-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#800018] text-white">
           <Heart className="h-6 w-6" />
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[16px] font-semibold text-[#1f1416]">{title.trim() || "Title"}</span>
-          <span className="mt-0.5 line-clamp-2 block text-[15px] leading-snug text-[#6b5558]">
+          <span className="block truncate text-[15px] font-semibold text-[#1f1416]">{title.trim() || "Title"}</span>
+          <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-[#6b5558]">
             {body.trim() || "Your message"}
           </span>
         </span>
@@ -188,7 +188,7 @@ export default function AdminAppNotifyPage() {
           type="button"
           disabled={!canSend}
           onClick={() => setConfirmOpen(true)}
-          className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[18px] font-bold text-white active:scale-[0.99] disabled:opacity-50"
+          className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-50"
         >
           {sending && <Loader2 className="h-5 w-5 animate-spin" />}
           {sending ? "Sending…" : buttonLabel}
