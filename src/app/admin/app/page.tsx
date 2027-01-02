@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { Bell, EllipsisVertical, Heart, Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
 import {
   ageOf,
@@ -19,6 +20,19 @@ import {
   type ProfileState,
 } from "@/components/admin/matrimony/data";
 import { ADMIN_APP_HOME, ProfilePhoto, STATE_CHIP } from "@/components/admin/app/admin-app";
+
+/** The ⋮ menu on the Profiles screen. */
+const MENU_ITEMS: {
+  label: string;
+  hint: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  tone: string;
+}[] = [
+  { label: "WhatsApp invite", hint: "Send the app invite message", href: `${ADMIN_APP_HOME}/whatsapp`, icon: FaWhatsapp, tone: "bg-[#e7f8ee] text-[#128C7E]" },
+  { label: "Invitations", hint: "Interest requests between members", href: "/admin/matrimony/invitations", icon: Heart, tone: "bg-[#fbe4e7] text-[#800018]" },
+  { label: "Send notification", hint: "Phone alert to members", href: `${ADMIN_APP_HOME}/notify`, icon: Bell, tone: "bg-[#f6ecdf] text-[#7a2a3a]" },
+];
 
 type StatusFilter = "all" | ProfileState;
 type GenderFilter = "all" | "male" | "female";
@@ -51,6 +65,7 @@ export default function AdminAppProfilesPage() {
   const [status, setStatus] = useState<StatusFilter>("all");
   const [gender, setGender] = useState<GenderFilter>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [now] = useState(() => Date.now());
 
   useEffect(() => {
@@ -99,6 +114,73 @@ export default function AdminAppProfilesPage() {
             </p>
           )}
         </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {/* ⋮ quick links: WhatsApp invite, Invitations, Send notification */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-label="More options"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              className="flex h-12 w-12 items-center justify-center rounded-full text-[#2b1416] active:bg-[#f4eeee]"
+            >
+              <EllipsisVertical className="h-6 w-6" />
+            </button>
+            {menuOpen && (
+              <div
+                className="fixed inset-0 z-[9500] flex items-end bg-black/25"
+                style={{ animation: "app-fade-in 160ms ease-out" }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="More options"
+                onClick={(event) => {
+                  if (event.target === event.currentTarget) setMenuOpen(false);
+                }}
+              >
+                <div
+                  className="w-full rounded-t-[28px] bg-white px-4 pt-3 shadow-2xl"
+                  style={{ animation: "app-sheet-up 220ms ease-out", paddingBottom: "calc(20px + env(safe-area-inset-bottom, 0px))" }}
+                >
+                  <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#e2d8d9]" aria-hidden="true" />
+                  <div className="flex items-center justify-between px-2">
+                    <h2 className="text-[20px] font-bold text-[#1f1416]">More options</h2>
+                    <button
+                      type="button"
+                      onClick={() => setMenuOpen(false)}
+                      className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full active:bg-[#f4eeee]"
+                      aria-label="Close"
+                    >
+                      <X className="h-6 w-6" />
+                    </button>
+                  </div>
+                  <ul className="mt-1" role="menu">
+                    {MENU_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            role="menuitem"
+                            onClick={() => setMenuOpen(false)}
+                            className="flex items-center gap-4 rounded-2xl px-2 py-3 active:bg-[#faf6f6]"
+                          >
+                            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${item.tone}`}>
+                              <Icon className="h-6 w-6" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block text-[16px] font-semibold text-[#1f1416]">{item.label}</span>
+                              <span className="block text-[13px] text-[#6b5558]">{item.hint}</span>
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            )}
+          </div>
         <Link
           href="/admin/matrimony/add"
           aria-label="Add profile"
@@ -106,6 +188,7 @@ export default function AdminAppProfilesPage() {
         >
           <Plus className="h-7 w-7" />
         </Link>
+        </div>
       </div>
 
       <div className="mt-4 flex items-center gap-3">
