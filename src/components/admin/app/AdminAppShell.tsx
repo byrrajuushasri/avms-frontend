@@ -34,7 +34,7 @@ type Tab = {
 const PAGE_TITLES: [string, string][] = [
   [`${ADMIN_APP_HOME}/whatsapp`, "WhatsApp invite"],
   [`${ADMIN_APP_HOME}/notify`, "Notify"],
-  ["/admin/matrimony/invitations", "Invitations"],
+  [`${ADMIN_APP_HOME}/invitations`, "Invitations"],
   ["/admin/matrimony/registrations", "Registrations"],
   ["/admin/matrimony/add", "Add profile"],
   ["/admin/matrimony/edit", "Edit profile"],
@@ -69,7 +69,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
       icon: Users,
       match: (path) => path === ADMIN_APP_HOME || path.startsWith(`${ADMIN_APP_HOME}/profile`),
     },
-    { label: "Invitations", href: "/admin/matrimony/invitations", icon: Heart, match: (path) => path.startsWith("/admin/matrimony/invitations") },
+    { label: "Invitations", href: `${ADMIN_APP_HOME}/invitations`, icon: Heart, match: (path) => path.startsWith(`${ADMIN_APP_HOME}/invitations`) },
     {
       label: "WhatsApp",
       href: `${ADMIN_APP_HOME}/whatsapp`,

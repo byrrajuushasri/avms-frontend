@@ -8,7 +8,7 @@ import { FaWhatsapp } from "react-icons/fa";
 import { ADMIN_BACKEND_URL, authHeaders } from "@/components/admin/admin-session";
 import { profileName, type MatrimonyProfile } from "@/components/admin/matrimony/data";
 import { inviteLink, readSent, readTemplate, writeSent } from "@/components/admin/whatsapp-invite";
-import { ProfilePhoto } from "./admin-app";
+import { ADMIN_APP_HOME, ProfilePhoto } from "./admin-app";
 
 type Phones = { enabled: boolean; devices: number; limits: { title: number; body: number } };
 
@@ -168,7 +168,7 @@ export default function ProfileActionsSheet({ profile, onClose }: { profile: Mat
               </button>
             </li>
             <li>
-              <Link href={`/admin/matrimony/invitations?profile=${profile.id}`} onClick={onClose} className={rowCls}>
+              <Link href={`${ADMIN_APP_HOME}/invitations?profile=${profile.id}`} onClick={onClose} className={rowCls}>
                 <span className={`${iconCls} bg-[#fbe4e7] text-[#800018]`}>
                   <Heart className="h-6 w-6" />
                 </span>
