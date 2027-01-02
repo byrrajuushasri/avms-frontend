@@ -9,9 +9,8 @@ import {
   BellRing,
   ClipboardList,
   Heart,
-  LayoutGrid,
+  Ellipsis,
   LogOut,
-  Menu,
   UserPlus,
   Users,
   X,
@@ -44,7 +43,7 @@ const PAGE_TITLES: [string, string][] = [
 /**
  * Admin app chrome: bottom tabs (Profiles, Invitations, WhatsApp, Notify, More) and
  * the More sheet. A top bar like the member app (logo or back button,
- * title, Instagram, menu) on every screen except the full-photo profile.
+ * title, Instagram) on every screen except the full-photo profile.
  */
 export default function AdminAppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ADMIN_APP_HOME;
@@ -77,7 +76,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
       match: (path) => path.startsWith(`${ADMIN_APP_HOME}/whatsapp`),
     },
     { label: "Notify", href: `${ADMIN_APP_HOME}/notify`, icon: Bell, match: (path) => path.startsWith(`${ADMIN_APP_HOME}/notify`) },
-    { label: "More", icon: LayoutGrid, match: () => sheetOpen },
+    { label: "More", icon: Ellipsis, match: () => sheetOpen },
   ];
   // Tab screens show the logo in the top bar; other screens a back button.
   const tabRoot = tabs.some((tab) => tab.href && tab.match(pathname));
@@ -98,7 +97,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
 
   return (
     <div className="min-h-dvh bg-white text-[#1f1416]" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      {/* Top bar like the member app: logo (or back), title, Instagram, menu; then the view switch. */}
+      {/* Top bar like the member app: logo (or back), title, Instagram; then the view switch. */}
       <div className="sticky top-0 z-[8000] border-b border-[#eee6e7] bg-white">
         {!profileScreen && (
           <header className="flex h-[72px] items-center gap-3 px-4">
@@ -139,14 +138,6 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
                 <FaInstagram className="h-5 w-5" aria-hidden="true" />
               </span>
             </a>
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#6b5558] active:bg-[#f4eeee]"
-              aria-label="Menu"
-            >
-              <Menu className="h-7 w-7" strokeWidth={2.25} />
-            </button>
           </header>
         )}
         {/* Switch between admin and the member app as the male / female test profile. */}
