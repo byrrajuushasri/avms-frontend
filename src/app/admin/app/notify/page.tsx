@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Heart, Loader2, X } from "lucide-react";
+import { Check, Loader2, Users, X } from "lucide-react";
 
 import { ADMIN_BACKEND_URL, authHeaders } from "@/components/admin/admin-session";
 
@@ -18,6 +18,31 @@ type Stats = {
 
 const length = (value: string) => [...value].length;
 
+/** Ready-made messages: tap one to fill the form, then edit if needed. */
+const READY: { label: string; title: string; body: string }[] = [
+  {
+    label: "New profiles",
+    title: "New profiles this week",
+    body: "New brides and grooms have joined. Tap to see the latest profiles.",
+  },
+  {
+    label: "Update profile",
+    title: "Keep your profile fresh",
+    body: "Add a clear photo and your latest details so families can find you.",
+  },
+  {
+    label: "Check invitations",
+    title: "You may have new invitations",
+    body: "Open the app to see who is interested in your profile.",
+  },
+];
+
+const AUDIENCES: { value: Audience; label: string; hint: string }[] = [
+  { value: "all", label: "Everyone", hint: "All members" },
+  { value: "male", label: "Grooms", hint: "Male profiles" },
+  { value: "female", label: "Brides", hint: "Female profiles" },
+];
+
 async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${ADMIN_BACKEND_URL}${path}`, {
     method: body === undefined ? "GET" : "POST",
@@ -33,7 +58,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-/** Admin app: send a phone notification to members (same rules as the full admin page). */
+/** Admin app: send a phone notification to members in three clear steps. */
 export default function AdminAppNotifyPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [title, setTitle] = useState("");
@@ -55,9 +80,12 @@ export default function AdminAppNotifyPage() {
   const left = Math.max(0, limit - (stats?.sent_last_24h ?? 0));
   const phones = stats?.devices[audience] ?? 0;
   // Tapping the notification opens Profiles (falls back to home).
-  const openPage = stats?.pages.includes("/search") ? "/search" : stats?.pages[0] ?? "/";
-  const valid = title.trim() && body.trim() && length(title) <= titleMax && length(body) <= bodyMax;
-  const canSend = !!stats?.enabled && !!valid && left > 0 && phones > 0 && !sending;
+  const openPage = stats?.pages.includes("/search") ? "/search" : (stats?.pages[0] ?? "/");
+  const titleLong = length(title) > titleMax;
+  const bodyLong = length(body) > bodyMax;
+  const valid = !!title.trim() && !!body.trim() && !titleLong && !bodyLong;
+  const canSend = !!stats?.enabled && valid && left > 0 && phones > 0 && !sending;
+  const who = AUDIENCES.find((item) => item.value === audience)!;
 
   const send = async () => {
     setConfirmOpen(false);
@@ -70,7 +98,7 @@ export default function AdminAppNotifyPage() {
         audience,
         url: openPage,
       });
-      setNotice({ tone: "good", text: `Sent to ${result.sent} of ${result.total} phones.` });
+      setNotice({ tone: "good", text: `Sent. ${result.sent} of ${result.total} phones got it.` });
       setTitle("");
       setBody("");
       setStats(await request<Stats>("/push/admin/stats"));
@@ -81,95 +109,131 @@ export default function AdminAppNotifyPage() {
     }
   };
 
-  const audiences: { value: Audience; label: string }[] = [
-    { value: "all", label: "All" },
-    { value: "male", label: "Men" },
-    { value: "female", label: "Women" },
-  ];
-
-  const buttonLabel = !stats
-    ? "Loading…"
+  // One plain sentence on why the button is off, shown above it.
+  const blocker = !stats
+    ? ""
     : !stats.enabled
-      ? "Notifications are off"
+      ? "Phone alerts are switched off on the server."
       : left === 0
-        ? "Daily limit reached"
+        ? `Today's ${limit} messages are used. You can send again tomorrow.`
         : phones === 0
-          ? "No phones to send to"
-          : `Send to ${phones} ${phones === 1 ? "phone" : "phones"}`;
+          ? audience === "all"
+            ? "No member has turned on phone alerts yet."
+            : `No ${who.label.toLowerCase()} have turned on phone alerts yet.`
+          : !valid && (title || body)
+            ? titleLong || bodyLong
+              ? "The message is too long. Please shorten it."
+              : "Please write both a heading and a message."
+            : "";
 
   return (
-    <div className="flex min-h-[calc(100dvh-76px)] flex-col px-5 pt-3">
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <p className="text-[14px] text-[#6b5558]">Phone alert to members</p>
-        {stats && (
-          <span className="rounded-full bg-[#fbe4e7] px-3.5 py-1.5 text-[13px] font-medium text-[#800018]">
-            {left} left today
-          </span>
+    <div className="px-5 pb-32 pt-3">
+      <p className="text-[14px] text-[#6b5558]">
+        {stats ? (
+          <>
+            You can send <span className="font-semibold text-[#1f1416]">{left} more</span> today
+          </>
+        ) : (
+          "Loading…"
+        )}
+      </p>
+
+      {/* Step 1 */}
+      <Step n={1} title="Who should get it?" />
+      <div className="mt-3 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Who should get it?">
+        {AUDIENCES.map((item) => {
+          const on = audience === item.value;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setAudience(item.value)}
+              className={`relative rounded-[20px] border-2 px-2 py-3 text-center transition active:scale-[0.98] ${
+                on ? "border-[#800018] bg-[#fdf3f4]" : "border-[#eee5e6] bg-white"
+              }`}
+            >
+              {on && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#800018] text-white">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+              )}
+              <span className={`block text-[16px] font-semibold ${on ? "text-[#800018]" : "text-[#1f1416]"}`}>
+                {item.label}
+              </span>
+              <span className="mt-0.5 block text-[12px] text-[#6b5558]">
+                {stats ? `${stats.devices[item.value]} phones` : "…"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Step 2 */}
+      <Step n={2} title="Write the message" />
+      <p className="mt-1 text-[13px] text-[#6b5558]">Tap a ready message, or type your own.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {READY.map((item) => {
+          const on = title === item.title && body === item.body;
+          return (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => {
+                setTitle(item.title);
+                setBody(item.body);
+              }}
+              className={`h-10 shrink-0 rounded-full px-4 text-[14px] font-medium transition ${
+                on ? "bg-[#800018] text-white" : "bg-[#f4f1f1] text-[#3d2c2f]"
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 overflow-hidden rounded-[20px] border border-[#eee5e6] bg-white focus-within:border-[#800018]/50">
+        <input
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="Heading"
+          aria-label="Heading"
+          className="h-14 w-full border-b border-[#f1ebec] bg-transparent px-4 text-[17px] font-semibold text-[#1f1416] outline-none placeholder:font-normal placeholder:text-[#9a8b8e]"
+        />
+        <textarea
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
+          rows={3}
+          placeholder="Message"
+          aria-label="Message"
+          className="w-full resize-none bg-transparent px-4 py-3 text-[16px] leading-relaxed text-[#1f1416] outline-none placeholder:text-[#9a8b8e]"
+        />
+        {(titleLong || bodyLong) && (
+          <p className="px-4 pb-3 text-[13px] text-red-600">
+            {titleLong ? `Heading: ${length(title)}/${titleMax}` : ""}
+            {titleLong && bodyLong ? " · " : ""}
+            {bodyLong ? `Message: ${length(body)}/${bodyMax}` : ""}
+          </p>
         )}
       </div>
 
-      <div className="mt-3 flex items-baseline justify-between">
-        <label htmlFor="notify-title" className="text-[15px] font-semibold text-[#1f1416]">
-          Title
-        </label>
-        <span className={`text-[14px] ${length(title) > titleMax ? "text-red-600" : "text-[#6b5558]"}`}>
-          {length(title)}/{titleMax}
-        </span>
-      </div>
-      <input
-        id="notify-title"
-        value={title}
-        onChange={(event) => setTitle(event.target.value)}
-        placeholder="5 new profiles this week"
-        className="mt-2 h-14 w-full rounded-[20px] bg-[#f4f1f1] px-5 text-[16px] text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
-      />
-
-      <div className="mt-5 flex items-baseline justify-between">
-        <label htmlFor="notify-body" className="text-[15px] font-semibold text-[#1f1416]">
-          Message
-        </label>
-        <span className={`text-[14px] ${length(body) > bodyMax ? "text-red-600" : "text-[#6b5558]"}`}>
-          {length(body)}/{bodyMax}
-        </span>
-      </div>
-      <textarea
-        id="notify-body"
-        value={body}
-        onChange={(event) => setBody(event.target.value)}
-        rows={3}
-        placeholder="New brides and grooms joined. Tap to see the latest profiles."
-        className="mt-2 w-full resize-none rounded-[20px] bg-[#f4f1f1] px-5 py-4 text-[16px] leading-relaxed text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
-      />
-
-      <p className="mt-5 text-[15px] font-semibold text-[#1f1416]">Send to</p>
-      <div className="mt-2 flex rounded-full bg-[#f4f1f1] p-1.5" role="radiogroup" aria-label="Send to">
-        {audiences.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            role="radio"
-            aria-checked={audience === item.value}
-            onClick={() => setAudience(item.value)}
-            className={`h-11 flex-1 rounded-full text-[15px] transition ${
-              audience === item.value ? "bg-white font-semibold text-[#800018] shadow-sm" : "font-medium text-[#4a3a3d]"
-            }`}
-          >
-            {item.label} {stats ? stats.devices[item.value] : ""}
-          </button>
-        ))}
-      </div>
-
-      <p className="mt-5 text-[15px] font-semibold text-[#1f1416]">Preview</p>
-      <div className="mt-2 flex gap-4 rounded-[20px] border border-[#e9e2e3] p-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#800018] text-white">
-          <Heart className="h-6 w-6" />
-        </span>
-        <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold text-[#1f1416]">{title.trim() || "Title"}</span>
-          <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug text-[#6b5558]">
-            {body.trim() || "Your message"}
-          </span>
-        </span>
+      {/* Step 3 */}
+      <Step n={3} title="How it looks on the phone" />
+      <div className="mt-3 rounded-[24px] bg-gradient-to-b from-[#3a2a2d] to-[#1f1416] p-3">
+        <div className="flex gap-3 rounded-[18px] bg-white/95 p-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/icons/icon-192.png" alt="" className="h-10 w-10 shrink-0 rounded-[10px]" />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2 text-[12px] text-[#6b5558]">
+              <span className="font-medium">AVMS Matrimony</span>
+              <span>now</span>
+            </div>
+            <p className="truncate text-[15px] font-semibold text-[#1f1416]">{title.trim() || "Heading"}</p>
+            <p className="line-clamp-2 text-[14px] leading-snug text-[#4a3a3d]">{body.trim() || "Message"}</p>
+          </div>
+        </div>
       </div>
 
       {notice && (
@@ -183,15 +247,20 @@ export default function AdminAppNotifyPage() {
         </p>
       )}
 
-      <div className="mt-auto pb-4 pt-6">
+      {/* Send bar, above the bottom tabs */}
+      <div
+        className="fixed inset-x-0 z-30 border-t border-[#f1ebec] bg-white/95 px-5 pb-3 pt-2 backdrop-blur"
+        style={{ bottom: "calc(71px + env(safe-area-inset-bottom, 0px))" }}
+      >
+        {blocker && <p className="mb-2 text-center text-[13px] text-[#6b5558]">{blocker}</p>}
         <button
           type="button"
           disabled={!canSend}
           onClick={() => setConfirmOpen(true)}
-          className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-50"
+          className="flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-40"
         >
-          {sending && <Loader2 className="h-5 w-5 animate-spin" />}
-          {sending ? "Sending…" : buttonLabel}
+          {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Users className="h-5 w-5" />}
+          {sending ? "Sending…" : `Send to ${who.label}${phones ? ` (${phones})` : ""}`}
         </button>
       </div>
 
@@ -210,9 +279,7 @@ export default function AdminAppNotifyPage() {
             style={{ paddingBottom: "calc(24px + env(safe-area-inset-bottom, 0px))" }}
           >
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-[21px] font-bold text-[#1f1416]">
-                Send to {phones} {phones === 1 ? "phone" : "phones"}?
-              </h2>
+              <h2 className="text-[21px] font-bold text-[#1f1416]">Send now?</h2>
               <button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
@@ -223,8 +290,8 @@ export default function AdminAppNotifyPage() {
               </button>
             </div>
             <p className="mt-3 text-[16px] leading-6 text-[#4a3a3d]">
-              Members&apos; phones get this right away, and it can&apos;t be taken back. {left - 1} more can be sent in the
-              next 24 hours.
+              <span className="font-semibold text-[#1f1416]">{who.label}</span> ({phones}{" "}
+              {phones === 1 ? "phone" : "phones"}) will get it right away. It can&apos;t be taken back.
             </p>
             <div className="mt-6 flex gap-3">
               <button
@@ -239,12 +306,23 @@ export default function AdminAppNotifyPage() {
                 onClick={() => void send()}
                 className="h-[3.25rem] flex-1 rounded-full bg-[#800018] text-[17px] font-bold text-white"
               >
-                Send now
+                Send
               </button>
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function Step({ n, title }: { n: number; title: string }) {
+  return (
+    <h2 className="mt-6 flex items-center gap-2.5 text-[17px] font-bold text-[#1f1416]">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#800018] text-[14px] font-bold text-white">
+        {n}
+      </span>
+      {title}
+    </h2>
   );
 }
