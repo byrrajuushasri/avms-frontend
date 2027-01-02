@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Bell, Check } from "lucide-react";
 
 import { enablePush, getPushState } from "@/lib/push";
+import { readViewAs } from "@/lib/view-as";
 
 /** "Later" hides the popup until this time. */
 const LATER_KEY = "avms_push_prompt_later_until";
@@ -15,6 +16,8 @@ const SKIP_PATHS = ["/notifications", "/login", "/register"];
 
 const memberToken = () => {
   try {
+    // Not while a super admin views as a test profile (the phone keeps the admin alerts).
+    if (readViewAs()) return null;
     const token = localStorage.getItem("access_token");
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     return token && user?.account_type === "matrimonial" ? token : null;

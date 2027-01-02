@@ -32,6 +32,9 @@ import { isAppMode } from "@/lib/app-mode";
 import { WHATSAPP_NUMBER, WHATSAPP_TEXT } from "@/components/WhatsAppButton";
 import { INSTAGRAM_URL } from "@/components/Header";
 import { logoutMember, useMemberAccount } from "./useMemberAccount";
+import { useAdminApp } from "@/components/admin/app/admin-app";
+import ViewSwitcher from "@/components/admin/app/ViewSwitcher";
+import { readViewAs } from "@/lib/view-as";
 import { fetchMemberRequests, REQUESTS_CHANGED_EVENT } from "@/lib/member-requests";
 
 const APP_HOME = "/app";
@@ -92,6 +95,9 @@ export default function AppShell() {
   const pathname = usePathname() || "/";
   const router = useRouter();
   const account = useMemberAccount();
+  // A super admin can switch between admin and the male / female test profile.
+  const adminViewer = useAdminApp();
+  const viewAs = adminViewer ? readViewAs() : null;
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetPath, setSheetPath] = useState(pathname);
 
@@ -300,10 +306,15 @@ export default function AppShell() {
             <Menu className="h-7 w-7" strokeWidth={2.25} />
           </button>
         </div>
+        {adminViewer && <ViewSwitcher current={viewAs} />}
       </header>
 
       {/* Space so page content starts below the fixed top bar. */}
-      <div className="app-chrome" aria-hidden="true" style={{ height: "calc(72px + env(safe-area-inset-top, 0px))" }} />
+      <div
+        className="app-chrome"
+        aria-hidden="true"
+        style={{ height: `calc(${adminViewer ? 124 : 72}px + env(safe-area-inset-top, 0px))` }}
+      />
 
       {/* BOTTOM TABS */}
       <nav

@@ -3,6 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 
 import { stopPushOnLogout } from "@/lib/push";
+import { readViewAs, VIEW_AS_KEY } from "@/lib/view-as";
 import { getStorageImageUrl } from "@/lib/storage-image-url";
 
 const BACKEND_URL =
@@ -63,7 +64,10 @@ export function useMemberAccount(): MemberAccount {
 }
 
 export function logoutMember() {
-  stopPushOnLogout();
+  // A super admin viewing as a test profile shares this phone with their
+  // admin alerts: leave the notifications on.
+  if (readViewAs()) localStorage.removeItem(VIEW_AS_KEY);
+  else stopPushOnLogout();
   localStorage.removeItem("access_token");
   localStorage.removeItem("user");
   window.dispatchEvent(new Event(ACCOUNT_EVENT));

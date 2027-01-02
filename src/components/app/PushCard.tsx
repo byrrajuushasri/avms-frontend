@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bell, BellOff, Check } from "lucide-react";
 
 import { disablePush, enablePush, getPushState, type PushState } from "@/lib/push";
+import { readViewAs } from "@/lib/view-as";
 
 const getToken = () => {
   try {
@@ -22,7 +23,8 @@ export default function PushCard() {
   useEffect(() => {
     let active = true;
     getPushState()
-      .then((value) => active && setState(value))
+      // Hidden while a super admin views as a test profile (the phone keeps the admin alerts).
+      .then((value) => active && setState(readViewAs() ? "off" : value))
       .catch(() => active && setState("unsupported"));
     return () => {
       active = false;

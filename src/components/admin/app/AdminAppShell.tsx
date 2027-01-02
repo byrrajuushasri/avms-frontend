@@ -20,6 +20,7 @@ import { FaWhatsapp } from "react-icons/fa";
 
 import { logoutAdmin, readAdminUser } from "@/components/admin/admin-session";
 import { ADMIN_APP_HOME } from "./admin-app";
+import ViewSwitcher from "./ViewSwitcher";
 
 type Tab = { label: string; href?: string; icon: LucideIcon; match: (path: string) => boolean };
 
@@ -81,19 +82,23 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
 
   return (
     <div className="min-h-dvh bg-white text-[#1f1416]" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      {!ownScreen && (
-        <header className="sticky top-0 z-[8000] flex h-16 items-center gap-2 border-b border-[#eee6e7] bg-white px-3">
-          <button
-            type="button"
-            onClick={() => (window.history.length > 1 ? router.back() : router.replace(ADMIN_APP_HOME))}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-[#5f4b4e] active:bg-[#f4eeee]"
-            aria-label="Back"
-          >
-            <ArrowLeft className="h-6 w-6" />
-          </button>
-          <h1 className="truncate text-[17px] font-bold text-[#2b1416]">{title}</h1>
-        </header>
-      )}
+      {/* Switch between admin and the member app as the male / female test profile. */}
+      <div className="sticky top-0 z-[8000] bg-white">
+        <ViewSwitcher current="admin" />
+        {!ownScreen && (
+          <header className="flex h-16 items-center gap-2 border-b border-[#eee6e7] bg-white px-3">
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? router.back() : router.replace(ADMIN_APP_HOME))}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[#5f4b4e] active:bg-[#f4eeee]"
+              aria-label="Back"
+            >
+              <ArrowLeft className="h-6 w-6" />
+            </button>
+            <h1 className="truncate text-[17px] font-bold text-[#2b1416]">{title}</h1>
+          </header>
+        )}
+      </div>
 
       <main className={ownScreen ? "" : "px-3 py-4"}>{children}</main>
 
