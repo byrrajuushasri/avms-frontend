@@ -12,7 +12,7 @@ import {
   Ellipsis,
   LogOut,
   UserPlus,
-  Users,
+  House,
   X,
 } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -63,9 +63,9 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
 
   const tabs: Tab[] = [
     {
-      label: "Profiles",
+      label: "Home",
       href: ADMIN_APP_HOME,
-      icon: Users,
+      icon: House,
       match: (path) => path === ADMIN_APP_HOME || path.startsWith(`${ADMIN_APP_HOME}/profile`),
     },
     { label: "Invitations", href: `${ADMIN_APP_HOME}/invitations`, icon: Heart, match: (path) => path.startsWith(`${ADMIN_APP_HOME}/invitations`) },
