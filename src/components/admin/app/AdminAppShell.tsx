@@ -14,7 +14,6 @@ import {
   UserPlus,
   Users,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 
@@ -22,7 +21,12 @@ import { logoutAdmin, readAdminUser } from "@/components/admin/admin-session";
 import { ADMIN_APP_HOME } from "./admin-app";
 import ViewSwitcher from "./ViewSwitcher";
 
-type Tab = { label: string; href?: string; icon: LucideIcon; match: (path: string) => boolean };
+type Tab = {
+  label: string;
+  href?: string;
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>;
+  match: (path: string) => boolean;
+};
 
 /** Titles for the full admin pages opened inside the app (top bar). */
 const PAGE_TITLES: [string, string][] = [
@@ -34,7 +38,7 @@ const PAGE_TITLES: [string, string][] = [
 ];
 
 /**
- * Admin app chrome: bottom tabs (Profiles, Invitations, Notify, More) and
+ * Admin app chrome: bottom tabs (Profiles, Invitations, WhatsApp, Notify, More) and
  * the More sheet. The Profiles and Notify screens draw their own headers;
  * other admin pages get a slim top bar with a back button.
  */
@@ -61,6 +65,12 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
       match: (path) => path === ADMIN_APP_HOME || path.startsWith(`${ADMIN_APP_HOME}/profile`),
     },
     { label: "Invitations", href: "/admin/matrimony/invitations", icon: Heart, match: (path) => path.startsWith("/admin/matrimony/invitations") },
+    {
+      label: "WhatsApp",
+      href: `${ADMIN_APP_HOME}/whatsapp`,
+      icon: FaWhatsapp,
+      match: (path) => path.startsWith(`${ADMIN_APP_HOME}/whatsapp`),
+    },
     { label: "Notify", href: `${ADMIN_APP_HOME}/notify`, icon: Bell, match: (path) => path.startsWith(`${ADMIN_APP_HOME}/notify`) },
     { label: "More", icon: LayoutGrid, match: () => sheetOpen },
   ];
@@ -75,7 +85,6 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
   const sheetItems: { label: string; icon: ComponentType<{ className?: string }>; href?: string; onClick?: () => void; danger?: boolean }[] = [
     { label: "Add profile", icon: UserPlus, href: "/admin/matrimony/add" },
     { label: "Registrations", icon: ClipboardList, href: "/admin/matrimony/registrations" },
-    { label: "WhatsApp invite", icon: FaWhatsapp, href: `${ADMIN_APP_HOME}/whatsapp` },
     { label: "Phone alerts", icon: BellRing, href: "/admin/notifications" },
     { label: "Log out", icon: LogOut, onClick: () => void logout(), danger: true },
   ];
