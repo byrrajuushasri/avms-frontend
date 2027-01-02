@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { EllipsisVertical, Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { EllipsisVertical, Search, SlidersHorizontal, X } from "lucide-react";
 
 import {
   ageOf,
@@ -92,24 +92,10 @@ export default function AdminAppProfilesPage() {
   );
 
   return (
-    <div className="px-5 pt-5">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#1f1416]">Profiles</h1>
-          {profiles && (
-            <p className="text-[14px] text-[#6b5558]">
-              {profiles.length} total{pendingCount ? ` · ${pendingCount} waiting for approval` : ""}
-            </p>
-          )}
-        </div>
-        <Link
-          href="/admin/matrimony/add"
-          aria-label="Add profile"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#800018] text-white shadow-[0_6px_16px_rgba(128,0,24,0.28)] active:scale-95"
-        >
-          <Plus className="h-7 w-7" />
-        </Link>
-      </div>
+    <div className="px-5 pt-3">
+      <p className="min-h-5 text-[14px] text-[#6b5558]">
+        {profiles ? `${profiles.length} total${pendingCount ? ` · ${pendingCount} waiting for approval` : ""}` : ""}
+      </p>
 
       <div className="mt-4 flex items-center gap-3">
         <label className="flex h-14 min-w-0 flex-1 items-center gap-3 rounded-full bg-[#f4f1f1] px-5">

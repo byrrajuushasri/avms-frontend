@@ -13,8 +13,8 @@ type View = "admin" | ViewAs;
 
 const OPTIONS: { value: View; label: string }[] = [
   { value: "admin", label: "Admin" },
-  { value: "male", label: "Male profile" },
-  { value: "female", label: "Female profile" },
+  { value: "male", label: "Male App" },
+  { value: "female", label: "Female App" },
 ];
 
 /** Ends the test-profile session only (the phone's notifications are left alone). */

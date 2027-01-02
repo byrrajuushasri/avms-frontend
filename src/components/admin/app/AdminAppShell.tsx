@@ -11,11 +11,13 @@ import {
   Heart,
   LayoutGrid,
   LogOut,
+  Menu,
   UserPlus,
   Users,
   X,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaInstagram, FaWhatsapp } from "react-icons/fa";
+import { INSTAGRAM_URL } from "@/components/Header";
 
 import { logoutAdmin, readAdminUser } from "@/components/admin/admin-session";
 import { ADMIN_APP_HOME } from "./admin-app";
@@ -30,6 +32,8 @@ type Tab = {
 
 /** Titles for the full admin pages opened inside the app (top bar). */
 const PAGE_TITLES: [string, string][] = [
+  [`${ADMIN_APP_HOME}/whatsapp`, "WhatsApp invite"],
+  [`${ADMIN_APP_HOME}/notify`, "Notify"],
   ["/admin/matrimony/invitations", "Invitations"],
   ["/admin/matrimony/registrations", "Registrations"],
   ["/admin/matrimony/add", "Add profile"],
@@ -39,8 +43,8 @@ const PAGE_TITLES: [string, string][] = [
 
 /**
  * Admin app chrome: bottom tabs (Profiles, Invitations, WhatsApp, Notify, More) and
- * the More sheet. The Profiles and Notify screens draw their own headers;
- * other admin pages get a slim top bar with a back button.
+ * the More sheet. A top bar like the member app (logo or back button,
+ * title, Instagram, menu) on every screen except the full-photo profile.
  */
 export default function AdminAppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || ADMIN_APP_HOME;
@@ -54,7 +58,8 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
 
   const ownScreen = pathname === ADMIN_APP_HOME || pathname.startsWith(`${ADMIN_APP_HOME}/`);
   const profileScreen = pathname.startsWith(`${ADMIN_APP_HOME}/profile/`);
-  const title = PAGE_TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Admin";
+  const title =
+    pathname === ADMIN_APP_HOME ? "Profiles" : (PAGE_TITLES.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Admin");
   const admin = readAdminUser();
 
   const tabs: Tab[] = [
@@ -74,6 +79,8 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
     { label: "Notify", href: `${ADMIN_APP_HOME}/notify`, icon: Bell, match: (path) => path.startsWith(`${ADMIN_APP_HOME}/notify`) },
     { label: "More", icon: LayoutGrid, match: () => sheetOpen },
   ];
+  // Tab screens show the logo in the top bar; other screens a back button.
+  const tabRoot = tabs.some((tab) => tab.href && tab.match(pathname));
 
   const logout = async () => {
     setSheetOpen(false);
@@ -91,22 +98,59 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
 
   return (
     <div className="min-h-dvh bg-white text-[#1f1416]" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-      {/* Switch between admin and the member app as the male / female test profile. */}
-      <div className="sticky top-0 z-[8000] bg-white">
-        <ViewSwitcher current="admin" />
-        {!ownScreen && (
-          <header className="flex h-16 items-center gap-2 border-b border-[#eee6e7] bg-white px-3">
+      {/* Top bar like the member app: logo (or back), title, Instagram, menu; then the view switch. */}
+      <div className="sticky top-0 z-[8000] border-b border-[#eee6e7] bg-white">
+        {!profileScreen && (
+          <header className="flex h-[72px] items-center gap-3 px-4">
+            {tabRoot ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src="/icons/icon-192.png"
+                alt=""
+                width={48}
+                height={48}
+                className="h-12 w-12 rounded-full border-2 border-[#d9b97a] bg-white"
+              />
+            ) : (
+              <button
+                type="button"
+                onClick={() => (window.history.length > 1 ? router.back() : router.replace(ADMIN_APP_HOME))}
+                className="-ml-1 flex h-11 w-11 items-center justify-center rounded-full text-[#6b5558] active:bg-[#f4eeee]"
+                aria-label="Back"
+              >
+                <ArrowLeft className="h-6 w-6" />
+              </button>
+            )}
+            <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold tracking-tight text-[#6b5558]">{title}</h1>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full active:bg-[#f4eeee]"
+            >
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-[10px] text-white"
+                style={{
+                  backgroundImage:
+                    "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)",
+                }}
+              >
+                <FaInstagram className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </a>
             <button
               type="button"
-              onClick={() => (window.history.length > 1 ? router.back() : router.replace(ADMIN_APP_HOME))}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-[#5f4b4e] active:bg-[#f4eeee]"
-              aria-label="Back"
+              onClick={() => setSheetOpen(true)}
+              className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#6b5558] active:bg-[#f4eeee]"
+              aria-label="Menu"
             >
-              <ArrowLeft className="h-6 w-6" />
+              <Menu className="h-7 w-7" strokeWidth={2.25} />
             </button>
-            <h1 className="truncate text-[17px] font-bold text-[#2b1416]">{title}</h1>
           </header>
         )}
+        {/* Switch between admin and the member app as the male / female test profile. */}
+        <ViewSwitcher current="admin" />
       </div>
 
       <main className={ownScreen ? "" : "px-3 py-4"}>{children}</main>

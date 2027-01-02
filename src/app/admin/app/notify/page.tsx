@@ -98,9 +98,9 @@ export default function AdminAppNotifyPage() {
           : `Send to ${phones} ${phones === 1 ? "phone" : "phones"}`;
 
   return (
-    <div className="flex min-h-[calc(100dvh-76px)] flex-col px-5 pt-5">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#1f1416]">Notify</h1>
+    <div className="flex min-h-[calc(100dvh-76px)] flex-col px-5 pt-3">
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <p className="text-[14px] text-[#6b5558]">Phone alert to members</p>
         {stats && (
           <span className="rounded-full bg-[#fbe4e7] px-3.5 py-1.5 text-[13px] font-medium text-[#800018]">
             {left} left today

@@ -106,9 +106,11 @@ export default function AdminAppWhatsAppPage() {
   };
 
   return (
-    <div className="px-5 pt-5">
+    <div className="px-5 pt-3">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-[#1f1416]">WhatsApp invite</h1>
+        <p className="text-[14px] text-[#6b5558]">
+          {profiles ? `${sentCount} sent · ${members.length - sentCount} not sent yet` : "Loading members…"}
+        </p>
         <button
           type="button"
           onClick={() => setMessageOpen(true)}
@@ -118,9 +120,6 @@ export default function AdminAppWhatsAppPage() {
           <MessageSquareText className="h-5 w-5" />
         </button>
       </div>
-      <p className="mt-1 text-[14px] text-[#6b5558]">
-        {profiles ? `${sentCount} sent · ${members.length - sentCount} not sent yet` : "Loading members…"}
-      </p>
 
       <label className="mt-4 flex h-14 items-center gap-3 rounded-full bg-[#f4f1f1] px-5">
         <Search className="h-5 w-5 shrink-0 text-[#6b5558]" />
