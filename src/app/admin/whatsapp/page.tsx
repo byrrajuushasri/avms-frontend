@@ -14,60 +14,19 @@ import {
   profileState,
   type MatrimonyProfile,
 } from "@/components/admin/matrimony/data";
+import {
+  DEFAULT_TEMPLATE,
+  formatSent,
+  inviteLink,
+  readSent,
+  readTemplate,
+  whatsappNumber,
+  writeSent,
+  writeTemplate,
+  type SentMap,
+} from "@/components/admin/whatsapp-invite";
 
-/* =========================================================
-   WHATSAPP INVITE
-
-   Opens WhatsApp (phone or WhatsApp Web) with a ready, personal
-   message for each member; the admin only taps Send. Free and
-   safe: messages go from the admin's own WhatsApp, one by one.
-   "Sent" marks are kept in this browser.
-========================================================= */
-
-const SENT_KEY = "avms_wa_invite_sent";
-const TEMPLATE_KEY = "avms_wa_invite_template";
-const SITE = "https://www.aaryavysyamahasabha.com";
-
-const DEFAULT_TEMPLATE = `Hello {name} garu 🙏
-
-Greetings from Telangana State Arya Vysya Mahasabha Matrimony.
-
-📱 Install our free app for easy access:
-1️⃣ Open ${SITE} on your phone
-2️⃣ Tap "Install App"
-3️⃣ Tap "Allow" for notifications – you will get an alert for every new interest request and every new profile.
-
-🔑 Forgot your password?
-Open ${SITE}/forgot-password and enter your registered email address. You will get a reset link by email (please check Spam too).
-
-Thank you,
-Telangana State Arya Vysya Mahasabha`;
-
-type SentMap = Record<string, number>;
 type SentFilter = "todo" | "sent" | "all";
-
-const readSent = (): SentMap => {
-  try {
-    return JSON.parse(localStorage.getItem(SENT_KEY) || "{}") as SentMap;
-  } catch {
-    return {};
-  }
-};
-
-/** WhatsApp number in international form (India by default), or null. */
-const whatsappNumber = (mobile: unknown): string | null => {
-  const digits = String(mobile ?? "").replace(/\D/g, "");
-  if (digits.length === 10) return `91${digits}`;
-  if (digits.length === 11 && digits.startsWith("0")) return `91${digits.slice(1)}`;
-  if (digits.length === 12 && digits.startsWith("91")) return digits;
-  return digits.length >= 11 && digits.length <= 15 ? digits : null;
-};
-
-const firstName = (profile: MatrimonyProfile) =>
-  String(profile.full_name || profile.name || "").trim().split(/\s+/)[0] || "Member";
-
-const formatSent = (time: number) =>
-  new Date(time).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function WhatsAppInvitePage() {
   const [profiles, setProfiles] = useState<MatrimonyProfile[]>([]);
@@ -97,18 +56,17 @@ export default function WhatsAppInvitePage() {
     void load();
     // Browser-only values (saved in localStorage).
     setSent(readSent());
-    const saved = localStorage.getItem(TEMPLATE_KEY);
-    if (saved) setTemplate(saved);
+    setTemplate(readTemplate());
   }, [load]);
 
   const saveSent = (next: SentMap) => {
     setSent(next);
-    localStorage.setItem(SENT_KEY, JSON.stringify(next));
+    writeSent(next);
   };
 
   const updateTemplate = (value: string) => {
     setTemplate(value);
-    localStorage.setItem(TEMPLATE_KEY, value);
+    writeTemplate(value);
   };
 
   // Real members with a usable WhatsApp number (test profiles left out).
@@ -136,12 +94,10 @@ export default function WhatsAppInvitePage() {
 
   const sentCount = members.filter((profile) => sent[profile.id]).length;
 
-  const messageFor = (profile: MatrimonyProfile) => template.replaceAll("{name}", firstName(profile));
-
   const open = (profile: MatrimonyProfile) => {
-    const number = whatsappNumber(profile.mobile);
-    if (!number) return;
-    window.open(`https://wa.me/${number}?text=${encodeURIComponent(messageFor(profile))}`, "_blank", "noopener");
+    const link = inviteLink(template, profile);
+    if (!link) return;
+    window.open(link, "_blank", "noopener");
     saveSent({ ...sent, [profile.id]: Date.now() });
   };
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, type ComponentType } from "react";
 import {
   ArrowLeft,
   Bell,
@@ -16,6 +16,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 
 import { logoutAdmin, readAdminUser } from "@/components/admin/admin-session";
 import { ADMIN_APP_HOME } from "./admin-app";
@@ -70,9 +71,10 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
     router.replace("/login");
   };
 
-  const sheetItems: { label: string; icon: LucideIcon; href?: string; onClick?: () => void; danger?: boolean }[] = [
+  const sheetItems: { label: string; icon: ComponentType<{ className?: string }>; href?: string; onClick?: () => void; danger?: boolean }[] = [
     { label: "Add profile", icon: UserPlus, href: "/admin/matrimony/add" },
     { label: "Registrations", icon: ClipboardList, href: "/admin/matrimony/registrations" },
+    { label: "WhatsApp invite", icon: FaWhatsapp, href: `${ADMIN_APP_HOME}/whatsapp` },
     { label: "Phone alerts", icon: BellRing, href: "/admin/notifications" },
     { label: "Log out", icon: LogOut, onClick: () => void logout(), danger: true },
   ];
