@@ -66,7 +66,8 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
   const logout = async () => {
     setSheetOpen(false);
     await logoutAdmin();
-    router.replace("/admin/login");
+    // Back to the app login screen (members and admins sign in there).
+    router.replace("/login");
   };
 
   const sheetItems: { label: string; icon: LucideIcon; href?: string; onClick?: () => void; danger?: boolean }[] = [

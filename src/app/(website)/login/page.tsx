@@ -8,6 +8,10 @@ import RegistrationPolicy from "@/components/matrimony/RegistrationPolicy";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 import { AuthLogo, AuthSocialLinks } from "@/components/app/AuthApp";
 import { requestExtensionWithCredentials } from "@/lib/matrimony-registrations";
+import { isAppMode } from "@/lib/app-mode";
+
+/** Roles allowed into the admin panel (same list as the admin login page). */
+const ADMIN_ROLES = ["super_admin", "state_admin", "district_admin", "mandal_admin", "sangam_admin"];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -83,6 +87,10 @@ export default function LoginPage() {
         }),
       });
 
+      // Installed app: one login screen for members and admins. When the
+      // details are not a Matrimony account, try them as an admin account.
+      if (response.status === 401 && isAppMode() && (await tryAdminLogin())) return;
+
       await finishLogin(response, "Use your Matrimony account email and password to log in here.");
     } catch (loginError) {
       setError(
@@ -92,6 +100,31 @@ export default function LoginPage() {
       );
     } finally {
       setLoading(false);
+    }
+  };
+
+  /**
+   * App only: signs in an admin (Membership table, admin role) with the same
+   * form. Saves the admin session in its own keys (as the admin login page
+   * does) and opens the admin screens. Returns false when it is not an admin.
+   */
+  const tryAdminLogin = async () => {
+    try {
+      const response = await fetch(`${backendUrl}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login: login.trim(), password }),
+      });
+      const data = await response.json().catch(() => null);
+      const role = String(data?.user?.role || "");
+      if (!response.ok || !data?.access_token || !ADMIN_ROLES.includes(role)) return false;
+      localStorage.setItem("adminToken", data.access_token);
+      localStorage.setItem("token", data.access_token);
+      localStorage.setItem("admin", JSON.stringify(data.user));
+      router.replace(role === "super_admin" ? "/admin/app" : "/admin/dashboard");
+      return true;
+    } catch {
+      return false;
     }
   };
 
