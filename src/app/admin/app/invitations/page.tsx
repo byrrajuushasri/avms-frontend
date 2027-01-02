@@ -142,7 +142,7 @@ function InvitationsList() {
                   <Person party={item.sender} profile={profiles.get(item.sender.id)} role="Sent interest" />
                   <div className="relative my-1 flex items-center justify-center" aria-hidden>
                     <span className="absolute inset-x-0 top-1/2 border-t border-dashed border-[#eadfe0]" />
-                    <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#800018] text-white">
+                    <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A063] text-[#2b1a0e]">
                       <Heart className="h-4 w-4" fill="currentColor" />
                     </span>
                   </div>
@@ -181,7 +181,7 @@ function Photo({ party }: { party: InvitationParty }) {
     );
   }
   return (
-    <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[20px] bg-[#f3e9ea] text-[20px] font-bold text-[#800018]">
+    <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[20px] bg-[#f6eddf] text-[20px] font-bold text-[#9C6B30]">
       {getInitials(party.name)}
     </span>
   );

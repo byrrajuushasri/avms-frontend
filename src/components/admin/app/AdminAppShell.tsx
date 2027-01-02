@@ -158,7 +158,7 @@ export default function AdminAppShell({ children }: { children: React.ReactNode 
           {tabs.map((tab) => {
             const active = tab.match(pathname);
             const Icon = tab.icon;
-            const cls = `flex h-full w-full flex-col items-center justify-center gap-1.5 ${active ? "text-[#800018]" : "text-[#6b5558]"}`;
+            const cls = `flex h-full w-full flex-col items-center justify-center gap-1.5 ${active ? "text-[#9C6B30]" : "text-[#6b5558]"}`;
             const inner = (
               <>
                 <Icon className="h-6 w-6" strokeWidth={active ? 2.3 : 1.8} />

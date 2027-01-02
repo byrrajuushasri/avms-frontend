@@ -147,7 +147,7 @@ export default function AdminAppWhatsAppPage() {
             aria-checked={filter === item.value}
             onClick={() => setFilter(item.value)}
             className={`h-10 flex-1 rounded-full text-[15px] transition ${
-              filter === item.value ? "bg-white font-semibold text-[#800018] shadow-sm" : "font-medium text-[#4a3a3d]"
+              filter === item.value ? "bg-white font-semibold text-[#9C6B30] shadow-sm" : "font-medium text-[#4a3a3d]"
             }`}
           >
             {item.label}
@@ -251,14 +251,14 @@ export default function AdminAppWhatsAppPage() {
               onChange={(event) => updateTemplate(event.target.value)}
               rows={12}
               aria-label="Message"
-              className="mt-3 max-h-[55dvh] w-full resize-none rounded-[20px] bg-[#f4f1f1] px-4 py-3 text-[15px] leading-relaxed text-[#1f1416] outline-none focus:ring-2 focus:ring-[#800018]/25"
+              className="mt-3 max-h-[55dvh] w-full resize-none rounded-[20px] bg-[#f4f1f1] px-4 py-3 text-[15px] leading-relaxed text-[#1f1416] outline-none focus:ring-2 focus:ring-[#C9A063]/40"
             />
             <div className="mt-4 flex gap-3">
               {template !== DEFAULT_TEMPLATE && (
                 <button
                   type="button"
                   onClick={() => updateTemplate(DEFAULT_TEMPLATE)}
-                  className="h-[3.25rem] flex-1 rounded-full border border-[#800018] text-[16px] font-semibold text-[#800018]"
+                  className="h-[3.25rem] flex-1 rounded-full border border-[#C9A063] text-[16px] font-semibold text-[#9C6B30]"
                 >
                   Reset
                 </button>
@@ -266,7 +266,7 @@ export default function AdminAppWhatsAppPage() {
               <button
                 type="button"
                 onClick={() => setMessageOpen(false)}
-                className="h-[3.25rem] flex-1 rounded-full bg-[#800018] text-[16px] font-bold text-white"
+                className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[16px] font-bold text-[#2b1a0e]"
               >
                 Done
               </button>

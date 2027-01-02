@@ -151,15 +151,15 @@ export default function AdminAppNotifyPage() {
               aria-checked={on}
               onClick={() => setAudience(item.value)}
               className={`relative rounded-[20px] border-2 px-2 py-3 text-center transition active:scale-[0.98] ${
-                on ? "border-[#800018] bg-[#fdf3f4]" : "border-[#eee5e6] bg-white"
+                on ? "border-[#C9A063] bg-[#fbf4e8]" : "border-[#eee5e6] bg-white"
               }`}
             >
               {on && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#800018] text-white">
+                <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#C9A063] text-[#2b1a0e]">
                   <Check className="h-3.5 w-3.5" />
                 </span>
               )}
-              <span className={`block text-[16px] font-semibold ${on ? "text-[#800018]" : "text-[#1f1416]"}`}>
+              <span className={`block text-[16px] font-semibold ${on ? "text-[#9C6B30]" : "text-[#1f1416]"}`}>
                 {item.label}
               </span>
               <span className="mt-0.5 block text-[12px] text-[#6b5558]">
@@ -185,7 +185,7 @@ export default function AdminAppNotifyPage() {
                 setBody(item.body);
               }}
               className={`h-10 shrink-0 rounded-full px-4 text-[14px] font-medium transition ${
-                on ? "bg-[#800018] text-white" : "bg-[#f4f1f1] text-[#3d2c2f]"
+                on ? "bg-[#C9A063] text-[#2b1a0e]" : "bg-[#f4f1f1] text-[#3d2c2f]"
               }`}
             >
               {item.label}
@@ -194,7 +194,7 @@ export default function AdminAppNotifyPage() {
         })}
       </div>
 
-      <div className="mt-3 overflow-hidden rounded-[20px] border border-[#eee5e6] bg-white focus-within:border-[#800018]/50">
+      <div className="mt-3 overflow-hidden rounded-[20px] border border-[#eee5e6] bg-white focus-within:border-[#C9A063]">
         <input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -257,7 +257,7 @@ export default function AdminAppNotifyPage() {
           type="button"
           disabled={!canSend}
           onClick={() => setConfirmOpen(true)}
-          className="flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-40"
+          className="flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e] active:scale-[0.99] disabled:opacity-40"
         >
           {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Users className="h-5 w-5" />}
           {sending ? "Sending…" : `Send to ${who.label}${phones ? ` (${phones})` : ""}`}
@@ -304,7 +304,7 @@ export default function AdminAppNotifyPage() {
               <button
                 type="button"
                 onClick={() => void send()}
-                className="h-[3.25rem] flex-1 rounded-full bg-[#800018] text-[17px] font-bold text-white"
+                className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e]"
               >
                 Send
               </button>
@@ -319,7 +319,7 @@ export default function AdminAppNotifyPage() {
 function Step({ n, title }: { n: number; title: string }) {
   return (
     <h2 className="mt-6 flex items-center gap-2.5 text-[17px] font-bold text-[#1f1416]">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#800018] text-[14px] font-bold text-white">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C9A063] text-[14px] font-bold text-[#2b1a0e]">
         {n}
       </span>
       {title}

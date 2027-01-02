@@ -169,7 +169,7 @@ export default function ProfileActionsSheet({ profile, onClose }: { profile: Mat
             </li>
             <li>
               <Link href={`${ADMIN_APP_HOME}/invitations?profile=${profile.id}`} onClick={onClose} className={rowCls}>
-                <span className={`${iconCls} bg-[#fbe4e7] text-[#800018]`}>
+                <span className={`${iconCls} bg-[#f6eddf] text-[#9C6B30]`}>
                   <Heart className="h-6 w-6" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ export default function ProfileActionsSheet({ profile, onClose }: { profile: Mat
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Please add your photo"
-              className="mt-2 h-13 w-full rounded-[18px] bg-[#f4f1f1] px-4 text-[16px] text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
+              className="mt-2 h-13 w-full rounded-[18px] bg-[#f4f1f1] px-4 text-[16px] text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#C9A063]/40"
             />
             <div className="mt-4 flex items-baseline justify-between">
               <label htmlFor="member-notify-body" className="text-[15px] font-semibold text-[#1f1416]">
@@ -224,7 +224,7 @@ export default function ProfileActionsSheet({ profile, onClose }: { profile: Mat
               onChange={(event) => setBody(event.target.value)}
               rows={3}
               placeholder="Profiles with a photo get more interest requests."
-              className="mt-2 w-full resize-none rounded-[18px] bg-[#f4f1f1] px-4 py-3 text-[16px] leading-relaxed text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#800018]/25"
+              className="mt-2 w-full resize-none rounded-[18px] bg-[#f4f1f1] px-4 py-3 text-[16px] leading-relaxed text-[#1f1416] outline-none placeholder:text-[#9a8b8e] focus:ring-2 focus:ring-[#C9A063]/40"
             />
             {notice && (
               <p
@@ -240,7 +240,7 @@ export default function ProfileActionsSheet({ profile, onClose }: { profile: Mat
               type="button"
               onClick={() => void sendNotification()}
               disabled={!canSend}
-              className="mt-4 flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[16px] font-bold text-white disabled:opacity-45"
+              className="mt-4 flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[16px] font-bold text-[#2b1a0e] disabled:opacity-45"
             >
               {sending && <Loader2 className="h-5 w-5 animate-spin" />}
               Send notification

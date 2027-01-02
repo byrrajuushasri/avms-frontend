@@ -104,7 +104,7 @@ export default function AdminAppProfilePage() {
       <div className="px-6 pt-20 text-center">
         <p className="text-[17px] font-semibold text-[#1f1416]">Profile not available</p>
         <p className="mt-2 text-[15px] text-[#6b5558]">{error}</p>
-        <Link href={ADMIN_APP_HOME} className="mt-6 inline-block font-bold text-[#800018]">
+        <Link href={ADMIN_APP_HOME} className="mt-6 inline-block font-bold text-[#9C6B30]">
           Back to profiles
         </Link>
       </div>
@@ -113,7 +113,7 @@ export default function AdminAppProfilePage() {
 
   if (!profile) {
     return (
-      <div className="flex h-[70dvh] items-center justify-center text-[#800018]">
+      <div className="flex h-[70dvh] items-center justify-center text-[#9C6B30]">
         <Loader2 className="h-8 w-8 animate-spin" aria-label="Loading" />
       </div>
     );
@@ -253,7 +253,7 @@ export default function AdminAppProfilePage() {
               aria-selected={tab === item.key}
               onClick={() => setTab(item.key)}
               className={`h-11 flex-1 rounded-full text-[14px] font-medium transition ${
-                tab === item.key ? "bg-white font-semibold text-[#800018] shadow-sm" : "text-[#4a3a3d]"
+                tab === item.key ? "bg-white font-semibold text-[#9C6B30] shadow-sm" : "text-[#4a3a3d]"
               }`}
             >
               {item.label}
@@ -270,7 +270,7 @@ export default function AdminAppProfilePage() {
                 <dt className="shrink-0 text-[15px] text-[#6b5558]">{row.label}</dt>
                 <dd className="min-w-0 break-words text-right text-[15px] text-[#1f1416]">
                   {row.href ? (
-                    <a href={row.href} className="font-medium text-[#800018]">
+                    <a href={row.href} className="font-medium text-[#9C6B30]">
                       {text(row.value)}
                     </a>
                   ) : (
@@ -293,7 +293,7 @@ export default function AdminAppProfilePage() {
             type="button"
             disabled={busy}
             onClick={() => setConfirm("Approved")}
-            className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#800018] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-60"
+            className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e] active:scale-[0.99] disabled:opacity-60"
           >
             {busy && <Loader2 className="h-5 w-5 animate-spin" />}
             {state === "pending" ? "Approve profile" : "Approve again"}
@@ -332,7 +332,7 @@ export default function AdminAppProfilePage() {
             <button
               type="button"
               onClick={() => void changeStatus(confirm)}
-              className="h-[3.25rem] flex-1 rounded-full bg-[#800018] text-[17px] font-bold text-white"
+              className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e]"
             >
               {confirmText[confirm].action}
             </button>
