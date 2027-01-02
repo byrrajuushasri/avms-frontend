@@ -129,7 +129,7 @@ export default function AppProfileDetails({
           <div className="p-4">
             <h1 className="text-[19px] font-bold leading-snug text-[#6b5558]">{name}</h1>
             <p className="mt-1 text-[15px] text-gray-600">
-              {[age !== null ? `${age} years` : "", height].filter(Boolean).join(", ")}
+              {[dob ? formatDob(dob) : "", height].filter(Boolean).join(", ")}
             </p>
             {(work || city) && (
               <p className="mt-0.5 text-[15px] text-gray-600">{[work, city].filter(Boolean).join(" · ")}</p>

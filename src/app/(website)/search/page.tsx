@@ -981,11 +981,18 @@ export default function MatchesPage() {
 
   const renderCard = (member: MatchProfile, incomingRequestId?: number) => {
     const highlighted = member.id === highlightId && tab === "all";
-    const ageText = member.age !== null ? `${member.age} years` : member.dateOfBirth;
+    // Date of birth in place of the age, e.g. "12 Mar 1998".
+    const dobText = known(member.dateOfBirth) ? member.dateOfBirth.replace(/\s*\(\d+\)$/, "") : "";
+    // Gotrams first (label above the name: they are long), then star,
+    // studies, work and city.
+    const gotrams = [
+      ["Father's gotram", member.fatherGotram],
+      ["Mother's gotram", member.motherGotram],
+    ].filter(([, value]) => known(value));
     const facts = [
+      ["Star", member.nakshatra],
       ["Studied", member.education],
       ["Work", member.profession],
-      ["Star", member.nakshatra],
       ["City", member.city],
     ].filter(([, value]) => known(value));
 
@@ -1025,18 +1032,28 @@ export default function MatchesPage() {
           <div className="min-w-0 flex-1">
             <h3 className="text-[15px] font-bold leading-snug text-[#6b5558]">{member.name}</h3>
             <p className="mt-1 text-[15px] text-gray-600">
-              {[ageText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
+              {[dobText, known(member.height) ? member.height : ""].filter(Boolean).join(", ")}
             </p>
-            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-[#efe7e8] pt-3 text-[15px]">
-              {facts.map(([label, value]) => (
-                <Fragment key={label}>
-                  <dt className="text-gray-500">{label}</dt>
-                  <dd className="min-w-0 truncate text-[#2a0f14]">{value}</dd>
-                </Fragment>
-              ))}
-              <dt className="text-gray-500">Gotram</dt>
-              <dd className="min-w-0 break-words text-[#2a0f14]">{member.fatherGotram}</dd>
-            </dl>
+            <div className="mt-3 border-t border-[#efe7e8] pt-3 text-[15px]">
+              {gotrams.length > 0 && (
+                <dl className="mb-2 space-y-1.5">
+                  {gotrams.map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="text-[13px] leading-tight text-gray-500">{label}</dt>
+                      <dd className="break-words leading-snug text-[#2a0f14]">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+                {facts.map(([label, value]) => (
+                  <Fragment key={label}>
+                    <dt className="text-gray-500">{label}</dt>
+                    <dd className="min-w-0 truncate text-[#2a0f14]">{value}</dd>
+                  </Fragment>
+                ))}
+              </dl>
+            </div>
           </div>
         </div>
 
