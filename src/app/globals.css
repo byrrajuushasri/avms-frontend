@@ -22,6 +22,18 @@ html[data-app] { background: #fff; }
 [data-app] .font-serif { font-family: inherit; }
 /* App edit-profile form: its Save bar sits where the WhatsApp button is. */
 [data-app] body:has(.app-edit-form) .wa-fab { display: none !important; }
+/* App only: the maroon buttons and active text become biscuit (the website
+   keeps maroon). Error messages on a red-50 background stay red. */
+[data-app] .bg-\[\#800018\] { background-color: #C9A063; }
+[data-app] .app\:bg-\[\#800018\]\! { background-color: #C9A063 !important; }
+[data-app] .bg-\[\#800018\].text-\[\#ffe7a8\] { color: #fff; }
+[data-app] .hover\:bg-\[\#600012\]:hover,
+[data-app] .hover\:bg-\[\#650014\]:hover { background-color: #B38B50; }
+[data-app] .text-\[\#800018\]:not(.bg-red-50),
+[data-app] .app\:text-\[\#800018\] { color: #9C6B30; }
+[data-app] .border-\[\#800018\],
+[data-app] .focus\:border-\[\#800018\]:focus { border-color: #C9A063; }
+[data-app] .ring-\[\#800018\] { --tw-ring-color: #C9A063; }
 @keyframes app-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes app-fade-in { from { opacity: 0; } to { opacity: 1; } }
 /* New Year greeting: drops in, then blinks softly with a gold glow. */
@@ -62,6 +74,22 @@ body {
 :where(button, a, label):hover[class~="bg-gradient-to-r"] {
   background-color: #600012;
 }
+
+/* App only: the same buttons in biscuit (the website keeps maroon). */
+[data-app] :where(button, a, label)[class~="bg-rose-600"],
+[data-app] :where(button, a, label)[class~="bg-[#8B1E3F]"],
+[data-app] :where(button, a, label)[class~="bg-[#650014]"],
+[data-app] :where(button, a, label)[class~="bg-gradient-to-r"] {
+  background-color: #C9A063;
+}
+[data-app] :where(button, a, label):hover[class~="bg-rose-600"],
+[data-app] :where(button, a, label):hover[class~="bg-[#8B1E3F]"],
+[data-app] :where(button, a, label):hover[class~="bg-[#650014]"],
+[data-app] :where(button, a, label):hover[class~="bg-[#800018]"],
+[data-app] :where(button, a, label):hover[class~="bg-gradient-to-r"] {
+  background-color: #B38B50;
+}
+[data-app] { --color-pink-600: #9C6B30; }
 
 /* AVMS Homepage Marquee */
 .marquee-track {
