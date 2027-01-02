@@ -293,7 +293,7 @@ export default function AdminAppProfilePage() {
             type="button"
             disabled={busy}
             onClick={() => setConfirm("Approved")}
-            className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e] active:scale-[0.99] disabled:opacity-60"
+            className="flex h-[3.5rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-60"
           >
             {busy && <Loader2 className="h-5 w-5 animate-spin" />}
             {state === "pending" ? "Approve profile" : "Approve again"}
@@ -332,7 +332,7 @@ export default function AdminAppProfilePage() {
             <button
               type="button"
               onClick={() => void changeStatus(confirm)}
-              className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e]"
+              className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[17px] font-bold text-white"
             >
               {confirmText[confirm].action}
             </button>

@@ -155,7 +155,7 @@ export default function AdminAppNotifyPage() {
               }`}
             >
               {on && (
-                <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#C9A063] text-[#2b1a0e]">
+                <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#C9A063] text-white">
                   <Check className="h-3.5 w-3.5" />
                 </span>
               )}
@@ -185,7 +185,7 @@ export default function AdminAppNotifyPage() {
                 setBody(item.body);
               }}
               className={`h-10 shrink-0 rounded-full px-4 text-[14px] font-medium transition ${
-                on ? "bg-[#C9A063] text-[#2b1a0e]" : "bg-[#f4f1f1] text-[#3d2c2f]"
+                on ? "bg-[#C9A063] text-white" : "bg-[#f4f1f1] text-[#3d2c2f]"
               }`}
             >
               {item.label}
@@ -257,7 +257,7 @@ export default function AdminAppNotifyPage() {
           type="button"
           disabled={!canSend}
           onClick={() => setConfirmOpen(true)}
-          className="flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e] active:scale-[0.99] disabled:opacity-40"
+          className="flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[17px] font-bold text-white active:scale-[0.99] disabled:opacity-40"
         >
           {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Users className="h-5 w-5" />}
           {sending ? "Sending…" : `Send to ${who.label}${phones ? ` (${phones})` : ""}`}
@@ -304,7 +304,7 @@ export default function AdminAppNotifyPage() {
               <button
                 type="button"
                 onClick={() => void send()}
-                className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e]"
+                className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[17px] font-bold text-white"
               >
                 Send
               </button>
@@ -319,7 +319,7 @@ export default function AdminAppNotifyPage() {
 function Step({ n, title }: { n: number; title: string }) {
   return (
     <h2 className="mt-6 flex items-center gap-2.5 text-[17px] font-bold text-[#1f1416]">
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C9A063] text-[14px] font-bold text-[#2b1a0e]">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C9A063] text-[14px] font-bold text-white">
         {n}
       </span>
       {title}

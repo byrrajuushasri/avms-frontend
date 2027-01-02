@@ -41,7 +41,7 @@ const GENDER_FILTERS: { value: GenderFilter; label: string }[] = [
 
 const chip = (active: boolean) =>
   `h-10 rounded-full px-4 text-[15px] font-medium transition ${
-    active ? "bg-[#C9A063] text-[#2b1a0e]" : "bg-[#f4f1f1] text-[#3d2c2f]"
+    active ? "bg-[#C9A063] text-white" : "bg-[#f4f1f1] text-[#3d2c2f]"
   }`;
 
 /** Admin app: all Matrimony profiles, newest first, pending ones on top. */
@@ -119,7 +119,7 @@ export default function AdminAppProfilesPage() {
           onClick={() => setFiltersOpen(true)}
           aria-label="Filters"
           className={`relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${
-            filtered ? "bg-[#C9A063] text-[#2b1a0e]" : "bg-[#f4f1f1] text-[#2b1416]"
+            filtered ? "bg-[#C9A063] text-white" : "bg-[#f4f1f1] text-[#2b1416]"
           }`}
         >
           <SlidersHorizontal className="h-5 w-5" />
@@ -247,7 +247,7 @@ export default function AdminAppProfilesPage() {
             <button
               type="button"
               onClick={() => setFiltersOpen(false)}
-              className="mt-7 h-[3.25rem] w-full rounded-full bg-[#C9A063] text-[17px] font-bold text-[#2b1a0e]"
+              className="mt-7 h-[3.25rem] w-full rounded-full bg-[#C9A063] text-[17px] font-bold text-white"
             >
               Show {rows.length} {rows.length === 1 ? "profile" : "profiles"}
             </button>

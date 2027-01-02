@@ -266,7 +266,7 @@ export default function AdminAppWhatsAppPage() {
               <button
                 type="button"
                 onClick={() => setMessageOpen(false)}
-                className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[16px] font-bold text-[#2b1a0e]"
+                className="h-[3.25rem] flex-1 rounded-full bg-[#C9A063] text-[16px] font-bold text-white"
               >
                 Done
               </button>

@@ -85,7 +85,7 @@ export default function ViewSwitcher({ current }: { current: View | null }) {
               disabled={!!busy}
               onClick={() => void choose(option.value)}
               className={`flex h-9 flex-1 items-center justify-center gap-1.5 rounded-full text-[13px] transition ${
-                active ? "bg-[#C9A063] font-semibold text-[#2b1a0e] shadow-sm" : "font-medium text-[#4a3a3d]"
+                active ? "bg-[#C9A063] font-semibold text-white shadow-sm" : "font-medium text-[#4a3a3d]"
               }`}
             >
               {busy === option.value && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

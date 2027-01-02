@@ -9,7 +9,6 @@ import {
   Bell,
   Ellipsis,
   LogIn,
-  Menu,
   UserPlus,
   UserRound,
   Users,
@@ -297,14 +296,6 @@ export default function AppShell() {
               <FaInstagram className="h-5 w-5" aria-hidden="true" />
             </span>
           </a>
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className="-mr-1 flex h-11 w-11 items-center justify-center rounded-full text-[#6b5558] hover:bg-gray-100"
-            aria-label="Menu"
-          >
-            <Menu className="h-7 w-7" strokeWidth={2.25} />
-          </button>
         </div>
         {adminViewer && <ViewSwitcher current={viewAs} />}
       </header>

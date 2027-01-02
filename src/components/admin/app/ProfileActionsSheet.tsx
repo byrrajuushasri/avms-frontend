@@ -240,7 +240,7 @@ export default function ProfileActionsSheet({ profile, onClose }: { profile: Mat
               type="button"
               onClick={() => void sendNotification()}
               disabled={!canSend}
-              className="mt-4 flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[16px] font-bold text-[#2b1a0e] disabled:opacity-45"
+              className="mt-4 flex h-[3.25rem] w-full items-center justify-center gap-2 rounded-full bg-[#C9A063] text-[16px] font-bold text-white disabled:opacity-45"
             >
               {sending && <Loader2 className="h-5 w-5 animate-spin" />}
               Send notification
