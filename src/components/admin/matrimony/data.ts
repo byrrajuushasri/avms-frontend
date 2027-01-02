@@ -359,8 +359,13 @@ async function getJson<T>(path: string): Promise<T> {
 export const loadProfiles = async () => {
   const data = await getJson<unknown>("/matrimonial-users");
   if (!Array.isArray(data)) throw new Error("The matrimonial profiles response has an invalid format.");
-  return data as MatrimonyProfile[];
+  // Leave out the hidden "Admin Preview" profiles behind Male App / Female App.
+  return (data as MatrimonyProfile[]).filter((profile) => !isAdminPreview(profile));
 };
+
+/** The hidden sandbox profiles the admin app opens for "Male App / Female App". */
+export const isAdminPreview = (profile: Pick<MatrimonyProfile, "email">) =>
+  String(profile.email || "").toLowerCase().endsWith("@preview.avms.invalid");
 
 export const loadInvitations = async () => {
   const data = await getJson<unknown>("/matrimonial-users/admin/invitations");
